@@ -63,4 +63,32 @@
         <key>is_about</key>
         <parent dc:uri="https://kit.edu/terms/domain/project/dataset/column"/>
     </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/distribution</uri_path>
+        <key>distribution</key>
+        <parent dc:uri="https://rdmorganiser.github.io/terms/domain/project/dataset"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution/title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/distribution/title</uri_path>
+        <key>title</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/distribution"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution/format">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/distribution/format</uri_path>
+        <key>format</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/distribution"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution/access_url">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/distribution/access_url</uri_path>
+        <key>access_url</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/distribution"/>
+    </attribute>
 </rdmo>
