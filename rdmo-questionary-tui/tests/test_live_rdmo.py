@@ -46,6 +46,7 @@ def test_oep_catalog_installed_state_readable(conn):
         if line.startswith("RESULT "):
             state = json.loads(line[len("RESULT "):])
             assert "catalogs" in state and "sections" in state and "attributes" in state
+            assert "options" in state and "optionsets" in state
             break
     else:
         pytest.fail("no RESULT line in inspect output")

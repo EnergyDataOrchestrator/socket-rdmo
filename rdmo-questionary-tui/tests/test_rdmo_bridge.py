@@ -83,6 +83,9 @@ def test_orm_inspect_script_scopes_to_variant_catalog_and_kit_scope():
     assert "RESULT" in script
     assert "https://kit.edu/terms/questions/catalog/pigeon" in script
     assert "https://kit.edu/terms/questions/sections/pigeon_dataset_description" in script
+    assert "'options'" in script
+    assert "'optionsets'" in script
+    assert "https://kit.edu/terms/options" in script
 
 
 def test_orm_remove_script_uses_kit_scope_and_delete_models():

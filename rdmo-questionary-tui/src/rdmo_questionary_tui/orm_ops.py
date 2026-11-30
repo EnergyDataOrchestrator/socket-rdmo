@@ -79,6 +79,12 @@ def inspect_script(variant: QuestionaryVariant) -> str:
             "    'attributes': list(",
             "        Attribute.objects.filter(uri__startswith="
             "'https://kit.edu/terms/domain').values_list('uri', flat=True))",
+            "    'options': list(",
+            "        Option.objects.filter(uri__startswith="
+            "'https://kit.edu/terms/options').values_list('uri', flat=True))",
+            "    'optionsets': list(",
+            "        OptionSet.objects.filter(uri__startswith="
+            "'https://kit.edu/terms/options').values_list('uri', flat=True))",
             "}",
             "print('RESULT', json.dumps(out, sort_keys=True))",
         )

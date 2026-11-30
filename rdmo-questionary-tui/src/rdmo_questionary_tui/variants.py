@@ -7,7 +7,8 @@ by:
 
 * a stable :attr:`key` used by the CLI/TUI and tests,
 * an ordered import set (hard dependency order: attributes → options →
-  sections → catalog, as encoded by the original ``import_pigeon.py``),
+  sections → catalog, as encoded by
+  :func:`rdmo_questionary_tui.orm_ops.import_script`),
 * the URI namespace to scope a safe delete to (so removing one variant never
   touches unrelated RDMO data).
 

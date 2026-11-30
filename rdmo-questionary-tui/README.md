@@ -3,8 +3,9 @@
 **FEAT-010 — Support the Datasteward Adapting RDMO** (epic CF1, user story
 CF1-014).  A [Textual](https://textual.textualize.io/) terminal UI + CLI for
 adding, removing and previewing the EDO *questionary variants* on a running
-RDMO instance, replacing the ad-hoc
-`components/socket-rdmo/pigeon-questionary/scripts/*.py` scripts.
+RDMO instance.  It replaces the ad-hoc
+`components/socket-rdmo/pigeon-questionary/scripts/*.py` scripts, which have been
+removed.
 
 It lets a datasteward:
 
