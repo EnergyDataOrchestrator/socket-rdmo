@@ -1,0 +1,730 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdmo xmlns:dc="http://purl.org/dc/elements/1.1/" created="2026-11-30T12:00:00.000000+02:00" required="2.1.0" version="2.4.0">
+
+    <!-- Zenodo Deposit Record: collects the deposit metadata Zenodo
+         requires (plus the most valuable optional fields), as derived
+         from the Zenodo deposit metadata documentation (see
+         ../schema/README.md). The shared Publication Target / Instrument
+         Identification sections are re-defined here (get-or-create
+         makes them shared by URI). -->
+
+    <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_publication_settings">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>sections/pigeon_publication_settings</uri_path>
+        <key>pigeon_publication_settings</key>
+        <title lang="en">Publication Target</title>
+        <pages>
+            <page dc:uri="https://kit.edu/terms/questions/pages/publication_target" order="0"/>
+        </pages>
+    </section>
+    <page dc:uri="https://kit.edu/terms/questions/pages/publication_target">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pages/publication_target</uri_path>
+        <is_collection>False</is_collection>
+        <title lang="en">Target platform</title>
+        <short_title lang="en">Platform</short_title>
+        <help lang="en">This should help you to structure your data management.</help>
+        <questionsets>
+        </questionsets>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/target_platform_set" order="0"/>
+        </questions>
+    </page>
+    <question dc:uri="https://kit.edu/terms/questions/target_platform_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>target_platform_set</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/platform"/>
+        <is_collection>False</is_collection>
+        <text lang="en">On which platform do you plan to publish your data?</text>
+        <widget_type>checkbox</widget_type>
+        <value_type>option</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets>
+            <optionset dc:uri="https://kit.edu/terms/options/publication_platforms"/>
+        </optionsets>
+        <conditions/>
+    </question>
+    <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_instruments">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>sections/pigeon_instruments</uri_path>
+        <key>pigeon_instruments</key>
+        <title lang="en">Instrument Identification</title>
+        <pages>
+            <page dc:uri="https://kit.edu/terms/questions/pages/instrument" order="0"/>
+        </pages>
+    </section>
+    <page dc:uri="https://kit.edu/terms/questions/pages/instrument">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pages/instrument</uri_path>
+        <is_collection>False</is_collection>
+        <title lang="en">Instrument used</title>
+        <short_title lang="en">Instrument</short_title>
+        <help lang="en">This should help you to structure your data management.</help>
+        <questionsets>
+        </questionsets>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pidinst_set" order="0"/>
+        </questions>
+    </page>
+    <question dc:uri="https://kit.edu/terms/questions/pidinst_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pidinst_set</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/instrument/pidinst"/>
+        <is_collection>False</is_collection>
+        <text lang="en">Which instrument do you plan to use to generate your data?</text>
+        <widget_type>textarea</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_zenodo_deposit_record">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>sections/pigeon_zenodo_deposit_record</uri_path>
+        <key>pigeon_zenodo_deposit_record</key>
+        <title lang="en">Zenodo Deposit Record</title>
+        <pages>
+            <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_zenodo_page_type" order="0"/>
+            <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_zenodo_page_description" order="1"/>
+            <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_zenodo_page_creators" order="2"/>
+            <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_zenodo_page_access" order="3"/>
+            <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_zenodo_page_related" order="4"/>
+            <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_zenodo_page_funding" order="5"/>
+        </pages>
+    </section>
+    <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_zenodo_page_type">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pages/pigeon_zenodo_page_type</uri_path>
+        <is_collection>False</is_collection>
+        <title lang="en">Deposit Type</title>
+        <short_title lang="en">Deposit type</short_title>
+        <help lang="en">What kind of record is this Zenodo deposit? upload_type is required by Zenodo; publication_type/image_type are required when upload_type is publication/image.</help>
+        <questionsets>
+        </questionsets>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_upload_type" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_publication_type" order="1"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_image_type" order="2"/>
+        </questions>
+    </page>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_upload_type">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_upload_type</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/upload_type"/>
+        <is_collection>False</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">What is the upload type of this Zenodo deposit? (required)</text>
+        <verbose_name lang="en">upload type</verbose_name>
+        <verbose_name_plural lang="en">upload types</verbose_name_plural>
+        <widget_type>select</widget_type>
+        <value_type>option</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets>
+            <optionset dc:uri="https://kit.edu/terms/options/zenodo_upload_types"/>
+        </optionsets>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_publication_type">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_publication_type</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/publication_type"/>
+        <is_collection>False</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">If this deposit is a publication, what is its publication type?</text>
+        <verbose_name lang="en">publication type</verbose_name>
+        <verbose_name_plural lang="en">publication types</verbose_name_plural>
+        <widget_type>select</widget_type>
+        <value_type>option</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets>
+            <optionset dc:uri="https://kit.edu/terms/options/zenodo_publication_types"/>
+        </optionsets>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_image_type">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_image_type</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/image_type"/>
+        <is_collection>False</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">If this deposit is an image, what is its image type?</text>
+        <verbose_name lang="en">image type</verbose_name>
+        <verbose_name_plural lang="en">image types</verbose_name_plural>
+        <widget_type>select</widget_type>
+        <value_type>option</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets>
+            <optionset dc:uri="https://kit.edu/terms/options/zenodo_image_types"/>
+        </optionsets>
+        <conditions/>
+    </question>
+    <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_zenodo_page_description">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pages/pigeon_zenodo_page_description</uri_path>
+        <is_collection>False</is_collection>
+        <title lang="en">Description</title>
+        <short_title lang="en">Description</short_title>
+        <help lang="en">The core descriptive metadata Zenodo requires for every deposit.</help>
+        <questionsets>
+        </questionsets>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_title" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_publication_date" order="1"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_description" order="2"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_keywords" order="3"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_doi" order="4"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_version" order="5"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_language" order="6"/>
+        </questions>
+    </page>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_title</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/title"/>
+        <is_collection>False</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">What is the title of this deposit? (required)</text>
+        <verbose_name lang="en">title</verbose_name>
+        <verbose_name_plural lang="en">titles</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_publication_date">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_publication_date</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/publication_date"/>
+        <is_collection>False</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">What is the publication date of this deposit? (YYYY-MM-DD, required)</text>
+        <verbose_name lang="en">publication date</verbose_name>
+        <verbose_name_plural lang="en">publication dates</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_description">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_description</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/description"/>
+        <is_collection>False</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">Please describe (abstract of) this deposit. (required)</text>
+        <verbose_name lang="en">description</verbose_name>
+        <verbose_name_plural lang="en">descriptions</verbose_name_plural>
+        <widget_type>textarea</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_keywords">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_keywords</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/keywords"/>
+        <is_collection>False</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Which free-form keywords describe this deposit? (comma-separated)</text>
+        <verbose_name lang="en">keyword</verbose_name>
+        <verbose_name_plural lang="en">keywords</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_doi">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_doi</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/doi"/>
+        <is_collection>False</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Did a publisher already assign a DOI to this deposit? (leave empty to let Zenodo register one)</text>
+        <verbose_name lang="en">DOI</verbose_name>
+        <verbose_name_plural lang="en">DOIs</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_version">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_version</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/version"/>
+        <is_collection>False</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the version of the deposited resource? (e.g. 2.1.5)</text>
+        <verbose_name lang="en">version</verbose_name>
+        <verbose_name_plural lang="en">versions</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_language">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_language</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/language"/>
+        <is_collection>False</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the main language of the record? (ISO 639-2/3 code, e.g. eng)</text>
+        <verbose_name lang="en">language</verbose_name>
+        <verbose_name_plural lang="en">languages</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_zenodo_page_creators">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pages/pigeon_zenodo_page_creators</uri_path>
+        <is_collection>False</is_collection>
+        <title lang="en">Creators</title>
+        <short_title lang="en">Creators</short_title>
+        <help lang="en">Zenodo requires at least one creator per deposit.</help>
+        <questionsets>
+            <questionset dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_creator_set" order="0"/>
+        </questionsets>
+        <questions>
+        </questions>
+    </page>
+    <questionset dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_creator_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_creator_set</uri_path>
+        <key>pigeon_zenodo_creator_set</key>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/creator"/>
+        <is_collection>True</is_collection>
+        <title lang="en">Creator</title>
+        <verbose_name lang="en">creator</verbose_name>
+        <verbose_name_plural lang="en">creators</verbose_name_plural>
+        <conditions/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_creator_name" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_creator_affiliation" order="1"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_creator_orcid" order="2"/>
+        </questions>
+    </questionset>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_creator_name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_creator_name</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/creator/name"/>
+        <is_collection>True</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">What is the name of this creator? (format: Family name, Given names — required)</text>
+        <verbose_name lang="en">creator name</verbose_name>
+        <verbose_name_plural lang="en">creator names</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_creator_affiliation">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_creator_affiliation</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/creator/affiliation"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the affiliation of this creator?</text>
+        <verbose_name lang="en">creator affiliation</verbose_name>
+        <verbose_name_plural lang="en">creator affiliations</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_creator_orcid">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_creator_orcid</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/creator/orcid"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the ORCID of this creator?</text>
+        <verbose_name lang="en">creator ORCID</verbose_name>
+        <verbose_name_plural lang="en">creator ORCIDs</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_zenodo_page_access">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pages/pigeon_zenodo_page_access</uri_path>
+        <is_collection>False</is_collection>
+        <title lang="en">Access &amp; License</title>
+        <short_title lang="en">Access &amp; License</short_title>
+        <help lang="en">access_right is required; a license is required when access_right is open or embargoed, an embargo date when embargoed, and access conditions when restricted.</help>
+        <questionsets>
+        </questionsets>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_access_right" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_license" order="1"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_embargo_date" order="2"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_access_conditions" order="3"/>
+        </questions>
+    </page>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_access_right">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_access_right</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/access_right"/>
+        <is_collection>False</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">What is the access right of this deposit? (required)</text>
+        <verbose_name lang="en">access right</verbose_name>
+        <verbose_name_plural lang="en">access rights</verbose_name_plural>
+        <widget_type>select</widget_type>
+        <value_type>option</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets>
+            <optionset dc:uri="https://kit.edu/terms/options/zenodo_access_rights"/>
+        </optionsets>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_license">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_license</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/license"/>
+        <is_collection>False</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Which license applies to the files of this deposit? (SPDX id, e.g. cc-by-4.0 — required for open/embargoed)</text>
+        <verbose_name lang="en">license</verbose_name>
+        <verbose_name_plural lang="en">licenses</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_embargo_date">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_embargo_date</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/embargo_date"/>
+        <is_collection>False</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">When will the deposited files be made publicly available? (YYYY-MM-DD — required for embargoed)</text>
+        <verbose_name lang="en">embargo date</verbose_name>
+        <verbose_name_plural lang="en">embargo dates</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_access_conditions">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_access_conditions</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/access_conditions"/>
+        <is_collection>False</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Under which conditions do you grant access to the files? (required for restricted)</text>
+        <verbose_name lang="en">access conditions</verbose_name>
+        <verbose_name_plural lang="en">access conditionss</verbose_name_plural>
+        <widget_type>textarea</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_zenodo_page_related">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pages/pigeon_zenodo_page_related</uri_path>
+        <is_collection>False</is_collection>
+        <title lang="en">Related Material</title>
+        <short_title lang="en">Related material</short_title>
+        <help lang="en">Persistent identifiers of related publications and datasets, and the contributors (e.g. editors, data curators) of the deposit.</help>
+        <questionsets>
+            <questionset dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_related_identifier_set" order="0"/>
+            <questionset dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_contributor_set" order="1"/>
+        </questionsets>
+        <questions>
+        </questions>
+    </page>
+    <questionset dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_related_identifier_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_related_identifier_set</uri_path>
+        <key>pigeon_zenodo_related_identifier_set</key>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/related_identifier"/>
+        <is_collection>True</is_collection>
+        <title lang="en">Related identifier</title>
+        <verbose_name lang="en">related identifier</verbose_name>
+        <verbose_name_plural lang="en">related identifiers</verbose_name_plural>
+        <conditions/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_related_identifier_identifier" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_related_identifier_relation" order="1"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_related_identifier_resource_type" order="2"/>
+        </questions>
+    </questionset>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_related_identifier_identifier">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_related_identifier_identifier</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/related_identifier/identifier"/>
+        <is_collection>True</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">What is the persistent identifier of the related resource? (required)</text>
+        <verbose_name lang="en">related identifier</verbose_name>
+        <verbose_name_plural lang="en">related identifiers</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_related_identifier_relation">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_related_identifier_relation</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/related_identifier/relation"/>
+        <is_collection>True</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">How is this deposit related to the resource? (required)</text>
+        <verbose_name lang="en">relation</verbose_name>
+        <verbose_name_plural lang="en">relations</verbose_name_plural>
+        <widget_type>select</widget_type>
+        <value_type>option</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets>
+            <optionset dc:uri="https://kit.edu/terms/options/zenodo_relations"/>
+        </optionsets>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_related_identifier_resource_type">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_related_identifier_resource_type</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/related_identifier/resource_type"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the resource type of the related resource? (e.g. publication-article)</text>
+        <verbose_name lang="en">resource type</verbose_name>
+        <verbose_name_plural lang="en">resource types</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <questionset dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_contributor_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_contributor_set</uri_path>
+        <key>pigeon_zenodo_contributor_set</key>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/contributor"/>
+        <is_collection>True</is_collection>
+        <title lang="en">Contributor</title>
+        <verbose_name lang="en">contributor</verbose_name>
+        <verbose_name_plural lang="en">contributors</verbose_name_plural>
+        <conditions/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_contributor_name" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_contributor_type" order="1"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_contributor_affiliation" order="2"/>
+        </questions>
+    </questionset>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_contributor_name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_contributor_name</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/contributor/name"/>
+        <is_collection>True</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">What is the name of this contributor? (format: Family name, Given names — required)</text>
+        <verbose_name lang="en">contributor name</verbose_name>
+        <verbose_name_plural lang="en">contributor names</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_contributor_type">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_contributor_type</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/contributor/type"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the role of this contributor?</text>
+        <verbose_name lang="en">contributor type</verbose_name>
+        <verbose_name_plural lang="en">contributor types</verbose_name_plural>
+        <widget_type>select</widget_type>
+        <value_type>option</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets>
+            <optionset dc:uri="https://kit.edu/terms/options/zenodo_contributor_types"/>
+        </optionsets>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_contributor_affiliation">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_contributor_affiliation</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/contributor/affiliation"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the affiliation of this contributor?</text>
+        <verbose_name lang="en">contributor affiliation</verbose_name>
+        <verbose_name_plural lang="en">contributor affiliations</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_zenodo_page_funding">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pages/pigeon_zenodo_page_funding</uri_path>
+        <is_collection>False</is_collection>
+        <title lang="en">Communities &amp; Funding</title>
+        <short_title lang="en">Communities &amp; Funding</short_title>
+        <help lang="en">Optional: Zenodo communities the deposit should appear in and the OpenAIRE-supported grants that funded the research.</help>
+        <questionsets>
+            <questionset dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_grant_set" order="0"/>
+            <questionset dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_community_set" order="1"/>
+        </questionsets>
+        <questions>
+        </questions>
+    </page>
+    <questionset dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_grant_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_grant_set</uri_path>
+        <key>pigeon_zenodo_grant_set</key>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/grant"/>
+        <is_collection>True</is_collection>
+        <title lang="en">Grant</title>
+        <verbose_name lang="en">grant</verbose_name>
+        <verbose_name_plural lang="en">grants</verbose_name_plural>
+        <conditions/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_grant_id" order="0"/>
+        </questions>
+    </questionset>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_grant_id">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_grant_id</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/grant/id"/>
+        <is_collection>True</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">What is the grant ID? (funder-DOI-prefixed form recommended, e.g. 10.13039/501100000780::283595 — required)</text>
+        <verbose_name lang="en">grant ID</verbose_name>
+        <verbose_name_plural lang="en">grant IDs</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <questionset dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_community_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_community_set</uri_path>
+        <key>pigeon_zenodo_community_set</key>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/community"/>
+        <is_collection>True</is_collection>
+        <title lang="en">Community</title>
+        <verbose_name lang="en">community</verbose_name>
+        <verbose_name_plural lang="en">communitys</verbose_name_plural>
+        <conditions/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_community_identifier" order="0"/>
+        </questions>
+    </questionset>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_zenodo_community_identifier">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_zenodo_community_identifier</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/community/identifier"/>
+        <is_collection>True</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">What is the identifier of the Zenodo community? (required)</text>
+        <verbose_name lang="en">community identifier</verbose_name>
+        <verbose_name_plural lang="en">community identifiers</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+</rdmo>

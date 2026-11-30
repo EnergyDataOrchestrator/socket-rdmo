@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdmo xmlns:dc="http://purl.org/dc/elements/1.1/" created="2026-11-30T12:00:00.000000+02:00" required="2.1.0" version="2.4.0">
+
+    <!-- Zenodo deposit-metadata subtree, modelled after the Zenodo
+         deposit metadata schema (see ../schema/README.md for
+         provenance). Parent chain: publication (shared with the kit
+         variant) -> zenodo. NB: RDMO derives Attribute URIs from the
+         parent chain (uri_prefix + parent path + key); the root's
+         parent MUST be the kit-created publication attribute so that
+         the derived URIs match the references in sections.xml. -->
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo</uri_path>
+        <key>zenodo</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/upload_type">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/upload_type</uri_path>
+        <key>upload_type</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/publication_type">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/publication_type</uri_path>
+        <key>publication_type</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/image_type">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/image_type</uri_path>
+        <key>image_type</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/title</uri_path>
+        <key>title</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/publication_date">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/publication_date</uri_path>
+        <key>publication_date</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/description">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/description</uri_path>
+        <key>description</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/keywords">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/keywords</uri_path>
+        <key>keywords</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/doi">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/doi</uri_path>
+        <key>doi</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/version">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/version</uri_path>
+        <key>version</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/language">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/language</uri_path>
+        <key>language</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/creator">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/creator</uri_path>
+        <key>creator</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/creator/name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/creator/name</uri_path>
+        <key>name</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/creator"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/creator/affiliation">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/creator/affiliation</uri_path>
+        <key>affiliation</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/creator"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/creator/orcid">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/creator/orcid</uri_path>
+        <key>orcid</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/creator"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/access_right">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/access_right</uri_path>
+        <key>access_right</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/license">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/license</uri_path>
+        <key>license</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/embargo_date">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/embargo_date</uri_path>
+        <key>embargo_date</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/access_conditions">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/access_conditions</uri_path>
+        <key>access_conditions</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/related_identifier">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/related_identifier</uri_path>
+        <key>related_identifier</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/related_identifier/identifier">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/related_identifier/identifier</uri_path>
+        <key>identifier</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/related_identifier"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/related_identifier/relation">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/related_identifier/relation</uri_path>
+        <key>relation</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/related_identifier"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/related_identifier/resource_type">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/related_identifier/resource_type</uri_path>
+        <key>resource_type</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/related_identifier"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/contributor">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/contributor</uri_path>
+        <key>contributor</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/contributor/name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/contributor/name</uri_path>
+        <key>name</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/contributor"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/contributor/type">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/contributor/type</uri_path>
+        <key>type</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/contributor"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/contributor/affiliation">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/contributor/affiliation</uri_path>
+        <key>affiliation</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/contributor"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/grant">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/grant</uri_path>
+        <key>grant</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/grant/id">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/grant/id</uri_path>
+        <key>id</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/grant"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/community">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/community</uri_path>
+        <key>community</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo"/>
+    </attribute>
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/community/identifier">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/zenodo/community/identifier</uri_path>
+        <key>identifier</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/zenodo/community"/>
+    </attribute>
+</rdmo>

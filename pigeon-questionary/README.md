@@ -6,9 +6,9 @@ running RDMO instance — via the `rdmo-questionary-tui` package
 
 > **Naming note:** “Pigeon” is the internal project codename. Everything a user
 > sees (catalog titles, TUI/CLI labels, documentation) uses the plain variant
-> names **OEP**, **KIT Publication** and **Dublin-Core**. Only the RDMO URIs /
-> keys and this folder name keep the internal codename for stability — existing
-> instances already contain those URIs.
+> names **OEP**, **KIT Publication**, **Dublin-Core** and **Zenodo**. Only the
+> RDMO URIs / keys and this folder name keep the internal codename for
+> stability — existing instances already contain those URIs.
 
 ## Variants
 
@@ -17,6 +17,7 @@ running RDMO instance — via the `rdmo-questionary-tui` package
 | `oep/` | OEP Catalog | `…/questions/catalog/pigeon` | full: Publication Target + Instrument Identification + repeatable Dataset Description (OEP/maDMP) + OEP Metadata (Iron & Bronze badged OEMetadata fields) |
 | `kit/` | KIT Publication Catalog | `…/questions/catalog/pigeon_kit` | Publication Target + Instrument Identification + RADAR Publication Record (mandatory fields per RADAR 9.3) |
 | `dublin-core/` | Dublin-Core Catalog | `…/questions/catalog/pigeon_dc` | same sections as OEP, grounded in the Simple Dublin-Core schema |
+| `zenodo/` | Zenodo Deposit Catalog | `…/questions/catalog/pigeon_zenodo` | Publication Target + Instrument Identification + Zenodo Deposit Record (deposit metadata Zenodo requires + related material/funding) |
 
 All URIs live under the internal namespace `https://kit.edu/terms`.
 
@@ -30,7 +31,8 @@ Every variant folder follows the same layout:
 │                      (dublin-core: simpledc20021212.xsd; kit:
 │                      RadarElements.xsd — RADAR/DataCite; oep: schema.json —
 │                      the OEMetadata JSON schema with Iron/Bronze/Silver/Gold/
-│                      Platinum quality badges)
+│                      Platinum quality badges; zenodo: curated extract of the
+│                      Zenodo deposit metadata field table)
 ├── xml/               the importable questionary artifacts, in hard
 │                      dependency order: attributes.xml → options.xml →
 │                      sections.xml → catalog.xml
@@ -41,14 +43,16 @@ Every variant folder follows the same layout:
 ## Shared layers — keep in sync
 
 `attributes.xml` and `options.xml` were originally **identical copies** in all
-three variants (they define the `kit.edu/terms` domain/option extension used by
+variants (they define the `kit.edu/terms` domain/option extension used by
 every variant; only the section wiring and catalog differ). This is no longer
 true: the **kit** variant now carries its own additions — the `radar/*`
 attribute subtree (RADAR Publication Record) and the `identifier_types` option
-set — and its option-set titles are de-Pigeoned. OEP and Dublin-Core still
+set — and its option-set titles are de-Pigeoned. The **zenodo** variant
+carries the `publication/zenodo/*` attribute subtree and the six
+`zenodo_*` option sets. OEP and Dublin-Core still
 share identical copies of the original files. **Any change to the shared
 primitive subtrees (publication, instrument, distribution, column, data
-formats, platforms) must still be replicated to all three variants**;
+formats, platforms) must still be replicated to all variants**;
 `test_xml_files_resolve_to_existing_sources` in the TUI package guards
 existence; content drift is currently *not* automated — a consolidation/build
 step is tracked as future work.
@@ -67,6 +71,7 @@ graph TD
     CAT --> S3[Section: Dataset Description - OEP / Dublin-Core only]
     CAT --> S4[Section: RADAR Publication Record - KIT only]
     CAT --> S5[Section: OEP Metadata Iron and Bronze - OEP only]
+    CAT --> S6[Section: Zenodo Deposit Record - Zenodo only]
 
     S1 --> P1[Page: Target platform]
     S2 --> P2[Page: Instrument used]

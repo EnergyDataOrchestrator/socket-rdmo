@@ -1,7 +1,8 @@
 """The EDO questionary variants a datasteward can manage.
 
 Each variant is **self-contained** in its own folder under
-``../pigeon-questionary/<key>/`` (``oep``, ``kit``, ``dublin-core``), following
+``../pigeon-questionary/<key>/`` (``oep``, ``kit``, ``dublin-core``,
+``zenodo``), following
 a standardised structure: ``schema/`` (the metadata schema the variant is
 developed for), ``xml/`` (the importable artifacts, in dependency order) and
 ``rdmo_mapping.md`` (the mapping to the RDMO domain).  “Pigeon” is the internal
@@ -128,8 +129,30 @@ DUBLIN_CORE = QuestionaryVariant(
     catalog_uris=("https://kit.edu/terms/questions/catalog/pigeon_dc",),
 )
 
+#: the Zenodo-suitable questionary — grounded in the Zenodo deposit metadata
+#: schema (fetched from developers.zenodo.org, see
+#: ``zenodo/schema/README.md``).  Its section asks the fields Zenodo requires
+#: for every deposit plus the most valuable optional ones (related
+#: identifiers, contributors, grants, communities).
+ZENODO = QuestionaryVariant(
+    key="zenodo",
+    label="Zenodo Deposit Catalog",
+    description=(
+        "Zenodo-suitable questionary: Publication Target, Instrument "
+        "Identification and the Zenodo Deposit Record section asking the "
+        "deposit metadata Zenodo requires (upload type, title, creators, "
+        "description, access right) plus related material and funding."
+    ),
+    section_uris=(
+        "https://kit.edu/terms/questions/sections/pigeon_publication_settings",
+        "https://kit.edu/terms/questions/sections/pigeon_instruments",
+        "https://kit.edu/terms/questions/sections/pigeon_zenodo_deposit_record",
+    ),
+    catalog_uris=("https://kit.edu/terms/questions/catalog/pigeon_zenodo",),
+)
+
 VARIANTS: dict[str, QuestionaryVariant] = {
-    v.key: v for v in (OEP, KIT, DUBLIN_CORE)
+    v.key: v for v in (OEP, KIT, DUBLIN_CORE, ZENODO)
 }
 
 
@@ -140,4 +163,4 @@ def get_variant(key: str) -> QuestionaryVariant:
 
 def all_variants() -> tuple[QuestionaryVariant, ...]:
     """All registered variants, in a stable order for the TUI."""
-    return (OEP, KIT, DUBLIN_CORE)
+    return (OEP, KIT, DUBLIN_CORE, ZENODO)
