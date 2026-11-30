@@ -14,7 +14,7 @@ running RDMO instance — via the `rdmo-questionary-tui` package
 
 | folder | RDMO catalog (title) | catalog URI | scope |
 |---|---|---|---|
-| `oep/` | OEP Catalog | `…/questions/catalog/pigeon` | full: Publication Target + Instrument Identification + repeatable Dataset Description (OEP/maDMP) |
+| `oep/` | OEP Catalog | `…/questions/catalog/pigeon` | full: Publication Target + Instrument Identification + repeatable Dataset Description (OEP/maDMP) + OEP Metadata (Iron & Bronze badged OEMetadata fields) |
 | `kit/` | KIT Publication Catalog | `…/questions/catalog/pigeon_kit` | Publication Target + Instrument Identification + RADAR Publication Record (mandatory fields per RADAR 9.3) |
 | `dublin-core/` | Dublin-Core Catalog | `…/questions/catalog/pigeon_dc` | same sections as OEP, grounded in the Simple Dublin-Core schema |
 
@@ -28,8 +28,9 @@ Every variant folder follows the same layout:
 <variant>/
 ├── schema/            the metadata schema this variant is developed for
 │                      (dublin-core: simpledc20021212.xsd; kit:
-│                      RadarElements.xsd — RADAR/DataCite; oep: README
-│                      describing the target schema until a schema file exists)
+│                      RadarElements.xsd — RADAR/DataCite; oep: schema.json —
+│                      the OEMetadata JSON schema with Iron/Bronze/Silver/Gold/
+│                      Platinum quality badges)
 ├── xml/               the importable questionary artifacts, in hard
 │                      dependency order: attributes.xml → options.xml →
 │                      sections.xml → catalog.xml
@@ -65,6 +66,7 @@ graph TD
     CAT --> S2[Section: Instrument Identification]
     CAT --> S3[Section: Dataset Description - OEP / Dublin-Core only]
     CAT --> S4[Section: RADAR Publication Record - KIT only]
+    CAT --> S5[Section: OEP Metadata Iron and Bronze - OEP only]
 
     S1 --> P1[Page: Target platform]
     S2 --> P2[Page: Instrument used]

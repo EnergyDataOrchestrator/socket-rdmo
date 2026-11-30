@@ -117,19 +117,27 @@ def cmd_preview(args: argparse.Namespace) -> int:
     return 0
 
 
-def _print_page(page: dict) -> None:
+def _print_page(page: dict, depth: int = 4) -> None:
     for q in page.get("questions", []):
-        _print_question(q, depth=4)
+        _print_question(q, depth=depth)
     for qs in page.get("questionsets", []):
-        print(f"{' ' * 4}   [collection] {qs['title']} -> {qs['attribute']}")
+        print(f"{' ' * depth}   [collection] {qs['title']} -> {qs['attribute']}")
         for q in qs.get("questions", []):
-            _print_question(q, depth=5)
+            _print_question(q, depth=depth + 1)
+        _print_page({"questions": [], "questionsets": qs.get("questionsets", [])},
+                    depth=depth + 1)
 
 
 def _print_question(q: dict, depth: int) -> None:
     text = q.get("text") or q.get("uri", "")
     indent = " " * depth
-    print(f"{indent}- ({q.get('widget_type', '')}) {text}  -> {q.get('attribute', '')}")
+    if q.get("is_optional") is True:
+        required = " [optional]"
+    elif q.get("is_optional") is False:
+        required = " [required]"
+    else:
+        required = ""
+    print(f"{indent}- ({q.get('widget_type', '')}) {text}{required}  -> {q.get('attribute', '')}")
 
 
 def cmd_tui(args: argparse.Namespace) -> int:

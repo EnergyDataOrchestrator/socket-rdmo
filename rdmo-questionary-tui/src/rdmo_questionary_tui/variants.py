@@ -67,19 +67,23 @@ class QuestionaryVariant:
 
 
 #: the OEP-suitable questionary — the full catalog incl. the Dataset
-#: Description section (wires OEP/maDMP ``distribution/*`` attributes).
+#: Description section (wires OEP/maDMP ``distribution/*`` attributes) and the
+#: OEP Metadata section asking every OEMetadata field badged Iron or Bronze
+#: (grounded in ``oep/schema/schema.json``).
 OEP = QuestionaryVariant(
     key="oep",
     label="OEP Catalog",
     description=(
         "OEP-suitable questionary: Publication Target, Instrument "
-        "Identification and a repeatable Dataset Description (distribution) "
-        "section for OEP/maDMP descriptions."
+        "Identification, a repeatable Dataset Description (distribution) "
+        "section and the OEP Metadata (Iron & Bronze) section asking the "
+        "Iron/Bronze badged OEMetadata fields."
     ),
     section_uris=(
         "https://kit.edu/terms/questions/sections/pigeon_publication_settings",
         "https://kit.edu/terms/questions/sections/pigeon_instruments",
         "https://kit.edu/terms/questions/sections/pigeon_dataset_description",
+        "https://kit.edu/terms/questions/sections/pigeon_oep_metadata",
     ),
     catalog_uris=("https://kit.edu/terms/questions/catalog/pigeon",),
 )

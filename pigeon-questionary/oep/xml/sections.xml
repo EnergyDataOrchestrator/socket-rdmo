@@ -163,4 +163,1121 @@
         <conditions/>
     </question>
 
+    <!-- OEP Metadata (Iron & Bronze): asks every field of the OEMetadata JSON
+         schema (../schema/schema.json) that is badged Iron or Bronze. The
+         questionset structure mirrors the JSON arrays; is_optional=False is
+         used exactly where the schema itself requires a field (schema fields
+         name/type/nullable, primaryKey, foreign-key fields and references).
+         Silver, Gold and Platinum badged fields are documented as future work. -->
+    <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_oep_metadata">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>sections/pigeon_oep_metadata</uri_path>
+        <key>pigeon_oep_metadata</key>
+        <title lang="en">OEP Metadata (Iron &amp; Bronze)</title>
+        <pages>
+            <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_oep_dataset" order="0"/>
+            <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_oep_contributors" order="1"/>
+            <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_oep_licenses" order="2"/>
+            <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_oep_resources" order="3"/>
+        </pages>
+    </section>
+
+    <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_oep_dataset">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pages/pigeon_oep_dataset</uri_path>
+        <is_collection>False</is_collection>
+        <title lang="en">Dataset</title>
+        <short_title lang="en">Dataset</short_title>
+        <help lang="en">Basic identification of the dataset for the Open Energy Platform (Iron and Bronze badged fields).</help>
+        <questionsets/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_name" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_title" order="1"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_description" order="2"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_topics" order="3"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_publisher" order="4"/>
+        </questions>
+    </page>
+
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_name</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/name"/>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the (technical) name of the dataset, e.g. model_draft (Iron)?</text>
+        <verbose_name lang="en">dataset name</verbose_name>
+        <verbose_name_plural lang="en">dataset names</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_title</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/title"/>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the human-readable title of the dataset (Bronze)?</text>
+        <verbose_name lang="en">dataset title</verbose_name>
+        <verbose_name_plural lang="en">dataset titles</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_description">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_description</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/description"/>
+        <is_optional>True</is_optional>
+        <text lang="en">Please describe the dataset (Bronze).</text>
+        <verbose_name lang="en">dataset description</verbose_name>
+        <verbose_name_plural lang="en">dataset descriptions</verbose_name_plural>
+        <widget_type>textarea</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_topics">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_topics</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/topics"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Which OEP topic(s) does the dataset belong to (e.g. model_draft)? (Bronze)</text>
+        <verbose_name lang="en">topic</verbose_name>
+        <verbose_name_plural lang="en">topics</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_publisher">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_publisher</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/project_context/publisher"/>
+        <is_optional>True</is_optional>
+        <text lang="en">Who is the publisher of the project context (Bronze)?</text>
+        <verbose_name lang="en">publisher</verbose_name>
+        <verbose_name_plural lang="en">publishers</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+
+    <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_oep_contributors">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pages/pigeon_oep_contributors</uri_path>
+        <is_collection>False</is_collection>
+        <title lang="en">Contributors</title>
+        <short_title lang="en">Contributors</short_title>
+        <help lang="en">People and organisations that contributed to the dataset (Bronze).</help>
+        <questionsets>
+            <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_set" order="0"/>
+        </questionsets>
+        <questions/>
+    </page>
+
+    <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_contributor_set</uri_path>
+        <key>pigeon_oep_contributor_set</key>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors"/>
+        <is_collection>True</is_collection>
+        <title lang="en">Contributor</title>
+        <verbose_name lang="en">contributor</verbose_name>
+        <verbose_name_plural lang="en">contributors</verbose_name_plural>
+        <conditions/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_title" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_organization" order="1"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_path" order="2"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_roles" order="3"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_date" order="4"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_object" order="5"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_comment" order="6"/>
+        </questions>
+    </questionset>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_contributor_title</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors/title"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the name of this contributor?</text>
+        <verbose_name lang="en">contributor name</verbose_name>
+        <verbose_name_plural lang="en">contributor names</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_organization">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_contributor_organization</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors/organization"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the organisation of this contributor?</text>
+        <verbose_name lang="en">organization</verbose_name>
+        <verbose_name_plural lang="en">organizations</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_path">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_contributor_path</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors/path"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the identifier (e.g. ORCID) or path of this contributor?</text>
+        <verbose_name lang="en">contributor path</verbose_name>
+        <verbose_name_plural lang="en">contributor paths</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_roles">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_contributor_roles</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors/roles"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Which role(s) did this contributor have (e.g. DataCollector, DataCurator)?</text>
+        <verbose_name lang="en">role</verbose_name>
+        <verbose_name_plural lang="en">roles</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_date">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_contributor_date</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors/date"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">When did this contribution happen?</text>
+        <verbose_name lang="en">date</verbose_name>
+        <verbose_name_plural lang="en">dates</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_object">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_contributor_object</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors/object"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Which object did this contributor work on?</text>
+        <verbose_name lang="en">object</verbose_name>
+        <verbose_name_plural lang="en">objects</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_contributor_comment">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_contributor_comment</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors/comment"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Any comment on this contribution?</text>
+        <verbose_name lang="en">comment</verbose_name>
+        <verbose_name_plural lang="en">comments</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+
+    <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_oep_licenses">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pages/pigeon_oep_licenses</uri_path>
+        <is_collection>False</is_collection>
+        <title lang="en">Dataset Licenses</title>
+        <short_title lang="en">Licenses</short_title>
+        <help lang="en">Licenses under which the dataset is published (Bronze).</help>
+        <questionsets>
+            <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_dataset_license_set" order="0"/>
+        </questionsets>
+        <questions/>
+    </page>
+
+    <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_dataset_license_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_dataset_license_set</uri_path>
+        <key>pigeon_oep_dataset_license_set</key>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses"/>
+        <is_collection>True</is_collection>
+        <title lang="en">Dataset License</title>
+        <verbose_name lang="en">dataset license</verbose_name>
+        <verbose_name_plural lang="en">dataset licenses</verbose_name_plural>
+        <conditions/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_dataset_license_name" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_dataset_license_title" order="1"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_dataset_license_path" order="2"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_dataset_license_instruction" order="3"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_dataset_license_attribution" order="4"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_dataset_license_copyright_statement" order="5"/>
+        </questions>
+    </questionset>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_dataset_license_name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_dataset_license_name</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses/name"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the SPDX identifier of this license (e.g. CC-BY-4.0)?</text>
+        <verbose_name lang="en">license identifier</verbose_name>
+        <verbose_name_plural lang="en">license identifiers</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_dataset_license_title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_dataset_license_title</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses/title"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the official name of this license?</text>
+        <verbose_name lang="en">license name</verbose_name>
+        <verbose_name_plural lang="en">license names</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_dataset_license_path">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_dataset_license_path</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses/path"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the URL of the license text?</text>
+        <verbose_name lang="en">license URL</verbose_name>
+        <verbose_name_plural lang="en">license URLs</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>url</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_dataset_license_instruction">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_dataset_license_instruction</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses/instruction"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Any special instruction on how to apply this license?</text>
+        <verbose_name lang="en">instruction</verbose_name>
+        <verbose_name_plural lang="en">instructions</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_dataset_license_attribution">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_dataset_license_attribution</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses/attribution"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Who must be attributed under this license?</text>
+        <verbose_name lang="en">attribution</verbose_name>
+        <verbose_name_plural lang="en">attributions</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_dataset_license_copyright_statement">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_dataset_license_copyright_statement</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses/copyright_statement"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the copyright statement for this license?</text>
+        <verbose_name lang="en">copyright statement</verbose_name>
+        <verbose_name_plural lang="en">copyright statements</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+
+    <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_oep_resources">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pages/pigeon_oep_resources</uri_path>
+        <is_collection>False</is_collection>
+        <title lang="en">Resources</title>
+        <short_title lang="en">Resources</short_title>
+        <help lang="en">The data resources (tables/files) of this dataset, incl. their schema, sources and licenses (Iron and Bronze).</help>
+        <questionsets>
+            <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_set" order="0"/>
+        </questionsets>
+        <questions/>
+    </page>
+
+    <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_resource_set</uri_path>
+        <key>pigeon_oep_resource_set</key>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources"/>
+        <is_collection>True</is_collection>
+        <title lang="en">Resource</title>
+        <verbose_name lang="en">resource</verbose_name>
+        <verbose_name_plural lang="en">resources</verbose_name_plural>
+        <conditions/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_name" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_path" order="1"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_publication_date" order="2"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_embargo_period_start" order="3"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_embargo_period_end" order="4"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_embargo_period_is_active" order="5"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_primary_key" order="6"/>
+        </questions>
+        <questionsets>
+            <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_set" order="0"/>
+            <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_license_set" order="1"/>
+            <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_field_set" order="2"/>
+            <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_foreign_key_set" order="3"/>
+        </questionsets>
+    </questionset>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_resource_name</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/name"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the (technical) name of this resource, e.g. the table or file name (Iron)?</text>
+        <verbose_name lang="en">resource name</verbose_name>
+        <verbose_name_plural lang="en">resource names</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_path">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_resource_path</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/path"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the path (e.g. file name) of this resource?</text>
+        <verbose_name lang="en">resource path</verbose_name>
+        <verbose_name_plural lang="en">resource paths</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_publication_date">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_resource_publication_date</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/publication_date"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">When was this resource published? (YYYY-MM-DD)</text>
+        <verbose_name lang="en">publication date</verbose_name>
+        <verbose_name_plural lang="en">publication dates</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_embargo_period_start">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_resource_embargo_period_start</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/embargo_period/start"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">When does the embargo period of this resource start?</text>
+        <verbose_name lang="en">embargo period start</verbose_name>
+        <verbose_name_plural lang="en">embargo period starts</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_embargo_period_end">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_resource_embargo_period_end</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/embargo_period/end"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">When does the embargo period of this resource end?</text>
+        <verbose_name lang="en">embargo period end</verbose_name>
+        <verbose_name_plural lang="en">embargo period ends</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_embargo_period_is_active">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_resource_embargo_period_is_active</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/embargo_period/is_active"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Is the embargo period of this resource currently active?</text>
+        <verbose_name lang="en">embargo period is active</verbose_name>
+        <verbose_name_plural lang="en">embargo period is active</verbose_name_plural>
+        <widget_type>yesno</widget_type>
+        <value_type>boolean</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_primary_key">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_resource_primary_key</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/primary_key"/>
+        <is_collection>True</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">Which field(s) form the primary key of this resource? (required by the schema)</text>
+        <verbose_name lang="en">primary key</verbose_name>
+        <verbose_name_plural lang="en">primary keys</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+
+    <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_source_set</uri_path>
+        <key>pigeon_oep_source_set</key>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources"/>
+        <is_collection>True</is_collection>
+        <title lang="en">Source</title>
+        <verbose_name lang="en">source</verbose_name>
+        <verbose_name_plural lang="en">sources</verbose_name_plural>
+        <conditions/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_title" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_description" order="1"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_path" order="2"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_publication_year" order="3"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_authors" order="4"/>
+        </questions>
+        <questionsets>
+            <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_license_set" order="0"/>
+        </questionsets>
+    </questionset>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_source_title</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/title"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the title of this source?</text>
+        <verbose_name lang="en">source title</verbose_name>
+        <verbose_name_plural lang="en">source titles</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_description">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_source_description</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/description"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Please describe this source.</text>
+        <verbose_name lang="en">source description</verbose_name>
+        <verbose_name_plural lang="en">source descriptions</verbose_name_plural>
+        <widget_type>textarea</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_path">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_source_path</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/path"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the DOI of this source?</text>
+        <verbose_name lang="en">source DOI</verbose_name>
+        <verbose_name_plural lang="en">source DOIs</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_publication_year">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_source_publication_year</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/publication_year"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">In which year was this source published?</text>
+        <verbose_name lang="en">publication year</verbose_name>
+        <verbose_name_plural lang="en">publication years</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_authors">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_source_authors</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/authors"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Who are the authors of this source?</text>
+        <verbose_name lang="en">author</verbose_name>
+        <verbose_name_plural lang="en">authors</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+
+    <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_license_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_source_license_set</uri_path>
+        <key>pigeon_oep_source_license_set</key>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses"/>
+        <is_collection>True</is_collection>
+        <title lang="en">Source License</title>
+        <verbose_name lang="en">source license</verbose_name>
+        <verbose_name_plural lang="en">source licenses</verbose_name_plural>
+        <conditions/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_license_name" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_license_title" order="1"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_license_path" order="2"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_license_instruction" order="3"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_license_attribution" order="4"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_license_copyright_statement" order="5"/>
+        </questions>
+    </questionset>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_license_name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_source_license_name</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses/name"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the SPDX identifier of this source license?</text>
+        <verbose_name lang="en">license identifier</verbose_name>
+        <verbose_name_plural lang="en">license identifiers</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_license_title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_source_license_title</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses/title"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the official name of this source license?</text>
+        <verbose_name lang="en">license name</verbose_name>
+        <verbose_name_plural lang="en">license names</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_license_path">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_source_license_path</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses/path"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the URL of the source license text?</text>
+        <verbose_name lang="en">license URL</verbose_name>
+        <verbose_name_plural lang="en">license URLs</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>url</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_license_instruction">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_source_license_instruction</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses/instruction"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Any special instruction on how to apply this source license?</text>
+        <verbose_name lang="en">instruction</verbose_name>
+        <verbose_name_plural lang="en">instructions</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_license_attribution">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_source_license_attribution</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses/attribution"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Who must be attributed under this source license?</text>
+        <verbose_name lang="en">attribution</verbose_name>
+        <verbose_name_plural lang="en">attributions</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_source_license_copyright_statement">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_source_license_copyright_statement</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses/copyright_statement"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the copyright statement for this source license?</text>
+        <verbose_name lang="en">copyright statement</verbose_name>
+        <verbose_name_plural lang="en">copyright statements</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+
+    <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_license_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_resource_license_set</uri_path>
+        <key>pigeon_oep_resource_license_set</key>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses"/>
+        <is_collection>True</is_collection>
+        <title lang="en">Resource License</title>
+        <verbose_name lang="en">resource license</verbose_name>
+        <verbose_name_plural lang="en">resource licenses</verbose_name_plural>
+        <conditions/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_license_name" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_license_title" order="1"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_license_path" order="2"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_license_instruction" order="3"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_license_attribution" order="4"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_license_copyright_statement" order="5"/>
+        </questions>
+    </questionset>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_license_name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_resource_license_name</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses/name"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the SPDX identifier of this resource license?</text>
+        <verbose_name lang="en">license identifier</verbose_name>
+        <verbose_name_plural lang="en">license identifiers</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_license_title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_resource_license_title</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses/title"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the official name of this resource license?</text>
+        <verbose_name lang="en">license name</verbose_name>
+        <verbose_name_plural lang="en">license names</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_license_path">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_resource_license_path</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses/path"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the URL of the resource license text?</text>
+        <verbose_name lang="en">license URL</verbose_name>
+        <verbose_name_plural lang="en">license URLs</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>url</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_license_instruction">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_resource_license_instruction</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses/instruction"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Any special instruction on how to apply this resource license?</text>
+        <verbose_name lang="en">instruction</verbose_name>
+        <verbose_name_plural lang="en">instructions</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_license_attribution">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_resource_license_attribution</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses/attribution"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">Who must be attributed under this resource license?</text>
+        <verbose_name lang="en">attribution</verbose_name>
+        <verbose_name_plural lang="en">attributions</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_resource_license_copyright_statement">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_resource_license_copyright_statement</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses/copyright_statement"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the copyright statement for this resource license?</text>
+        <verbose_name lang="en">copyright statement</verbose_name>
+        <verbose_name_plural lang="en">copyright statements</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+
+    <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_field_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_field_set</uri_path>
+        <key>pigeon_oep_field_set</key>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/fields"/>
+        <is_collection>True</is_collection>
+        <title lang="en">Field</title>
+        <verbose_name lang="en">field</verbose_name>
+        <verbose_name_plural lang="en">fields</verbose_name_plural>
+        <conditions/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_field_name" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_field_type" order="1"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_field_nullable" order="2"/>
+        </questions>
+    </questionset>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_field_name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_field_name</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/fields/name"/>
+        <is_collection>True</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">What is the name of this field (column) in the resource? (required)</text>
+        <verbose_name lang="en">field name</verbose_name>
+        <verbose_name_plural lang="en">field names</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_field_type">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_field_type</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/fields/type"/>
+        <is_collection>True</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">What is the data type of this field (e.g. string, integer)? (required)</text>
+        <verbose_name lang="en">field type</verbose_name>
+        <verbose_name_plural lang="en">field types</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_field_nullable">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_field_nullable</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/fields/nullable"/>
+        <is_collection>True</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">May this field be empty (nullable)? (required)</text>
+        <verbose_name lang="en">nullable</verbose_name>
+        <verbose_name_plural lang="en">nullable</verbose_name_plural>
+        <widget_type>yesno</widget_type>
+        <value_type>boolean</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+
+    <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_foreign_key_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_foreign_key_set</uri_path>
+        <key>pigeon_oep_foreign_key_set</key>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/foreign_keys"/>
+        <is_collection>True</is_collection>
+        <title lang="en">Foreign Key</title>
+        <verbose_name lang="en">foreign key</verbose_name>
+        <verbose_name_plural lang="en">foreign keys</verbose_name_plural>
+        <conditions/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_foreign_key_fields" order="0"/>
+        </questions>
+        <questionsets>
+            <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_foreign_key_reference_set" order="0"/>
+        </questionsets>
+    </questionset>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_foreign_key_fields">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_foreign_key_fields</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/foreign_keys/fields"/>
+        <is_collection>True</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">Which local field(s) form this foreign key? (required)</text>
+        <verbose_name lang="en">foreign key field</verbose_name>
+        <verbose_name_plural lang="en">foreign key fields</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+
+    <questionset dc:uri="https://kit.edu/terms/questions/pigeon_oep_foreign_key_reference_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_foreign_key_reference_set</uri_path>
+        <key>pigeon_oep_foreign_key_reference_set</key>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/foreign_keys/reference"/>
+        <is_collection>True</is_collection>
+        <title lang="en">Foreign Key Reference</title>
+        <verbose_name lang="en">foreign key reference</verbose_name>
+        <verbose_name_plural lang="en">foreign key references</verbose_name_plural>
+        <conditions/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_foreign_key_reference_resource" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_foreign_key_reference_fields" order="1"/>
+        </questions>
+    </questionset>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_foreign_key_reference_resource">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_foreign_key_reference_resource</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/foreign_keys/reference/resource"/>
+        <is_collection>True</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">Which resource does this foreign key reference? (required)</text>
+        <verbose_name lang="en">referenced resource</verbose_name>
+        <verbose_name_plural lang="en">referenced resources</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_oep_foreign_key_reference_fields">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_oep_foreign_key_reference_fields</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/foreign_keys/reference/fields"/>
+        <is_collection>True</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">Which field(s) does this foreign key reference? (required)</text>
+        <verbose_name lang="en">referenced field</verbose_name>
+        <verbose_name_plural lang="en">referenced fields</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+
 </rdmo>

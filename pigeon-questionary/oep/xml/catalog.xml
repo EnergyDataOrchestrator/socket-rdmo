@@ -11,6 +11,7 @@
             <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_publication_settings" order="0"/>
             <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_instruments" order="1"/>
             <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_dataset_description" order="2"/>
+            <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_oep_metadata" order="3"/>
         </sections>
     </catalog>
 

@@ -40,6 +40,8 @@ class QuestionPreview:
     attribute: str
     optionsets: tuple[str, ...]
     options: tuple[str, ...]
+    #: None when the XML does not state ``is_optional`` explicitly
+    is_optional: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,8 @@ class QuestionSetPreview:
     attribute: str
     is_collection: bool
     questions: tuple[QuestionPreview, ...]
+    #: nested questionsets (RDMO allows questionsets inside questionsets)
+    questionsets: tuple["QuestionSetPreview", ...] = ()
 
 
 @dataclass(frozen=True)
@@ -132,6 +136,15 @@ def _question_options(question: ET.Element, index: dict[str, ET.Element]) -> tup
     return tuple(options)
 
 
+def _is_optional(elem: ET.Element) -> bool | None:
+    raw = (elem.findtext("is_optional") or "").strip().lower()
+    if raw == "true":
+        return True
+    if raw == "false":
+        return False
+    return None
+
+
 def _render_questions(elem: ET.Element, index: dict[str, ET.Element], key: str) -> tuple[QuestionPreview, ...]:
     """Render the ``<key>`` collection of an element (questions or questionsets)."""
     rendered: list[QuestionPreview] = []
@@ -148,6 +161,7 @@ def _render_questions(elem: ET.Element, index: dict[str, ET.Element], key: str) 
                 or question.findtext("attribute_target"),
                 optionsets=tuple(_uri(os) for os in question.findall("optionsets/optionset")),
                 options=_question_options(question, index),
+                is_optional=_is_optional(question),
             )
         )
     rendered.sort(key=lambda q: q.order)
@@ -166,6 +180,7 @@ def _render_questionsets(elem: ET.Element, index: dict[str, ET.Element]) -> tupl
                 attribute=_uri(qset.find("attribute")),
                 is_collection=(qset.findtext("is_collection") or "").strip().lower() == "true",
                 questions=_render_questions(qset, index, "questions"),
+                questionsets=_render_questionsets(qset, index),
             )
         )
     return tuple(rendered)
@@ -189,6 +204,30 @@ def _render_section(section: ET.Element, index: dict[str, ET.Element]) -> Sectio
         if page is not None:
             pages.append(_render_page(page, index))
     return SectionPreview(uri=_uri(section), title=_title(section), pages=tuple(pages))
+
+
+def _question_dict(q: QuestionPreview) -> dict[str, Any]:
+    return {
+        "order": q.order,
+        "uri": q.uri,
+        "text": q.text,
+        "widget_type": q.widget_type,
+        "attribute": q.attribute,
+        "optionsets": list(q.optionsets),
+        "options": list(q.options),
+        "is_optional": q.is_optional,
+    }
+
+
+def _questionset_dict(qs: QuestionSetPreview) -> dict[str, Any]:
+    return {
+        "uri": qs.uri,
+        "title": qs.title,
+        "attribute": qs.attribute,
+        "is_collection": qs.is_collection,
+        "questions": [_question_dict(q) for q in qs.questions],
+        "questionsets": [_questionset_dict(nested) for nested in qs.questionsets],
+    }
 
 
 def preview_variant(xml_dir: Path, catalog_uris: tuple[str, ...]) -> list[dict[str, Any]]:
@@ -218,39 +257,8 @@ def preview_variant(xml_dir: Path, catalog_uris: tuple[str, ...]) -> list[dict[s
                             {
                                 "uri": pg.uri,
                                 "title": pg.title,
-                                "questions": [
-                                    {
-                                        "order": q.order,
-                                        "uri": q.uri,
-                                        "text": q.text,
-                                        "widget_type": q.widget_type,
-                                        "attribute": q.attribute,
-                                        "optionsets": list(q.optionsets),
-                                        "options": list(q.options),
-                                    }
-                                    for q in pg.questions
-                                ],
-                                "questionsets": [
-                                    {
-                                        "uri": qs.uri,
-                                        "title": qs.title,
-                                        "attribute": qs.attribute,
-                                        "is_collection": qs.is_collection,
-                                        "questions": [
-                                            {
-                                                "order": q.order,
-                                                "uri": q.uri,
-                                                "text": q.text,
-                                                "widget_type": q.widget_type,
-                                                "attribute": q.attribute,
-                                                "optionsets": list(q.optionsets),
-                                                "options": list(q.options),
-                                            }
-                                            for q in qs.questions
-                                        ],
-                                    }
-                                    for qs in pg.questionsets
-                                ],
+                                "questions": [_question_dict(q) for q in pg.questions],
+                                "questionsets": [_questionset_dict(qs) for qs in pg.questionsets],
                             }
                             for pg in sp.pages
                         ],

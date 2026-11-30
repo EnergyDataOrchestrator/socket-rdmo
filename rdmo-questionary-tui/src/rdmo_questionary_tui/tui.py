@@ -75,11 +75,18 @@ class PreviewScreen(Screen):
                     for q in p.get("questions", []):
                         lines.append(_question_md(q))
                     for qs in p.get("questionsets", []):
-                        tag = " (repeatable)" if qs.get("is_collection") else ""
-                        lines.append(f"*Questionset{tag}: {qs.get('title')} → {qs.get('attribute')}*\n\n")
-                        for q in qs.get("questions", []):
-                            lines.append(_question_md(q))
+                        _questionset_md(lines, qs, level=1)
         scroll.mount(Markdown("".join(lines)))
+
+
+def _questionset_md(lines: list[str], qs: dict, level: int) -> None:
+    """Append a questionset (and its nested questionsets) as markdown lines."""
+    tag = " (repeatable)" if qs.get("is_collection") else ""
+    lines.append(f"{'#' * (4 + level)} Questionset{tag}: {qs.get('title')} → {qs.get('attribute')}\n\n")
+    for q in qs.get("questions", []):
+        lines.append(_question_md(q))
+    for nested in qs.get("questionsets", []):
+        _questionset_md(lines, nested, level=level + 1)
 
 
 def _question_md(q: dict) -> str:
@@ -87,7 +94,13 @@ def _question_md(q: dict) -> str:
     attr = q.get("attribute") or ""
     opts = q.get("options") or []
     extra = f"  \n  options: {', '.join(opts)}" if opts else ""
-    return f"- `{q.get('widget_type','')}` {text}  \n  attribute: `{attr}`{extra}\n\n"
+    if q.get("is_optional") is False:
+        marker = " **(required)**"
+    elif q.get("is_optional") is True:
+        marker = " *(optional)*"
+    else:
+        marker = ""
+    return f"- `{q.get('widget_type','')}` {text}{marker}  \n  attribute: `{attr}`{extra}\n\n"
 
 
 # --------------------------------------------------------------------------- #

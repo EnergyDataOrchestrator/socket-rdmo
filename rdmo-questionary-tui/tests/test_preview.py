@@ -21,7 +21,12 @@ def test_oep_preview_section_titles():
     cats = preview.preview_variant(XML, variants.OEP.catalog_uris)
     sections = cats[0]["sections"]
     titles = [s["title"] for s in sections]
-    assert titles == ["Publication Target", "Instrument Identification", "Dataset Description"]
+    assert titles == [
+        "Publication Target",
+        "Instrument Identification",
+        "Dataset Description",
+        "OEP Metadata (Iron & Bronze)",
+    ]
 
 
 def test_oep_preview_collection_questionset_and_options():
@@ -62,6 +67,66 @@ def test_render_is_json_serialisable():
 
     cats = preview.preview_variant(XML, variants.OEP.catalog_uris)
     json.dumps(cats)  # must not raise
+
+
+def test_oep_metadata_section_pages_and_questions():
+    cats = preview.preview_variant(XML, variants.OEP.catalog_uris)
+    titles = [s["title"] for s in cats[0]["sections"]]
+    assert titles[-1] == "OEP Metadata (Iron & Bronze)"
+    oep_meta = cats[0]["sections"][3]
+    assert [p["title"] for p in oep_meta["pages"]] == [
+        "Dataset",
+        "Contributors",
+        "Dataset Licenses",
+        "Resources",
+    ]
+
+    dataset = oep_meta["pages"][0]
+    q_uris = {q["uri"].rsplit("/", 1)[-1] for q in dataset["questions"]}
+    assert q_uris == {
+        "pigeon_oep_name",
+        "pigeon_oep_title",
+        "pigeon_oep_description",
+        "pigeon_oep_topics",
+        "pigeon_oep_publisher",
+    }
+
+
+def test_oep_metadata_collection_questionsets():
+    cats = preview.preview_variant(XML, variants.OEP.catalog_uris)
+    oep_meta = cats[0]["sections"][3]
+
+    contributors = oep_meta["pages"][1]["questionsets"][0]
+    assert contributors["is_collection"] is True
+    assert contributors["attribute"] == (
+        "https://kit.edu/terms/domain/project/dataset/oep/contributors"
+    )
+    assert len(contributors["questions"]) == 7
+
+    licenses = oep_meta["pages"][2]["questionsets"][0]
+    assert licenses["is_collection"] is True
+    assert len(licenses["questions"]) == 6
+
+    resource = oep_meta["pages"][3]["questionsets"][0]
+    assert resource["is_collection"] is True
+    # 7 direct questions (name, path, publication date, embargo start/end/
+    # active, primary key) + 4 nested questionsets
+    assert len(resource["questions"]) == 7
+    nested = {qs["attribute"].rsplit("/", 1)[-1] for qs in resource["questionsets"]}
+    assert nested == {"sources", "resource_licenses", "fields", "foreign_keys"}
+
+
+def test_oep_metadata_iron_fields_required_in_schema_block():
+    cats = preview.preview_variant(XML, variants.OEP.catalog_uris)
+    oep_meta = cats[0]["sections"][3]
+    resource = oep_meta["pages"][3]["questionsets"][0]
+    # primary key is schema-required -> is_optional False
+    pk = next(
+        q
+        for q in resource["questions"]
+        if q["uri"].endswith("pigeon_oep_resource_primary_key")
+    )
+    assert pk.get("is_optional") is False
 
 
 KIT_XML = variants.KIT.xml_dir
