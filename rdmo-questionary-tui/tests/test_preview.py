@@ -200,3 +200,99 @@ def test_kit_render_is_json_serialisable():
 
     cats = preview.preview_variant(KIT_XML, variants.KIT.catalog_uris)
     json.dumps(cats)  # must not raise
+
+
+ZENODO_XML = variants.ZENODO.xml_dir
+
+
+def test_zenodo_preview_has_three_sections():
+    cats = preview.preview_variant(ZENODO_XML, variants.ZENODO.catalog_uris)
+    assert len(cats) == 1
+    assert cats[0]["uri"] == "https://kit.edu/terms/questions/catalog/pigeon_zenodo"
+    titles = [s["title"] for s in cats[0]["sections"]]
+    assert titles == [
+        "Publication Target",
+        "Instrument Identification",
+        "Zenodo Deposit Record",
+    ]
+
+
+def test_zenodo_deposit_record_pages():
+    cats = preview.preview_variant(ZENODO_XML, variants.ZENODO.catalog_uris)
+    record = cats[0]["sections"][2]
+    assert [p["title"] for p in record["pages"]] == [
+        "Deposit Type",
+        "Description",
+        "Creators",
+        "Access & License",
+        "Related Material",
+        "Communities & Funding",
+    ]
+
+
+def test_zenodo_required_questions_are_marked():
+    cats = preview.preview_variant(ZENODO_XML, variants.ZENODO.catalog_uris)
+    record = cats[0]["sections"][2]
+    required = {
+        q["uri"].rsplit("/", 1)[-1]
+        for page in record["pages"]
+        for q in page["questions"]
+        if q.get("is_optional") is False
+    }
+    # Zenodo's per-deposit required fields
+    assert required == {
+        "pigeon_zenodo_upload_type",
+        "pigeon_zenodo_title",
+        "pigeon_zenodo_publication_date",
+        "pigeon_zenodo_description",
+        "pigeon_zenodo_access_right",
+    }
+
+
+def test_zenodo_creator_collection_questionset():
+    cats = preview.preview_variant(ZENODO_XML, variants.ZENODO.catalog_uris)
+    record = cats[0]["sections"][2]
+    creators = record["pages"][2]
+    (qs,) = creators["questionsets"]
+    assert qs["is_collection"] is True
+    assert qs["attribute"] == (
+        "https://kit.edu/terms/domain/project/dataset/publication/zenodo/creator"
+    )
+    names = {q["uri"].rsplit("/", 1)[-1] for q in qs["questions"]}
+    assert names == {
+        "pigeon_zenodo_creator_name",
+        "pigeon_zenodo_creator_affiliation",
+        "pigeon_zenodo_creator_orcid",
+    }
+    # Zenodo requires at least one creator -> the name question is required
+    name = next(q for q in qs["questions"] if q["uri"].endswith("creator_name"))
+    assert name["is_optional"] is False
+
+
+def test_zenodo_access_right_resolves_options():
+    cats = preview.preview_variant(ZENODO_XML, variants.ZENODO.catalog_uris)
+    record = cats[0]["sections"][2]
+    access = record["pages"][3]
+    (q,) = access["questions"][:1]
+    assert q["uri"].endswith("pigeon_zenodo_access_right")
+    assert q["widget_type"] == "select"
+    assert q["options"] == ["Open Access", "Embargoed Access", "Restricted Access", "Closed Access"]
+
+
+def test_zenodo_related_material_has_two_collections():
+    cats = preview.preview_variant(ZENODO_XML, variants.ZENODO.catalog_uris)
+    record = cats[0]["sections"][2]
+    related = record["pages"][4]
+    attrs = {qs["attribute"].rsplit("/", 1)[-1] for qs in related["questionsets"]}
+    assert attrs == {"related_identifier", "contributor"}
+    (rel_qs,) = [qs for qs in related["questionsets"] if qs["attribute"].endswith("/related_identifier")]
+    relation = next(q for q in rel_qs["questions"] if q["uri"].endswith("relation"))
+    assert relation["widget_type"] == "select"
+    assert "isCitedBy" in relation["options"] and "obsoletes" in relation["options"]
+
+
+def test_zenodo_render_is_json_serialisable():
+    import json
+
+    cats = preview.preview_variant(ZENODO_XML, variants.ZENODO.catalog_uris)
+    json.dumps(cats)  # must not raise

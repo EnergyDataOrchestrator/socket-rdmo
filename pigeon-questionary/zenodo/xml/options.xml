@@ -1,0 +1,1162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdmo xmlns:dc="http://purl.org/dc/elements/1.1/" created="2026-11-30T12:00:00.000000+02:00" required="2.1.0" version="2.4.0">
+
+    <optionset dc:uri="https://kit.edu/terms/options/zenodo_upload_types">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>zenodo_upload_types</uri_path>
+        <key>zenodo_upload_types</key>
+        <title lang="en">Zenodo Upload Types</title>
+        <dc:description xml:lang="en">Controlled vocabulary of the Zenodo deposit metadata upload_type field.</dc:description>
+        <provider_key></provider_key>
+        <options>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_publication" order="0"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_poster" order="1"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_presentation" order="2"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_dataset" order="3"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_image" order="4"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_video" order="5"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_software" order="6"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_lesson" order="7"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_physicalobject" order="8"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_other" order="9"/>
+        </options>
+        <conditions/>
+    </optionset>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_publication">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_upload_types_publication</uri_path>
+        <key>zenodo_zenodo_upload_types_publication</key>
+        <path>zenodo_zenodo_upload_types_publication</path>
+        <order>0</order>
+        <title lang="en">Publication</title>
+        <help lang="en">A published document (requires publication_type).</help>
+        <text lang="en">publication</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_poster">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_upload_types_poster</uri_path>
+        <key>zenodo_zenodo_upload_types_poster</key>
+        <path>zenodo_zenodo_upload_types_poster</path>
+        <order>1</order>
+        <title lang="en">Poster</title>
+        <help lang="en">A conference poster.</help>
+        <text lang="en">poster</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_presentation">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_upload_types_presentation</uri_path>
+        <key>zenodo_zenodo_upload_types_presentation</key>
+        <path>zenodo_zenodo_upload_types_presentation</path>
+        <order>2</order>
+        <title lang="en">Presentation</title>
+        <help lang="en">Slides or a talk.</help>
+        <text lang="en">presentation</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_dataset">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_upload_types_dataset</uri_path>
+        <key>zenodo_zenodo_upload_types_dataset</key>
+        <path>zenodo_zenodo_upload_types_dataset</path>
+        <order>3</order>
+        <title lang="en">Dataset</title>
+        <help lang="en">A collection of research data.</help>
+        <text lang="en">dataset</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_image">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_upload_types_image</uri_path>
+        <key>zenodo_zenodo_upload_types_image</key>
+        <path>zenodo_zenodo_upload_types_image</path>
+        <order>4</order>
+        <title lang="en">Image</title>
+        <help lang="en">A visual representation (requires image_type).</help>
+        <text lang="en">image</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_video">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_upload_types_video</uri_path>
+        <key>zenodo_zenodo_upload_types_video</key>
+        <path>zenodo_zenodo_upload_types_video</path>
+        <order>5</order>
+        <title lang="en">Video/Audio</title>
+        <help lang="en">A video or audio recording.</help>
+        <text lang="en">video</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_software">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_upload_types_software</uri_path>
+        <key>zenodo_zenodo_upload_types_software</key>
+        <path>zenodo_zenodo_upload_types_software</path>
+        <order>6</order>
+        <title lang="en">Software</title>
+        <help lang="en">A computer program or script.</help>
+        <text lang="en">software</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_lesson">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_upload_types_lesson</uri_path>
+        <key>zenodo_zenodo_upload_types_lesson</key>
+        <path>zenodo_zenodo_upload_types_lesson</path>
+        <order>7</order>
+        <title lang="en">Lesson</title>
+        <help lang="en">A teaching resource.</help>
+        <text lang="en">lesson</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_physicalobject">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_upload_types_physicalobject</uri_path>
+        <key>zenodo_zenodo_upload_types_physicalobject</key>
+        <path>zenodo_zenodo_upload_types_physicalobject</path>
+        <order>8</order>
+        <title lang="en">Physical object</title>
+        <help lang="en">A physical artefact.</help>
+        <text lang="en">physicalobject</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_upload_types_other">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_upload_types_other</uri_path>
+        <key>zenodo_zenodo_upload_types_other</key>
+        <path>zenodo_zenodo_upload_types_other</path>
+        <order>9</order>
+        <title lang="en">Other</title>
+        <help lang="en">Anything not covered by the other types.</help>
+        <text lang="en">other</text>
+        <additional_input/>
+    </option>
+    <optionset dc:uri="https://kit.edu/terms/options/zenodo_publication_types">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>zenodo_publication_types</uri_path>
+        <key>zenodo_publication_types</key>
+        <title lang="en">Zenodo Publication Types</title>
+        <dc:description xml:lang="en">Controlled vocabulary of the Zenodo publication_type field (required when upload_type is publication).</dc:description>
+        <provider_key></provider_key>
+        <options>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_annotationcollection" order="0"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_book" order="1"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_section" order="2"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_conferencepaper" order="3"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_datamanagementplan" order="4"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_article" order="5"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_patent" order="6"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_preprint" order="7"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_deliverable" order="8"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_milestone" order="9"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_proposal" order="10"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_report" order="11"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_softwaredocumentation" order="12"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_taxonomictreatment" order="13"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_technicalnote" order="14"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_thesis" order="15"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_workingpaper" order="16"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_other" order="17"/>
+        </options>
+        <conditions/>
+    </optionset>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_annotationcollection">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_annotationcollection</uri_path>
+        <key>zenodo_zenodo_publication_types_annotationcollection</key>
+        <path>zenodo_zenodo_publication_types_annotationcollection</path>
+        <order>0</order>
+        <title lang="en">annotationcollection</title>
+        <help lang="en">Zenodo metadata value “annotationcollection”.</help>
+        <text lang="en">annotationcollection</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_book">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_book</uri_path>
+        <key>zenodo_zenodo_publication_types_book</key>
+        <path>zenodo_zenodo_publication_types_book</path>
+        <order>1</order>
+        <title lang="en">book</title>
+        <help lang="en">Zenodo metadata value “book”.</help>
+        <text lang="en">book</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_section">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_section</uri_path>
+        <key>zenodo_zenodo_publication_types_section</key>
+        <path>zenodo_zenodo_publication_types_section</path>
+        <order>2</order>
+        <title lang="en">section</title>
+        <help lang="en">Zenodo metadata value “section”.</help>
+        <text lang="en">section</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_conferencepaper">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_conferencepaper</uri_path>
+        <key>zenodo_zenodo_publication_types_conferencepaper</key>
+        <path>zenodo_zenodo_publication_types_conferencepaper</path>
+        <order>3</order>
+        <title lang="en">conferencepaper</title>
+        <help lang="en">Zenodo metadata value “conferencepaper”.</help>
+        <text lang="en">conferencepaper</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_datamanagementplan">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_datamanagementplan</uri_path>
+        <key>zenodo_zenodo_publication_types_datamanagementplan</key>
+        <path>zenodo_zenodo_publication_types_datamanagementplan</path>
+        <order>4</order>
+        <title lang="en">datamanagementplan</title>
+        <help lang="en">Zenodo metadata value “datamanagementplan”.</help>
+        <text lang="en">datamanagementplan</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_article">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_article</uri_path>
+        <key>zenodo_zenodo_publication_types_article</key>
+        <path>zenodo_zenodo_publication_types_article</path>
+        <order>5</order>
+        <title lang="en">article</title>
+        <help lang="en">Zenodo metadata value “article”.</help>
+        <text lang="en">article</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_patent">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_patent</uri_path>
+        <key>zenodo_zenodo_publication_types_patent</key>
+        <path>zenodo_zenodo_publication_types_patent</path>
+        <order>6</order>
+        <title lang="en">patent</title>
+        <help lang="en">Zenodo metadata value “patent”.</help>
+        <text lang="en">patent</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_preprint">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_preprint</uri_path>
+        <key>zenodo_zenodo_publication_types_preprint</key>
+        <path>zenodo_zenodo_publication_types_preprint</path>
+        <order>7</order>
+        <title lang="en">preprint</title>
+        <help lang="en">Zenodo metadata value “preprint”.</help>
+        <text lang="en">preprint</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_deliverable">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_deliverable</uri_path>
+        <key>zenodo_zenodo_publication_types_deliverable</key>
+        <path>zenodo_zenodo_publication_types_deliverable</path>
+        <order>8</order>
+        <title lang="en">deliverable</title>
+        <help lang="en">Zenodo metadata value “deliverable”.</help>
+        <text lang="en">deliverable</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_milestone">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_milestone</uri_path>
+        <key>zenodo_zenodo_publication_types_milestone</key>
+        <path>zenodo_zenodo_publication_types_milestone</path>
+        <order>9</order>
+        <title lang="en">milestone</title>
+        <help lang="en">Zenodo metadata value “milestone”.</help>
+        <text lang="en">milestone</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_proposal">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_proposal</uri_path>
+        <key>zenodo_zenodo_publication_types_proposal</key>
+        <path>zenodo_zenodo_publication_types_proposal</path>
+        <order>10</order>
+        <title lang="en">proposal</title>
+        <help lang="en">Zenodo metadata value “proposal”.</help>
+        <text lang="en">proposal</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_report">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_report</uri_path>
+        <key>zenodo_zenodo_publication_types_report</key>
+        <path>zenodo_zenodo_publication_types_report</path>
+        <order>11</order>
+        <title lang="en">report</title>
+        <help lang="en">Zenodo metadata value “report”.</help>
+        <text lang="en">report</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_softwaredocumentation">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_softwaredocumentation</uri_path>
+        <key>zenodo_zenodo_publication_types_softwaredocumentation</key>
+        <path>zenodo_zenodo_publication_types_softwaredocumentation</path>
+        <order>12</order>
+        <title lang="en">softwaredocumentation</title>
+        <help lang="en">Zenodo metadata value “softwaredocumentation”.</help>
+        <text lang="en">softwaredocumentation</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_taxonomictreatment">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_taxonomictreatment</uri_path>
+        <key>zenodo_zenodo_publication_types_taxonomictreatment</key>
+        <path>zenodo_zenodo_publication_types_taxonomictreatment</path>
+        <order>13</order>
+        <title lang="en">taxonomictreatment</title>
+        <help lang="en">Zenodo metadata value “taxonomictreatment”.</help>
+        <text lang="en">taxonomictreatment</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_technicalnote">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_technicalnote</uri_path>
+        <key>zenodo_zenodo_publication_types_technicalnote</key>
+        <path>zenodo_zenodo_publication_types_technicalnote</path>
+        <order>14</order>
+        <title lang="en">technicalnote</title>
+        <help lang="en">Zenodo metadata value “technicalnote”.</help>
+        <text lang="en">technicalnote</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_thesis">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_thesis</uri_path>
+        <key>zenodo_zenodo_publication_types_thesis</key>
+        <path>zenodo_zenodo_publication_types_thesis</path>
+        <order>15</order>
+        <title lang="en">thesis</title>
+        <help lang="en">Zenodo metadata value “thesis”.</help>
+        <text lang="en">thesis</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_workingpaper">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_workingpaper</uri_path>
+        <key>zenodo_zenodo_publication_types_workingpaper</key>
+        <path>zenodo_zenodo_publication_types_workingpaper</path>
+        <order>16</order>
+        <title lang="en">workingpaper</title>
+        <help lang="en">Zenodo metadata value “workingpaper”.</help>
+        <text lang="en">workingpaper</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_publication_types_other">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_publication_types_other</uri_path>
+        <key>zenodo_zenodo_publication_types_other</key>
+        <path>zenodo_zenodo_publication_types_other</path>
+        <order>17</order>
+        <title lang="en">other</title>
+        <help lang="en">Zenodo metadata value “other”.</help>
+        <text lang="en">other</text>
+        <additional_input/>
+    </option>
+    <optionset dc:uri="https://kit.edu/terms/options/zenodo_image_types">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>zenodo_image_types</uri_path>
+        <key>zenodo_image_types</key>
+        <title lang="en">Zenodo Image Types</title>
+        <dc:description xml:lang="en">Controlled vocabulary of the Zenodo image_type field (required when upload_type is image).</dc:description>
+        <provider_key></provider_key>
+        <options>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_image_types_figure" order="0"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_image_types_plot" order="1"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_image_types_drawing" order="2"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_image_types_diagram" order="3"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_image_types_photo" order="4"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_image_types_other" order="5"/>
+        </options>
+        <conditions/>
+    </optionset>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_image_types_figure">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_image_types_figure</uri_path>
+        <key>zenodo_zenodo_image_types_figure</key>
+        <path>zenodo_zenodo_image_types_figure</path>
+        <order>0</order>
+        <title lang="en">figure</title>
+        <help lang="en">Zenodo metadata value “figure”.</help>
+        <text lang="en">figure</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_image_types_plot">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_image_types_plot</uri_path>
+        <key>zenodo_zenodo_image_types_plot</key>
+        <path>zenodo_zenodo_image_types_plot</path>
+        <order>1</order>
+        <title lang="en">plot</title>
+        <help lang="en">Zenodo metadata value “plot”.</help>
+        <text lang="en">plot</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_image_types_drawing">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_image_types_drawing</uri_path>
+        <key>zenodo_zenodo_image_types_drawing</key>
+        <path>zenodo_zenodo_image_types_drawing</path>
+        <order>2</order>
+        <title lang="en">drawing</title>
+        <help lang="en">Zenodo metadata value “drawing”.</help>
+        <text lang="en">drawing</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_image_types_diagram">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_image_types_diagram</uri_path>
+        <key>zenodo_zenodo_image_types_diagram</key>
+        <path>zenodo_zenodo_image_types_diagram</path>
+        <order>3</order>
+        <title lang="en">diagram</title>
+        <help lang="en">Zenodo metadata value “diagram”.</help>
+        <text lang="en">diagram</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_image_types_photo">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_image_types_photo</uri_path>
+        <key>zenodo_zenodo_image_types_photo</key>
+        <path>zenodo_zenodo_image_types_photo</path>
+        <order>4</order>
+        <title lang="en">photo</title>
+        <help lang="en">Zenodo metadata value “photo”.</help>
+        <text lang="en">photo</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_image_types_other">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_image_types_other</uri_path>
+        <key>zenodo_zenodo_image_types_other</key>
+        <path>zenodo_zenodo_image_types_other</path>
+        <order>5</order>
+        <title lang="en">other</title>
+        <help lang="en">Zenodo metadata value “other”.</help>
+        <text lang="en">other</text>
+        <additional_input/>
+    </option>
+    <optionset dc:uri="https://kit.edu/terms/options/zenodo_access_rights">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>zenodo_access_rights</uri_path>
+        <key>zenodo_access_rights</key>
+        <title lang="en">Zenodo Access Rights</title>
+        <dc:description xml:lang="en">Controlled vocabulary of the Zenodo access_right field.</dc:description>
+        <provider_key></provider_key>
+        <options>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_access_rights_open" order="0"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_access_rights_embargoed" order="1"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_access_rights_restricted" order="2"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_access_rights_closed" order="3"/>
+        </options>
+        <conditions/>
+    </optionset>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_access_rights_open">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_access_rights_open</uri_path>
+        <key>zenodo_zenodo_access_rights_open</key>
+        <path>zenodo_zenodo_access_rights_open</path>
+        <order>0</order>
+        <title lang="en">Open Access</title>
+        <help lang="en">Files are publicly available.</help>
+        <text lang="en">open</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_access_rights_embargoed">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_access_rights_embargoed</uri_path>
+        <key>zenodo_zenodo_access_rights_embargoed</key>
+        <path>zenodo_zenodo_access_rights_embargoed</path>
+        <order>1</order>
+        <title lang="en">Embargoed Access</title>
+        <help lang="en">Files become publicly available on the embargo date.</help>
+        <text lang="en">embargoed</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_access_rights_restricted">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_access_rights_restricted</uri_path>
+        <key>zenodo_zenodo_access_rights_restricted</key>
+        <path>zenodo_zenodo_access_rights_restricted</path>
+        <order>2</order>
+        <title lang="en">Restricted Access</title>
+        <help lang="en">Files are available under the access conditions.</help>
+        <text lang="en">restricted</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_access_rights_closed">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_access_rights_closed</uri_path>
+        <key>zenodo_zenodo_access_rights_closed</key>
+        <path>zenodo_zenodo_access_rights_closed</path>
+        <order>3</order>
+        <title lang="en">Closed Access</title>
+        <help lang="en">Files are not publicly accessible.</help>
+        <text lang="en">closed</text>
+        <additional_input/>
+    </option>
+    <optionset dc:uri="https://kit.edu/terms/options/zenodo_relations">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>zenodo_relations</uri_path>
+        <key>zenodo_relations</key>
+        <title lang="en">Zenodo Relation Types</title>
+        <dc:description xml:lang="en">Controlled vocabulary of the relation field of Zenodo related_identifiers.</dc:description>
+        <provider_key></provider_key>
+        <options>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isCitedBy" order="0"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_cites" order="1"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isSupplementTo" order="2"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isSupplementedBy" order="3"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isContinuedBy" order="4"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_continues" order="5"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isDescribedBy" order="6"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_describes" order="7"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_hasMetadata" order="8"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isMetadataFor" order="9"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isNewVersionOf" order="10"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isPreviousVersionOf" order="11"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isPartOf" order="12"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_hasPart" order="13"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isReferencedBy" order="14"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_references" order="15"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isDocumentedBy" order="16"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_documents" order="17"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isCompiledBy" order="18"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_compiles" order="19"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isVariantFormOf" order="20"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isOriginalFormof" order="21"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isIdenticalTo" order="22"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isAlternateIdentifier" order="23"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isReviewedBy" order="24"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_reviews" order="25"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isDerivedFrom" order="26"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isSourceOf" order="27"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_requires" order="28"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isRequiredBy" order="29"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isObsoletedBy" order="30"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_obsoletes" order="31"/>
+        </options>
+        <conditions/>
+    </optionset>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isCitedBy">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isCitedBy</uri_path>
+        <key>zenodo_zenodo_relations_isCitedBy</key>
+        <path>zenodo_zenodo_relations_isCitedBy</path>
+        <order>0</order>
+        <title lang="en">isCitedBy</title>
+        <help lang="en">Zenodo metadata value “isCitedBy”.</help>
+        <text lang="en">isCitedBy</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_cites">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_cites</uri_path>
+        <key>zenodo_zenodo_relations_cites</key>
+        <path>zenodo_zenodo_relations_cites</path>
+        <order>1</order>
+        <title lang="en">cites</title>
+        <help lang="en">Zenodo metadata value “cites”.</help>
+        <text lang="en">cites</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isSupplementTo">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isSupplementTo</uri_path>
+        <key>zenodo_zenodo_relations_isSupplementTo</key>
+        <path>zenodo_zenodo_relations_isSupplementTo</path>
+        <order>2</order>
+        <title lang="en">isSupplementTo</title>
+        <help lang="en">Zenodo metadata value “isSupplementTo”.</help>
+        <text lang="en">isSupplementTo</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isSupplementedBy">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isSupplementedBy</uri_path>
+        <key>zenodo_zenodo_relations_isSupplementedBy</key>
+        <path>zenodo_zenodo_relations_isSupplementedBy</path>
+        <order>3</order>
+        <title lang="en">isSupplementedBy</title>
+        <help lang="en">Zenodo metadata value “isSupplementedBy”.</help>
+        <text lang="en">isSupplementedBy</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isContinuedBy">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isContinuedBy</uri_path>
+        <key>zenodo_zenodo_relations_isContinuedBy</key>
+        <path>zenodo_zenodo_relations_isContinuedBy</path>
+        <order>4</order>
+        <title lang="en">isContinuedBy</title>
+        <help lang="en">Zenodo metadata value “isContinuedBy”.</help>
+        <text lang="en">isContinuedBy</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_continues">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_continues</uri_path>
+        <key>zenodo_zenodo_relations_continues</key>
+        <path>zenodo_zenodo_relations_continues</path>
+        <order>5</order>
+        <title lang="en">continues</title>
+        <help lang="en">Zenodo metadata value “continues”.</help>
+        <text lang="en">continues</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isDescribedBy">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isDescribedBy</uri_path>
+        <key>zenodo_zenodo_relations_isDescribedBy</key>
+        <path>zenodo_zenodo_relations_isDescribedBy</path>
+        <order>6</order>
+        <title lang="en">isDescribedBy</title>
+        <help lang="en">Zenodo metadata value “isDescribedBy”.</help>
+        <text lang="en">isDescribedBy</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_describes">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_describes</uri_path>
+        <key>zenodo_zenodo_relations_describes</key>
+        <path>zenodo_zenodo_relations_describes</path>
+        <order>7</order>
+        <title lang="en">describes</title>
+        <help lang="en">Zenodo metadata value “describes”.</help>
+        <text lang="en">describes</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_hasMetadata">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_hasMetadata</uri_path>
+        <key>zenodo_zenodo_relations_hasMetadata</key>
+        <path>zenodo_zenodo_relations_hasMetadata</path>
+        <order>8</order>
+        <title lang="en">hasMetadata</title>
+        <help lang="en">Zenodo metadata value “hasMetadata”.</help>
+        <text lang="en">hasMetadata</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isMetadataFor">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isMetadataFor</uri_path>
+        <key>zenodo_zenodo_relations_isMetadataFor</key>
+        <path>zenodo_zenodo_relations_isMetadataFor</path>
+        <order>9</order>
+        <title lang="en">isMetadataFor</title>
+        <help lang="en">Zenodo metadata value “isMetadataFor”.</help>
+        <text lang="en">isMetadataFor</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isNewVersionOf">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isNewVersionOf</uri_path>
+        <key>zenodo_zenodo_relations_isNewVersionOf</key>
+        <path>zenodo_zenodo_relations_isNewVersionOf</path>
+        <order>10</order>
+        <title lang="en">isNewVersionOf</title>
+        <help lang="en">Zenodo metadata value “isNewVersionOf”.</help>
+        <text lang="en">isNewVersionOf</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isPreviousVersionOf">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isPreviousVersionOf</uri_path>
+        <key>zenodo_zenodo_relations_isPreviousVersionOf</key>
+        <path>zenodo_zenodo_relations_isPreviousVersionOf</path>
+        <order>11</order>
+        <title lang="en">isPreviousVersionOf</title>
+        <help lang="en">Zenodo metadata value “isPreviousVersionOf”.</help>
+        <text lang="en">isPreviousVersionOf</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isPartOf">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isPartOf</uri_path>
+        <key>zenodo_zenodo_relations_isPartOf</key>
+        <path>zenodo_zenodo_relations_isPartOf</path>
+        <order>12</order>
+        <title lang="en">isPartOf</title>
+        <help lang="en">Zenodo metadata value “isPartOf”.</help>
+        <text lang="en">isPartOf</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_hasPart">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_hasPart</uri_path>
+        <key>zenodo_zenodo_relations_hasPart</key>
+        <path>zenodo_zenodo_relations_hasPart</path>
+        <order>13</order>
+        <title lang="en">hasPart</title>
+        <help lang="en">Zenodo metadata value “hasPart”.</help>
+        <text lang="en">hasPart</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isReferencedBy">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isReferencedBy</uri_path>
+        <key>zenodo_zenodo_relations_isReferencedBy</key>
+        <path>zenodo_zenodo_relations_isReferencedBy</path>
+        <order>14</order>
+        <title lang="en">isReferencedBy</title>
+        <help lang="en">Zenodo metadata value “isReferencedBy”.</help>
+        <text lang="en">isReferencedBy</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_references">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_references</uri_path>
+        <key>zenodo_zenodo_relations_references</key>
+        <path>zenodo_zenodo_relations_references</path>
+        <order>15</order>
+        <title lang="en">references</title>
+        <help lang="en">Zenodo metadata value “references”.</help>
+        <text lang="en">references</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isDocumentedBy">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isDocumentedBy</uri_path>
+        <key>zenodo_zenodo_relations_isDocumentedBy</key>
+        <path>zenodo_zenodo_relations_isDocumentedBy</path>
+        <order>16</order>
+        <title lang="en">isDocumentedBy</title>
+        <help lang="en">Zenodo metadata value “isDocumentedBy”.</help>
+        <text lang="en">isDocumentedBy</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_documents">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_documents</uri_path>
+        <key>zenodo_zenodo_relations_documents</key>
+        <path>zenodo_zenodo_relations_documents</path>
+        <order>17</order>
+        <title lang="en">documents</title>
+        <help lang="en">Zenodo metadata value “documents”.</help>
+        <text lang="en">documents</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isCompiledBy">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isCompiledBy</uri_path>
+        <key>zenodo_zenodo_relations_isCompiledBy</key>
+        <path>zenodo_zenodo_relations_isCompiledBy</path>
+        <order>18</order>
+        <title lang="en">isCompiledBy</title>
+        <help lang="en">Zenodo metadata value “isCompiledBy”.</help>
+        <text lang="en">isCompiledBy</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_compiles">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_compiles</uri_path>
+        <key>zenodo_zenodo_relations_compiles</key>
+        <path>zenodo_zenodo_relations_compiles</path>
+        <order>19</order>
+        <title lang="en">compiles</title>
+        <help lang="en">Zenodo metadata value “compiles”.</help>
+        <text lang="en">compiles</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isVariantFormOf">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isVariantFormOf</uri_path>
+        <key>zenodo_zenodo_relations_isVariantFormOf</key>
+        <path>zenodo_zenodo_relations_isVariantFormOf</path>
+        <order>20</order>
+        <title lang="en">isVariantFormOf</title>
+        <help lang="en">Zenodo metadata value “isVariantFormOf”.</help>
+        <text lang="en">isVariantFormOf</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isOriginalFormof">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isOriginalFormof</uri_path>
+        <key>zenodo_zenodo_relations_isOriginalFormof</key>
+        <path>zenodo_zenodo_relations_isOriginalFormof</path>
+        <order>21</order>
+        <title lang="en">isOriginalFormof</title>
+        <help lang="en">Zenodo metadata value “isOriginalFormof”.</help>
+        <text lang="en">isOriginalFormof</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isIdenticalTo">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isIdenticalTo</uri_path>
+        <key>zenodo_zenodo_relations_isIdenticalTo</key>
+        <path>zenodo_zenodo_relations_isIdenticalTo</path>
+        <order>22</order>
+        <title lang="en">isIdenticalTo</title>
+        <help lang="en">Zenodo metadata value “isIdenticalTo”.</help>
+        <text lang="en">isIdenticalTo</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isAlternateIdentifier">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isAlternateIdentifier</uri_path>
+        <key>zenodo_zenodo_relations_isAlternateIdentifier</key>
+        <path>zenodo_zenodo_relations_isAlternateIdentifier</path>
+        <order>23</order>
+        <title lang="en">isAlternateIdentifier</title>
+        <help lang="en">Zenodo metadata value “isAlternateIdentifier”.</help>
+        <text lang="en">isAlternateIdentifier</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isReviewedBy">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isReviewedBy</uri_path>
+        <key>zenodo_zenodo_relations_isReviewedBy</key>
+        <path>zenodo_zenodo_relations_isReviewedBy</path>
+        <order>24</order>
+        <title lang="en">isReviewedBy</title>
+        <help lang="en">Zenodo metadata value “isReviewedBy”.</help>
+        <text lang="en">isReviewedBy</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_reviews">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_reviews</uri_path>
+        <key>zenodo_zenodo_relations_reviews</key>
+        <path>zenodo_zenodo_relations_reviews</path>
+        <order>25</order>
+        <title lang="en">reviews</title>
+        <help lang="en">Zenodo metadata value “reviews”.</help>
+        <text lang="en">reviews</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isDerivedFrom">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isDerivedFrom</uri_path>
+        <key>zenodo_zenodo_relations_isDerivedFrom</key>
+        <path>zenodo_zenodo_relations_isDerivedFrom</path>
+        <order>26</order>
+        <title lang="en">isDerivedFrom</title>
+        <help lang="en">Zenodo metadata value “isDerivedFrom”.</help>
+        <text lang="en">isDerivedFrom</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isSourceOf">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isSourceOf</uri_path>
+        <key>zenodo_zenodo_relations_isSourceOf</key>
+        <path>zenodo_zenodo_relations_isSourceOf</path>
+        <order>27</order>
+        <title lang="en">isSourceOf</title>
+        <help lang="en">Zenodo metadata value “isSourceOf”.</help>
+        <text lang="en">isSourceOf</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_requires">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_requires</uri_path>
+        <key>zenodo_zenodo_relations_requires</key>
+        <path>zenodo_zenodo_relations_requires</path>
+        <order>28</order>
+        <title lang="en">requires</title>
+        <help lang="en">Zenodo metadata value “requires”.</help>
+        <text lang="en">requires</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isRequiredBy">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isRequiredBy</uri_path>
+        <key>zenodo_zenodo_relations_isRequiredBy</key>
+        <path>zenodo_zenodo_relations_isRequiredBy</path>
+        <order>29</order>
+        <title lang="en">isRequiredBy</title>
+        <help lang="en">Zenodo metadata value “isRequiredBy”.</help>
+        <text lang="en">isRequiredBy</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_isObsoletedBy">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_isObsoletedBy</uri_path>
+        <key>zenodo_zenodo_relations_isObsoletedBy</key>
+        <path>zenodo_zenodo_relations_isObsoletedBy</path>
+        <order>30</order>
+        <title lang="en">isObsoletedBy</title>
+        <help lang="en">Zenodo metadata value “isObsoletedBy”.</help>
+        <text lang="en">isObsoletedBy</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_relations_obsoletes">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_relations_obsoletes</uri_path>
+        <key>zenodo_zenodo_relations_obsoletes</key>
+        <path>zenodo_zenodo_relations_obsoletes</path>
+        <order>31</order>
+        <title lang="en">obsoletes</title>
+        <help lang="en">Zenodo metadata value “obsoletes”.</help>
+        <text lang="en">obsoletes</text>
+        <additional_input/>
+    </option>
+    <optionset dc:uri="https://kit.edu/terms/options/zenodo_contributor_types">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>zenodo_contributor_types</uri_path>
+        <key>zenodo_contributor_types</key>
+        <title lang="en">Zenodo Contributor Types</title>
+        <dc:description xml:lang="en">Controlled vocabulary of the type field of Zenodo contributors (DataCite contributor types).</dc:description>
+        <provider_key></provider_key>
+        <options>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_ContactPerson" order="0"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_DataCollector" order="1"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_DataCurator" order="2"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_DataManager" order="3"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_Distributor" order="4"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_Editor" order="5"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_HostingInstitution" order="6"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_Producer" order="7"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_ProjectLeader" order="8"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_ProjectManager" order="9"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_ProjectMember" order="10"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_RegistrationAgency" order="11"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_RegistrationAuthority" order="12"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_RelatedPerson" order="13"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_Researcher" order="14"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_ResearchGroup" order="15"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_RightsHolder" order="16"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_Supervisor" order="17"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_Sponsor" order="18"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_WorkPackageLeader" order="19"/>
+            <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_Other" order="20"/>
+        </options>
+        <conditions/>
+    </optionset>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_ContactPerson">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_ContactPerson</uri_path>
+        <key>zenodo_zenodo_contributor_types_ContactPerson</key>
+        <path>zenodo_zenodo_contributor_types_ContactPerson</path>
+        <order>0</order>
+        <title lang="en">ContactPerson</title>
+        <help lang="en">Zenodo metadata value “ContactPerson”.</help>
+        <text lang="en">ContactPerson</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_DataCollector">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_DataCollector</uri_path>
+        <key>zenodo_zenodo_contributor_types_DataCollector</key>
+        <path>zenodo_zenodo_contributor_types_DataCollector</path>
+        <order>1</order>
+        <title lang="en">DataCollector</title>
+        <help lang="en">Zenodo metadata value “DataCollector”.</help>
+        <text lang="en">DataCollector</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_DataCurator">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_DataCurator</uri_path>
+        <key>zenodo_zenodo_contributor_types_DataCurator</key>
+        <path>zenodo_zenodo_contributor_types_DataCurator</path>
+        <order>2</order>
+        <title lang="en">DataCurator</title>
+        <help lang="en">Zenodo metadata value “DataCurator”.</help>
+        <text lang="en">DataCurator</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_DataManager">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_DataManager</uri_path>
+        <key>zenodo_zenodo_contributor_types_DataManager</key>
+        <path>zenodo_zenodo_contributor_types_DataManager</path>
+        <order>3</order>
+        <title lang="en">DataManager</title>
+        <help lang="en">Zenodo metadata value “DataManager”.</help>
+        <text lang="en">DataManager</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_Distributor">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_Distributor</uri_path>
+        <key>zenodo_zenodo_contributor_types_Distributor</key>
+        <path>zenodo_zenodo_contributor_types_Distributor</path>
+        <order>4</order>
+        <title lang="en">Distributor</title>
+        <help lang="en">Zenodo metadata value “Distributor”.</help>
+        <text lang="en">Distributor</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_Editor">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_Editor</uri_path>
+        <key>zenodo_zenodo_contributor_types_Editor</key>
+        <path>zenodo_zenodo_contributor_types_Editor</path>
+        <order>5</order>
+        <title lang="en">Editor</title>
+        <help lang="en">Zenodo metadata value “Editor”.</help>
+        <text lang="en">Editor</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_HostingInstitution">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_HostingInstitution</uri_path>
+        <key>zenodo_zenodo_contributor_types_HostingInstitution</key>
+        <path>zenodo_zenodo_contributor_types_HostingInstitution</path>
+        <order>6</order>
+        <title lang="en">HostingInstitution</title>
+        <help lang="en">Zenodo metadata value “HostingInstitution”.</help>
+        <text lang="en">HostingInstitution</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_Producer">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_Producer</uri_path>
+        <key>zenodo_zenodo_contributor_types_Producer</key>
+        <path>zenodo_zenodo_contributor_types_Producer</path>
+        <order>7</order>
+        <title lang="en">Producer</title>
+        <help lang="en">Zenodo metadata value “Producer”.</help>
+        <text lang="en">Producer</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_ProjectLeader">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_ProjectLeader</uri_path>
+        <key>zenodo_zenodo_contributor_types_ProjectLeader</key>
+        <path>zenodo_zenodo_contributor_types_ProjectLeader</path>
+        <order>8</order>
+        <title lang="en">ProjectLeader</title>
+        <help lang="en">Zenodo metadata value “ProjectLeader”.</help>
+        <text lang="en">ProjectLeader</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_ProjectManager">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_ProjectManager</uri_path>
+        <key>zenodo_zenodo_contributor_types_ProjectManager</key>
+        <path>zenodo_zenodo_contributor_types_ProjectManager</path>
+        <order>9</order>
+        <title lang="en">ProjectManager</title>
+        <help lang="en">Zenodo metadata value “ProjectManager”.</help>
+        <text lang="en">ProjectManager</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_ProjectMember">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_ProjectMember</uri_path>
+        <key>zenodo_zenodo_contributor_types_ProjectMember</key>
+        <path>zenodo_zenodo_contributor_types_ProjectMember</path>
+        <order>10</order>
+        <title lang="en">ProjectMember</title>
+        <help lang="en">Zenodo metadata value “ProjectMember”.</help>
+        <text lang="en">ProjectMember</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_RegistrationAgency">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_RegistrationAgency</uri_path>
+        <key>zenodo_zenodo_contributor_types_RegistrationAgency</key>
+        <path>zenodo_zenodo_contributor_types_RegistrationAgency</path>
+        <order>11</order>
+        <title lang="en">RegistrationAgency</title>
+        <help lang="en">Zenodo metadata value “RegistrationAgency”.</help>
+        <text lang="en">RegistrationAgency</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_RegistrationAuthority">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_RegistrationAuthority</uri_path>
+        <key>zenodo_zenodo_contributor_types_RegistrationAuthority</key>
+        <path>zenodo_zenodo_contributor_types_RegistrationAuthority</path>
+        <order>12</order>
+        <title lang="en">RegistrationAuthority</title>
+        <help lang="en">Zenodo metadata value “RegistrationAuthority”.</help>
+        <text lang="en">RegistrationAuthority</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_RelatedPerson">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_RelatedPerson</uri_path>
+        <key>zenodo_zenodo_contributor_types_RelatedPerson</key>
+        <path>zenodo_zenodo_contributor_types_RelatedPerson</path>
+        <order>13</order>
+        <title lang="en">RelatedPerson</title>
+        <help lang="en">Zenodo metadata value “RelatedPerson”.</help>
+        <text lang="en">RelatedPerson</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_Researcher">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_Researcher</uri_path>
+        <key>zenodo_zenodo_contributor_types_Researcher</key>
+        <path>zenodo_zenodo_contributor_types_Researcher</path>
+        <order>14</order>
+        <title lang="en">Researcher</title>
+        <help lang="en">Zenodo metadata value “Researcher”.</help>
+        <text lang="en">Researcher</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_ResearchGroup">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_ResearchGroup</uri_path>
+        <key>zenodo_zenodo_contributor_types_ResearchGroup</key>
+        <path>zenodo_zenodo_contributor_types_ResearchGroup</path>
+        <order>15</order>
+        <title lang="en">ResearchGroup</title>
+        <help lang="en">Zenodo metadata value “ResearchGroup”.</help>
+        <text lang="en">ResearchGroup</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_RightsHolder">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_RightsHolder</uri_path>
+        <key>zenodo_zenodo_contributor_types_RightsHolder</key>
+        <path>zenodo_zenodo_contributor_types_RightsHolder</path>
+        <order>16</order>
+        <title lang="en">RightsHolder</title>
+        <help lang="en">Zenodo metadata value “RightsHolder”.</help>
+        <text lang="en">RightsHolder</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_Supervisor">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_Supervisor</uri_path>
+        <key>zenodo_zenodo_contributor_types_Supervisor</key>
+        <path>zenodo_zenodo_contributor_types_Supervisor</path>
+        <order>17</order>
+        <title lang="en">Supervisor</title>
+        <help lang="en">Zenodo metadata value “Supervisor”.</help>
+        <text lang="en">Supervisor</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_Sponsor">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_Sponsor</uri_path>
+        <key>zenodo_zenodo_contributor_types_Sponsor</key>
+        <path>zenodo_zenodo_contributor_types_Sponsor</path>
+        <order>18</order>
+        <title lang="en">Sponsor</title>
+        <help lang="en">Zenodo metadata value “Sponsor”.</help>
+        <text lang="en">Sponsor</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_WorkPackageLeader">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_WorkPackageLeader</uri_path>
+        <key>zenodo_zenodo_contributor_types_WorkPackageLeader</key>
+        <path>zenodo_zenodo_contributor_types_WorkPackageLeader</path>
+        <order>19</order>
+        <title lang="en">WorkPackageLeader</title>
+        <help lang="en">Zenodo metadata value “WorkPackageLeader”.</help>
+        <text lang="en">WorkPackageLeader</text>
+        <additional_input/>
+    </option>
+    <option dc:uri="https://kit.edu/terms/options/option/zenodo_zenodo_contributor_types_Other">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/zenodo_zenodo_contributor_types_Other</uri_path>
+        <key>zenodo_zenodo_contributor_types_Other</key>
+        <path>zenodo_zenodo_contributor_types_Other</path>
+        <order>20</order>
+        <title lang="en">Other</title>
+        <help lang="en">Zenodo metadata value “Other”.</help>
+        <text lang="en">Other</text>
+        <additional_input/>
+    </option>
+</rdmo>

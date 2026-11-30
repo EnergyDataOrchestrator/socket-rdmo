@@ -9,13 +9,13 @@ from rdmo_questionary_tui import variants
 
 def test_all_variants_expected_keys():
     assert {v.key for v in variants.all_variants()} == {
-        "oep", "kit", "dublin-core",
+        "oep", "kit", "dublin-core", "zenodo",
     }
 
 
 def test_registered_variants_stable_order():
     assert [v.key for v in variants.all_variants()] == [
-        "oep", "kit", "dublin-core",
+        "oep", "kit", "dublin-core", "zenodo",
     ]
 
 
@@ -25,6 +25,7 @@ def test_registered_variants_stable_order():
         ("oep", "OEP Catalog"),
         ("kit", "KIT Publication Catalog"),
         ("dublin-core", "Dublin-Core Catalog"),
+        ("zenodo", "Zenodo Deposit Catalog"),
     ],
 )
 def test_get_variant(key, label):
@@ -50,6 +51,14 @@ def test_variant_catalog_and_section_uris():
     dc = variants.DUBLIN_CORE
     assert dc.catalog_uris == ("https://kit.edu/terms/questions/catalog/pigeon_dc",)
     assert "pigeon_dataset_description" in dc.section_uris[2]
+
+    zenodo = variants.ZENODO
+    assert zenodo.catalog_uris == (
+        "https://kit.edu/terms/questions/catalog/pigeon_zenodo",
+    )
+    assert zenodo.section_uris[-1] == (
+        "https://kit.edu/terms/questions/sections/pigeon_zenodo_deposit_record"
+    )
 
 
 def test_every_variant_import_set_is_the_shared_four():
