@@ -64,4 +64,103 @@
         <value_type>text</value_type>
     </question>
 
+    <!-- New in CF2-001-T03: Dataset Description section wiring the OEP/maDMP
+         distribution attributes (title, format, access_url) into askable
+         questions. The 'distribution' attribute is a collection, so the
+         questions live in a repeatable is_collection questionset. -->
+    <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_dataset_description">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>sections/pigeon_dataset_description</uri_path>
+        <key>pigeon_dataset_description</key>
+        <title lang="en">Dataset Description</title>
+        <pages>
+            <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_distribution" order="0"/>
+        </pages>
+    </section>
+    <page dc:uri="https://kit.edu/terms/questions/pages/pigeon_distribution">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pages/pigeon_distribution</uri_path>
+        <is_collection>False</is_collection>
+        <title lang="en">Distribution</title>
+        <short_title lang="en">Distribution</short_title>
+        <help lang="en">Describe the distribution(s) of this dataset (format, access).</help>
+        <questionsets>
+            <questionset dc:uri="https://kit.edu/terms/questions/pigeon_distribution_set" order="0"/>
+        </questionsets>
+        <questions/>
+    </page>
+
+    <questionset dc:uri="https://kit.edu/terms/questions/pigeon_distribution_set">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_distribution_set</uri_path>
+        <key>pigeon_distribution_set</key>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution"/>
+        <is_collection>True</is_collection>
+        <title lang="en">Distribution</title>
+        <verbose_name lang="en">distribution</verbose_name>
+        <verbose_name_plural lang="en">distributions</verbose_name_plural>
+        <conditions/>
+        <questions>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_distribution_title" order="0"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_distribution_format" order="1"/>
+            <question dc:uri="https://kit.edu/terms/questions/pigeon_distribution_access_url" order="2"/>
+        </questions>
+    </questionset>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_distribution_title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_distribution_title</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution/title"/>
+        <is_collection>True</is_collection>
+        <is_optional>False</is_optional>
+        <text lang="en">What is the title of this distribution?</text>
+        <verbose_name lang="en">title</verbose_name>
+        <verbose_name_plural lang="en">titles</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>text</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_distribution_format">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_distribution_format</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution/format"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">In which file format(s) is the data distributed?</text>
+        <verbose_name lang="en">format</verbose_name>
+        <verbose_name_plural lang="en">formats</verbose_name_plural>
+        <widget_type>checkbox</widget_type>
+        <value_type>option</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets>
+            <optionset dc:uri="https://kit.edu/terms/options/data_formats"/>
+        </optionsets>
+        <conditions/>
+    </question>
+    <question dc:uri="https://kit.edu/terms/questions/pigeon_distribution_access_url">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>pigeon_distribution_access_url</uri_path>
+        <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution/access_url"/>
+        <is_collection>True</is_collection>
+        <is_optional>True</is_optional>
+        <text lang="en">What is the access URL of this distribution?</text>
+        <verbose_name lang="en">access URL</verbose_name>
+        <verbose_name_plural lang="en">access URLs</verbose_name_plural>
+        <widget_type>text</widget_type>
+        <value_type>url</value_type>
+        <maximum/>
+        <minimum/>
+        <step/>
+        <unit/>
+        <optionsets/>
+        <conditions/>
+    </question>
+
 </rdmo>

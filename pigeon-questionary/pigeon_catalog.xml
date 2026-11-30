@@ -5,11 +5,12 @@
         <uri_prefix>https://kit.edu/terms</uri_prefix>
         <uri_path>catalog/pigeon</uri_path>
         <key>pigeon</key>
-        <title lang="en">Pigeon: KIT Publication Catalog</title>
-        <title lang="de">Pigeon: KIT Publikationskatalog</title>
+        <title lang="en">Pigeon: OEP Catalog</title>
+        <title lang="de">Pigeon: OEP Katalog</title>
         <sections>
             <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_publication_settings" order="0"/>
             <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_instruments" order="1"/>
+            <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_dataset_description" order="2"/>
         </sections>
     </catalog>
 
