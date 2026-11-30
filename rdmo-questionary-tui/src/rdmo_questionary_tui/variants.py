@@ -85,19 +85,22 @@ OEP = QuestionaryVariant(
 )
 
 #: the KIT-suitable questionary — the KIT *publication* catalog (Publication
-#: Target + Instrument Identification), i.e. without the Dataset Description
-#: section.  Lives in its own self-contained folder with a restricted
-#: sections/catalog wiring.
+#: Target + Instrument Identification + RADAR Publication Record).  Lives in
+#: its own self-contained folder; the RADAR section asks the mandatory fields
+#: of a RADAR data-publication record (per ``kit/schema/RadarElements.xsd``).
 KIT = QuestionaryVariant(
     key="kit",
     label="KIT Publication Catalog",
     description=(
-        "KIT-suitable questionary: Publication Target and Instrument "
-        "Identification sections (no Dataset Description)."
+        "KIT-suitable questionary: Publication Target, Instrument "
+        "Identification and the RADAR Publication Record section asking the "
+        "mandatory fields of a RADAR data publication (no Dataset "
+        "Description)."
     ),
     section_uris=(
         "https://kit.edu/terms/questions/sections/pigeon_publication_settings",
         "https://kit.edu/terms/questions/sections/pigeon_instruments",
+        "https://kit.edu/terms/questions/sections/pigeon_kit_radar_record",
     ),
     catalog_uris=("https://kit.edu/terms/questions/catalog/pigeon_kit",),
 )

@@ -5,9 +5,9 @@
         <uri_prefix>https://kit.edu/terms</uri_prefix>
         <uri_path>publication_platforms</uri_path>
         <key>publication_platforms</key>
-        <title lang="en">Pigeon Target Platforms</title>
-        <title lang="de">Pigeon Zielplattformen</title>
-        <dc:description xml:lang="en">List of repositories supported by the Pigeon automation tool.</dc:description>
+        <title lang="en">Target Platforms</title>
+        <title lang="de">Zielplattformen</title>
+        <dc:description xml:lang="en">List of repositories supported by the publication automation tool.</dc:description>
         <provider_key></provider_key>
         <options>
             <option dc:uri="https://kit.edu/terms/options/option/platform_oep" order="0"/>
@@ -31,6 +31,21 @@
             <option dc:uri="https://kit.edu/terms/options/option/format_xlsx" order="2"/>
             <option dc:uri="https://kit.edu/terms/options/option/format_netcdf" order="3"/>
             <option dc:uri="https://kit.edu/terms/options/option/format_parquet" order="4"/>
+        </options>
+        <conditions/>
+    </optionset>
+
+    <optionset dc:uri="https://kit.edu/terms/options/identifier_types">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>identifier_types</uri_path>
+        <key>identifier_types</key>
+        <title lang="en">Identifier Types</title>
+        <title lang="de">Identifikatortypen</title>
+        <dc:description xml:lang="en">Persistent identifier types used by RADAR (DOIs and Handles).</dc:description>
+        <provider_key></provider_key>
+        <options>
+            <option dc:uri="https://kit.edu/terms/options/option/identifier_doi" order="0"/>
+            <option dc:uri="https://kit.edu/terms/options/option/identifier_handle" order="1"/>
         </options>
         <conditions/>
     </optionset>
@@ -128,6 +143,30 @@
         <title lang="en">Parquet</title>
         <help lang="en">Apache Parquet columnar storage.</help>
         <text lang="en">application/vnd.apache.parquet</text>
+        <additional_input/>
+    </option>
+
+    <option dc:uri="https://kit.edu/terms/options/option/identifier_doi">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/identifier_doi</uri_path>
+        <key>identifier_doi</key>
+        <path>identifier_doi</path>
+        <order>0</order>
+        <title lang="en">DOI</title>
+        <help lang="en">Digital Object Identifier, as used by RADAR for published datasets.</help>
+        <text lang="en">doi</text>
+        <additional_input/>
+    </option>
+
+    <option dc:uri="https://kit.edu/terms/options/option/identifier_handle">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/identifier_handle</uri_path>
+        <key>identifier_handle</key>
+        <path>identifier_handle</path>
+        <order>1</order>
+        <title lang="en">Handle</title>
+        <help lang="en">Handle persistent identifier, as used by RADAR.</help>
+        <text lang="en">handle</text>
         <additional_input/>
     </option>
 </rdmo>

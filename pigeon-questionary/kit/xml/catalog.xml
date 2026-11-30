@@ -10,6 +10,7 @@
         <sections>
             <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_publication_settings" order="0"/>
             <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_instruments" order="1"/>
+            <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_kit_radar_record" order="2"/>
         </sections>
     </catalog>
 

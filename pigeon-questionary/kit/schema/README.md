@@ -24,15 +24,19 @@ publication service (KIT publications).
   remote RADAR URL. Validation against this XSD therefore needs the
   `RadarTypes.xsd` sibling added (or the import rewritten) first.
 - The RADAR schema has **no `instrument` / `platform` elements**. The two
-  questions of the KIT variant (`publication/platform`, `instrument/pidinst`)
-  capture workflow-routing and provenance (PIDINST instrument identifier);
-  how they feed a RADAR record (e.g. via `dataSource`/`dataProcessing` or
-  `relatedIdentifier`) is **open work** — an attribute → RADAR-element mapping
-  (like the Dublin-Core variant's `dublin_core_mapping.yaml`) does not exist
-  yet.
+  workflow questions of the KIT variant (`publication/platform`,
+  `instrument/pidinst`) capture workflow-routing and provenance (PIDINST
+  instrument identifier); how they feed a RADAR record (e.g. via
+  `dataSource`/`dataProcessing` or `relatedIdentifier`) is **open work**.
+- The XSD defines **global elements only** — no root record element is encoded,
+  so the set of *mandatory* fields asked by the RADAR Publication Record
+  section is a documented interpretation of the element content models (see
+  `../rdmo_mapping.md`).
 
 ## Next step
 
-Add `RadarTypes.xsd` next to this file and write the KIT variant's
-attribute → RADAR-element mapping (machine-usable, next to the XSD), mirroring
-the Dublin-Core variant's approach.
+Add `RadarTypes.xsd` next to this file and turn the currently free-text
+questions (`subjectArea`, `rights`, `resourceType`) into option sets, mirroring
+how `identifierType` already maps to the `identifier_types` option set (DOI,
+Handle). The attribute → RADAR-element mapping for the mandatory fields now
+exists in `../rdmo_mapping.md`.
