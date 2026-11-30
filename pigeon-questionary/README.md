@@ -27,7 +27,8 @@ Every variant folder follows the same layout:
 ```
 <variant>/
 ├── schema/            the metadata schema this variant is developed for
-│                      (dublin-core: simpledc20021212.xsd; oep/kit: README
+│                      (dublin-core: simpledc20021212.xsd; kit:
+│                      RadarElements.xsd — RADAR/DataCite; oep: README
 │                      describing the target schema until a schema file exists)
 ├── xml/               the importable questionary artifacts, in hard
 │                      dependency order: attributes.xml → options.xml →

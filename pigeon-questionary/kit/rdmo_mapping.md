@@ -3,7 +3,8 @@
 The **KIT variant** (catalog `https://kit.edu/terms/questions/catalog/pigeon_kit`,
 shown in RDMO as **“KIT Publication Catalog”**) is the publication-focused
 subset of the questionary: it covers **Publication Target** and **Instrument
-Identification**, but not the OEP/maDMP Dataset Description section.
+Identification**, but not the OEP/maDMP Dataset Description section. Its target
+schema is the **RADAR metadata schema** (see `schema/README.md`).
 
 ## How the questionary maps onto the RDMO domain
 
@@ -34,7 +35,9 @@ All URIs live under the internal namespace `https://kit.edu/terms/…`.
 
 ## Structure of this folder
 
-- `schema/` — the metadata schema this variant serves (see `schema/README.md`).
+- `schema/` — the RADAR metadata schema (`RadarElements.xsd`, DataCite-aligned;
+  see `schema/README.md` for the honest caveats: `RadarTypes.xsd` dependency
+  missing, and no instrument/platform elements yet).
 - `xml/attributes.xml → options.xml → sections.xml → catalog.xml` — the
   importable artifacts in hard dependency order (RDMO resolves references while
   importing; keep this order).

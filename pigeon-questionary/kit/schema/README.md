@@ -1,22 +1,38 @@
 # KIT Publication variant — target schema
 
-This questionary variant is developed for the **KIT publication workflow**: a
-researcher states *where* (target platform) the data will be published and
-*which instrument* generated it, so the publication and provenance metadata of
-a KIT data publication is captured.
+This questionary variant is developed for the **KIT publication workflow**; its
+target schema is the **RADAR metadata schema** used by the RADAR data
+publication service (KIT publications).
 
-## Status (honest)
+## Contents
 
-- There is **no KIT publication metadata XSD in this repository yet**. The
-  grounding is currently defined by the attribute set itself (see
-  `../xml/attributes.xml` and `../rdmo_mapping.md`): the
-  `publication/platform` and `instrument/pidinst` attributes.
-- `instrument/pidinst` follows the **PIDINST** identifier scheme for
-  measurement instruments; `publication/platform` is EDO-internal routing
-  (OEP / Zenodo / internal repository) for the publishing workflow (FEAT-007).
+- **`RadarElements.xsd`** — the RADAR metadata schema, version **9.3**
+  (2026-06-11), © FIZ Karlsruhe, Apache License 2.0. It is aligned with the
+  **DataCite Metadata Schema 4.7** and defines the record elements for a RADAR
+  data publication: `identifier`, `title`, `creator`, `publisher`,
+  `publicationYear`, `subjectArea`, `keywords`, `descriptions`, `rights`,
+  `fundingReferences`, `geoLocations`, `relatedIdentifiers`, `dataSource(s)`,
+  `dataProcessing`, `software`, `version` and more (see the revision-history
+  comment at the top of the file).
+
+## Honest caveats
+
+- The schema **imports two dependencies**: `RadarTypes.xsd` (the controlled
+  vocabulary types, namespace
+  `http://radar-service.eu/schemas/descriptive/radar/v09/radar-types`) is
+  **not in this repository yet**, and `dcterms.xsd` is imported from the
+  remote RADAR URL. Validation against this XSD therefore needs the
+  `RadarTypes.xsd` sibling added (or the import rewritten) first.
+- The RADAR schema has **no `instrument` / `platform` elements**. The two
+  questions of the KIT variant (`publication/platform`, `instrument/pidinst`)
+  capture workflow-routing and provenance (PIDINST instrument identifier);
+  how they feed a RADAR record (e.g. via `dataSource`/`dataProcessing` or
+  `relatedIdentifier`) is **open work** — an attribute → RADAR-element mapping
+  (like the Dublin-Core variant's `dublin_core_mapping.yaml`) does not exist
+  yet.
 
 ## Next step
 
-If the KIT publication metadata is later standardised (e.g. as a profile of
-DataCite or a KIT-specific schema), add that schema definition here so this
-folder becomes the single anchor for the KIT variant.
+Add `RadarTypes.xsd` next to this file and write the KIT variant's
+attribute → RADAR-element mapping (machine-usable, next to the XSD), mirroring
+the Dublin-Core variant's approach.
