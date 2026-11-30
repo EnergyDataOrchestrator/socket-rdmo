@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdmo xmlns:dc="http://purl.org/dc/elements/1.1/" created="2026-11-30T12:00:00.000000+02:00" required="2.1.0" version="2.4.0">
+
+    <!-- Shared domain/option primitives (identical to the oep / dublin-core
+         variants) plus the RADAR publication-record subtree used by the KIT
+         variant's "RADAR Publication Record" section. The RADAR fields are
+         modelled after kit/schema/RadarElements.xsd (v9.3, mandatory content
+         models); see ../rdmo_mapping.md. -->
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication</uri_path>
+        <key>publication</key>
+        <parent dc:uri="https://rdmorganiser.github.io/terms/domain/project/dataset"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/instrument">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/instrument</uri_path>
+        <key>instrument</key>
+        <parent dc:uri="https://rdmorganiser.github.io/terms/domain/project/dataset"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/column">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/column</uri_path>
+        <key>column</key>
+        <parent dc:uri="https://rdmorganiser.github.io/terms/domain/project/dataset"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/platform">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/platform</uri_path>
+        <key>platform</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/instrument/pidinst">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/instrument/pidinst</uri_path>
+        <key>pidinst</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/instrument"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/column/name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/column/name</uri_path>
+        <key>name</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/column"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/column/unit">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/column/unit</uri_path>
+        <key>unit</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/column"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/column/description">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/column/description</uri_path>
+        <key>description</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/column"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/column/is_about">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/column/is_about</uri_path>
+        <key>is_about</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/column"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/distribution</uri_path>
+        <key>distribution</key>
+        <parent dc:uri="https://rdmorganiser.github.io/terms/domain/project/dataset"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution/title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/distribution/title</uri_path>
+        <key>title</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/distribution"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution/format">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/distribution/format</uri_path>
+        <key>format</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/distribution"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution/access_url">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/distribution/access_url</uri_path>
+        <key>access_url</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/distribution"/>
+    </attribute>
+
+    <!-- ===== RADAR publication-record subtree (mandatory fields) ========= -->
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/radar</uri_path>
+        <key>radar</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/identifier">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/radar/identifier</uri_path>
+        <key>identifier</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/identifier_type">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/radar/identifier_type</uri_path>
+        <key>identifier_type</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/radar/title</uri_path>
+        <key>title</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/creator">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/radar/creator</uri_path>
+        <key>creator</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/creator/name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/radar/creator/name</uri_path>
+        <key>name</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/creator"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/creator/name_identifier">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/radar/creator/name_identifier</uri_path>
+        <key>name_identifier</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/creator"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/creator/affiliation">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/radar/creator/affiliation</uri_path>
+        <key>affiliation</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/creator"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/publisher">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/radar/publisher</uri_path>
+        <key>publisher</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/publication_year">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/radar/publication_year</uri_path>
+        <key>publication_year</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/subject_area">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/radar/subject_area</uri_path>
+        <key>subject_area</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/resource">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/radar/resource</uri_path>
+        <key>resource</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/resource_type">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/radar/resource_type</uri_path>
+        <key>resource_type</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/controlled_rights">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/radar/controlled_rights</uri_path>
+        <key>controlled_rights</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar"/>
+    </attribute>
+</rdmo>

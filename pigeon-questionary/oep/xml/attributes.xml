@@ -1,0 +1,527 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdmo xmlns:dc="http://purl.org/dc/elements/1.1/" created="2026-06-12T11:45:00.000000+02:00" required="2.1.0" version="2.4.0">
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication</uri_path>
+        <key>publication</key>
+        <parent dc:uri="https://rdmorganiser.github.io/terms/domain/project/dataset"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/instrument">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/instrument</uri_path>
+        <key>instrument</key>
+        <parent dc:uri="https://rdmorganiser.github.io/terms/domain/project/dataset"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/column">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/column</uri_path>
+        <key>column</key>
+        <parent dc:uri="https://rdmorganiser.github.io/terms/domain/project/dataset"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/platform">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/publication/platform</uri_path>
+        <key>platform</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/publication"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/instrument/pidinst">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/instrument/pidinst</uri_path>
+        <key>pidinst</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/instrument"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/column/name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/column/name</uri_path>
+        <key>name</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/column"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/column/unit">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/column/unit</uri_path>
+        <key>unit</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/column"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/column/description">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/column/description</uri_path>
+        <key>description</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/column"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/column/is_about">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/column/is_about</uri_path>
+        <key>is_about</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/column"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/distribution</uri_path>
+        <key>distribution</key>
+        <parent dc:uri="https://rdmorganiser.github.io/terms/domain/project/dataset"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution/title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/distribution/title</uri_path>
+        <key>title</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/distribution"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution/format">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/distribution/format</uri_path>
+        <key>format</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/distribution"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/distribution/access_url">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/distribution/access_url</uri_path>
+        <key>access_url</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/distribution"/>
+    </attribute>
+
+    <!-- OEP metadata subtree: mirrors the OEMetadata JSON schema (oep/schema/
+         schema.json) for the fields badged Iron and Bronze. Collection parents
+         (contributors, licenses, resources, ...) exist so the questionsets can
+         mirror the JSON arrays; structural 1:1 objects (embargo_period, schema,
+         fields, foreign_keys, reference, project_context) keep the JSON path
+         readable in the attribute URIs. -->
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep</uri_path>
+        <key>oep</key>
+        <parent dc:uri="https://rdmorganiser.github.io/terms/domain/project/dataset"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/name</uri_path>
+        <key>name</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/title</uri_path>
+        <key>title</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/description">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/description</uri_path>
+        <key>description</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/topics">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/topics</uri_path>
+        <key>topics</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/contributors</uri_path>
+        <key>contributors</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors/title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/contributors/title</uri_path>
+        <key>title</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors/organization">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/contributors/organization</uri_path>
+        <key>organization</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors/path">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/contributors/path</uri_path>
+        <key>path</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors/roles">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/contributors/roles</uri_path>
+        <key>roles</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors/date">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/contributors/date</uri_path>
+        <key>date</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors/object">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/contributors/object</uri_path>
+        <key>object</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors/comment">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/contributors/comment</uri_path>
+        <key>comment</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/contributors"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/dataset_licenses</uri_path>
+        <key>dataset_licenses</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses/name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/dataset_licenses/name</uri_path>
+        <key>name</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses/title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/dataset_licenses/title</uri_path>
+        <key>title</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses/path">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/dataset_licenses/path</uri_path>
+        <key>path</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses/instruction">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/dataset_licenses/instruction</uri_path>
+        <key>instruction</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses/attribution">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/dataset_licenses/attribution</uri_path>
+        <key>attribution</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses/copyright_statement">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/dataset_licenses/copyright_statement</uri_path>
+        <key>copyright_statement</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/dataset_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/project_context">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/project_context</uri_path>
+        <key>project_context</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/project_context/publisher">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/project_context/publisher</uri_path>
+        <key>publisher</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/project_context"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources</uri_path>
+        <key>resources</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/name</uri_path>
+        <key>name</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/path">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/path</uri_path>
+        <key>path</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/publication_date">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/publication_date</uri_path>
+        <key>publication_date</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/embargo_period">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/embargo_period</uri_path>
+        <key>embargo_period</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/embargo_period/start">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/embargo_period/start</uri_path>
+        <key>start</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/embargo_period"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/embargo_period/end">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/embargo_period/end</uri_path>
+        <key>end</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/embargo_period"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/embargo_period/is_active">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/embargo_period/is_active</uri_path>
+        <key>is_active</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/embargo_period"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/sources</uri_path>
+        <key>sources</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/sources/title</uri_path>
+        <key>title</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/description">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/sources/description</uri_path>
+        <key>description</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/path">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/sources/path</uri_path>
+        <key>path</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/publication_year">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/sources/publication_year</uri_path>
+        <key>publication_year</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/authors">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/sources/authors</uri_path>
+        <key>authors</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/sources/source_licenses</uri_path>
+        <key>source_licenses</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses/name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/sources/source_licenses/name</uri_path>
+        <key>name</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses/title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/sources/source_licenses/title</uri_path>
+        <key>title</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses/path">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/sources/source_licenses/path</uri_path>
+        <key>path</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses/instruction">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/sources/source_licenses/instruction</uri_path>
+        <key>instruction</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses/attribution">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/sources/source_licenses/attribution</uri_path>
+        <key>attribution</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses/copyright_statement">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/sources/source_licenses/copyright_statement</uri_path>
+        <key>copyright_statement</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/sources/source_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/resource_licenses</uri_path>
+        <key>resource_licenses</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses/name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/resource_licenses/name</uri_path>
+        <key>name</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses/title">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/resource_licenses/title</uri_path>
+        <key>title</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses/path">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/resource_licenses/path</uri_path>
+        <key>path</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses/instruction">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/resource_licenses/instruction</uri_path>
+        <key>instruction</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses/attribution">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/resource_licenses/attribution</uri_path>
+        <key>attribution</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses/copyright_statement">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/resource_licenses/copyright_statement</uri_path>
+        <key>copyright_statement</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/resource_licenses"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/schema</uri_path>
+        <key>schema</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/fields">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/schema/fields</uri_path>
+        <key>fields</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/fields/name">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/schema/fields/name</uri_path>
+        <key>name</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/fields"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/fields/type">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/schema/fields/type</uri_path>
+        <key>type</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/fields"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/fields/nullable">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/schema/fields/nullable</uri_path>
+        <key>nullable</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/fields"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/primary_key">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/schema/primary_key</uri_path>
+        <key>primary_key</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/foreign_keys">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/schema/foreign_keys</uri_path>
+        <key>foreign_keys</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/foreign_keys/fields">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/schema/foreign_keys/fields</uri_path>
+        <key>fields</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/foreign_keys"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/foreign_keys/reference">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/schema/foreign_keys/reference</uri_path>
+        <key>reference</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/foreign_keys"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/foreign_keys/reference/resource">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/schema/foreign_keys/reference/resource</uri_path>
+        <key>resource</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/foreign_keys/reference"/>
+    </attribute>
+
+    <attribute dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/foreign_keys/reference/fields">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>domain/project/dataset/oep/resources/schema/foreign_keys/reference/fields</uri_path>
+        <key>fields</key>
+        <parent dc:uri="https://kit.edu/terms/domain/project/dataset/oep/resources/schema/foreign_keys/reference"/>
+    </attribute>
+</rdmo>

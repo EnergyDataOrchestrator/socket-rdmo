@@ -1,0 +1,143 @@
+"""The EDO questionary variants a datasteward can manage.
+
+Each variant is **self-contained** in its own folder under
+``../pigeon-questionary/<key>/`` (``oep``, ``kit``, ``dublin-core``), following
+a standardised structure: ``schema/`` (the metadata schema the variant is
+developed for), ``xml/`` (the importable artifacts, in dependency order) and
+``rdmo_mapping.md`` (the mapping to the RDMO domain).  “Pigeon” is the internal
+project codename — user-facing labels never use it.
+
+Variants are distinguished by:
+
+* a stable :attr:`key` used by the CLI/TUI, tests and folder name,
+* an ordered import set (hard dependency order: attributes → options →
+  sections → catalog, as encoded by
+  :func:`rdmo_questionary_tui.orm_ops.import_script`),
+* the URI namespace to scope a safe delete to (so removing one variant never
+  touches unrelated RDMO data).
+
+The model is plain data so it can be unit-tested without a live RDMO.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+#: base dir of the variant folders (sibling of this package inside socket-rdmo)
+_VARIANTS_BASE_DIR = Path(__file__).resolve().parents[3] / "pigeon-questionary"
+
+#: base namespace under which all EDO terms live (delete scoping).  The URIs
+#: keep the internal codename “pigeon” for stability — do not rename.
+KIT_EDO_URI_PREFIX = "https://kit.edu/terms"
+
+#: every variant imports these four files from its own ``xml/`` dir,
+#: in hard dependency order
+_IMPORT_ORDER = [
+    "attributes.xml",
+    "options.xml",
+    "sections.xml",
+    "catalog.xml",
+]
+
+
+@dataclass(frozen=True)
+class QuestionaryVariant:
+    """A named, importable/removable questionary variant."""
+
+    key: str
+    label: str           # human title shown in the TUI (no internal codename)
+    description: str
+    #: section URIs that belong to this variant's catalog (drives delete scope)
+    section_uris: tuple[str, ...] = ()
+    #: catalog URI(s) this variant installs
+    catalog_uris: tuple[str, ...] = ()
+    #: XML file names (relative to this variant's ``xml/`` dir) to import,
+    #: in order
+    import_files: tuple[str, ...] = field(default_factory=lambda: tuple(_IMPORT_ORDER))
+
+    @property
+    def xml_dir(self) -> Path:
+        """This variant's own XML dir: ``pigeon-questionary/<key>/xml``."""
+        return _VARIANTS_BASE_DIR / self.key / "xml"
+
+    def xml_files(self) -> tuple[Path, ...]:
+        """Resolve this variant's ordered import set inside its own dir."""
+        return tuple(self.xml_dir / name for name in self.import_files)
+
+
+#: the OEP-suitable questionary — the full catalog incl. the Dataset
+#: Description section (wires OEP/maDMP ``distribution/*`` attributes) and the
+#: OEP Metadata section asking every OEMetadata field badged Iron or Bronze
+#: (grounded in ``oep/schema/schema.json``).
+OEP = QuestionaryVariant(
+    key="oep",
+    label="OEP Catalog",
+    description=(
+        "OEP-suitable questionary: Publication Target, Instrument "
+        "Identification, a repeatable Dataset Description (distribution) "
+        "section and the OEP Metadata (Iron & Bronze) section asking the "
+        "Iron/Bronze badged OEMetadata fields."
+    ),
+    section_uris=(
+        "https://kit.edu/terms/questions/sections/pigeon_publication_settings",
+        "https://kit.edu/terms/questions/sections/pigeon_instruments",
+        "https://kit.edu/terms/questions/sections/pigeon_dataset_description",
+        "https://kit.edu/terms/questions/sections/pigeon_oep_metadata",
+    ),
+    catalog_uris=("https://kit.edu/terms/questions/catalog/pigeon",),
+)
+
+#: the KIT-suitable questionary — the KIT *publication* catalog (Publication
+#: Target + Instrument Identification + RADAR Publication Record).  Lives in
+#: its own self-contained folder; the RADAR section asks the mandatory fields
+#: of a RADAR data-publication record (per ``kit/schema/RadarElements.xsd``).
+KIT = QuestionaryVariant(
+    key="kit",
+    label="KIT Publication Catalog",
+    description=(
+        "KIT-suitable questionary: Publication Target, Instrument "
+        "Identification and the RADAR Publication Record section asking the "
+        "mandatory fields of a RADAR data publication (no Dataset "
+        "Description)."
+    ),
+    section_uris=(
+        "https://kit.edu/terms/questions/sections/pigeon_publication_settings",
+        "https://kit.edu/terms/questions/sections/pigeon_instruments",
+        "https://kit.edu/terms/questions/sections/pigeon_kit_radar_record",
+    ),
+    catalog_uris=("https://kit.edu/terms/questions/catalog/pigeon_kit",),
+)
+
+#: the Dublin-Core-suitable questionary — grounded in the Dublin-Core schema
+#: (``simpledc20021212.xsd``).  Same sections as OEP; the Dublin-Core grounding
+#: (schema + element mapping) lives in its folder and is the distinguishing
+#: primitive (see CF2-001-T04).
+DUBLIN_CORE = QuestionaryVariant(
+    key="dublin-core",
+    label="Dublin-Core Catalog",
+    description=(
+        "Dublin-Core-suitable questionary: grounded in the Dublin Core "
+        "element set (simpledc20021212.xsd)."
+    ),
+    section_uris=(
+        "https://kit.edu/terms/questions/sections/pigeon_publication_settings",
+        "https://kit.edu/terms/questions/sections/pigeon_instruments",
+        "https://kit.edu/terms/questions/sections/pigeon_dataset_description",
+    ),
+    catalog_uris=("https://kit.edu/terms/questions/catalog/pigeon_dc",),
+)
+
+VARIANTS: dict[str, QuestionaryVariant] = {
+    v.key: v for v in (OEP, KIT, DUBLIN_CORE)
+}
+
+
+def get_variant(key: str) -> QuestionaryVariant:
+    """Return the variant for ``key`` or raise ``KeyError``."""
+    return VARIANTS[key]
+
+
+def all_variants() -> tuple[QuestionaryVariant, ...]:
+    """All registered variants, in a stable order for the TUI."""
+    return (OEP, KIT, DUBLIN_CORE)

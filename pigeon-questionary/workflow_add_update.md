@@ -37,7 +37,7 @@ graph TB
         Web[Log into RDMO Admin Interface]:::hmcWeb
         V1[Manage -> Domain: Check project/dataset tree]:::hmcWeb
         V2[Manage -> Options: Check publication_platforms]:::hmcWeb
-        V3[Manage -> Catalogs: Check Pigeon: OEP Catalog]:::hmcWeb
+        V3[Manage -> Catalogs: Check OEP Catalog]:::hmcWeb
     end
 
     %% Explicit sequential linking to anchor layout top-to-bottom
@@ -59,7 +59,7 @@ graph TB
 ```
 ## on docker
 ```bash
-python manage.py import ../rdmo-addons/pigeon_attributes.xml
+python manage.py import ../rdmo-addons/oep/xml/attributes.xml
 ```
 ## on host
 ```bash
@@ -86,7 +86,7 @@ ORDER BY uri;
 
 ## on docker
 ```bash
-python manage.py import ../rdmo-addons/pigeon_options.xml
+python manage.py import ../rdmo-addons/oep/xml/options.xml
 ```
 ## on host
 ```bash

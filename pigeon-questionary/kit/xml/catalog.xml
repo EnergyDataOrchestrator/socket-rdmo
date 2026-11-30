@@ -3,13 +3,14 @@
 
     <catalog dc:uri="https://kit.edu/terms/questions/catalog/pigeon_kit">
         <uri_prefix>https://kit.edu/terms</uri_prefix>
-        <uri_path>catalog/pigeon</uri_path>
-        <key>pigeon</key>
-        <title lang="en">Pigeon: KIT Publication Catalog</title>
-        <title lang="de">Pigeon: KIT Publikationskatalog</title>
+        <uri_path>catalog/pigeon_kit</uri_path>
+        <key>pigeon_kit</key>
+        <title lang="en">KIT Publication Catalog</title>
+        <title lang="de">KIT Publikationskatalog</title>
         <sections>
             <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_publication_settings" order="0"/>
             <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_instruments" order="1"/>
+            <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_kit_radar_record" order="2"/>
         </sections>
     </catalog>
 
