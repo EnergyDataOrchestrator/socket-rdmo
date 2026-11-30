@@ -18,14 +18,18 @@ It lets a datasteward:
 
 ## Questionaries
 
-All three variants are assembled from the shared Pigeon XML sources in
-`components/socket-rdmo/pigeon-questionary/`:
+Each variant is **self-contained** in its own folder under
+`components/socket-rdmo/pigeon-questionary/<key>/`, with a standardised
+structure: `schema/` (the metadata schema the variant is developed for),
+`xml/` (the importable artifacts, in dependency order) and `rdmo_mapping.md`
+(how the questionary maps onto the RDMO domain).  “Pigeon” is the internal
+project codename — the labels below are what a datasteward sees:
 
-| key | label | distinction |
-|-----|-------|-------------|
-| `oep`        | Pigeon: OEP Catalog            | full catalog incl. repeatable **Dataset Description** (OEP/maDMP) |
-| `kit`        | Pigeon: KIT Publication Catalog | Publication + Instrument sections only (no Dataset Description) |
-| `dublin-core`| Pigeon: Dublin-Core Catalog    | grounded in the Dublin-Core schema (`simpledc20021212.xsd`) |
+| key | folder | label (in TUI / RDMO) | distinction |
+|-----|--------|-----------------------|-------------|
+| `oep`        | `oep/`        | OEP Catalog              | full catalog incl. repeatable **Dataset Description** (OEP/maDMP) |
+| `kit`        | `kit/`        | KIT Publication Catalog  | Publication + Instrument sections only (no Dataset Description) |
+| `dublin-core`| `dublin-core/`| Dublin-Core Catalog      | grounded in the Dublin-Core schema (`simpledc20021212.xsd`) |
 
 The import order is fixed (`attributes → options → sections → catalog`) and
 must stay intact — RDMO resolves references while importing.

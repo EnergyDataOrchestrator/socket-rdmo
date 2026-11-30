@@ -2,8 +2,9 @@
 
 The TUI's *preview* view (task T03-S02) shows a datasteward exactly what a
 variant would install, without touching the RDMO instance.  This module parses
-the shared Pigeon XML sources in the **outer** env (so no live RDMO is needed)
-using only the stdlib ``xml.etree.ElementTree``.
+a variant's own XML sources (``pigeon-questionary/<key>/xml``) in the **outer**
+env (so no live RDMO is needed) using only the stdlib
+``xml.etree.ElementTree``.
 
 The parsed tree is a plain, JSON-serialisable structure so it can be unit-tested
 without RDMO and rendered by any UI layer:
@@ -25,7 +26,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-#: the ``dc`` namespace used by RDMO export XML throughout the Pigeon sources
+#: the ``dc`` namespace used by RDMO export XML throughout the questionary
+#: sources
 DC = "{http://purl.org/dc/elements/1.1/}"
 
 
@@ -92,15 +94,15 @@ def _text(elem: ET.Element) -> str:
 
 
 def build_index(xml_dir: Path) -> dict[str, ET.Element]:
-    """Eagerly parse the shared Pigeon XML sources, keyed by ``dc:uri``.
+    """Eagerly parse a variant's XML sources, keyed by ``dc:uri``.
 
     Later files win when URIs collide (matching RDMO's get-or-create import).
     """
     order = [
-        "pigeon_attributes.xml",
-        "pigeon_options.xml",
-        "pigeon_sections.xml",
-        "pigeon_catalog.xml",
+        "attributes.xml",
+        "options.xml",
+        "sections.xml",
+        "catalog.xml",
     ]
     index: dict[str, ET.Element] = {}
     for name in order:

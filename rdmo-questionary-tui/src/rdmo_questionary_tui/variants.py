@@ -1,11 +1,15 @@
 """The EDO questionary variants a datasteward can manage.
 
-Each variant is assembled from the shared Pigeon XML sources in
-``../pigeon-questionary/``; only the catalog section wiring (and, for the
-Dublin-Core variant, the schema grounding) differs.  Variants are distinguished
-by:
+Each variant is **self-contained** in its own folder under
+``../pigeon-questionary/<key>/`` (``oep``, ``kit``, ``dublin-core``), following
+a standardised structure: ``schema/`` (the metadata schema the variant is
+developed for), ``xml/`` (the importable artifacts, in dependency order) and
+``rdmo_mapping.md`` (the mapping to the RDMO domain).  “Pigeon” is the internal
+project codename — user-facing labels never use it.
 
-* a stable :attr:`key` used by the CLI/TUI and tests,
+Variants are distinguished by:
+
+* a stable :attr:`key` used by the CLI/TUI, tests and folder name,
 * an ordered import set (hard dependency order: attributes → options →
   sections → catalog, as encoded by
   :func:`rdmo_questionary_tui.orm_ops.import_script`),
@@ -20,18 +24,20 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-#: shared Pigeon XML sources (sibling of this package inside socket-rdmo)
-_DEFAULT_XML_DIR = Path(__file__).resolve().parents[3] / "pigeon-questionary"
+#: base dir of the variant folders (sibling of this package inside socket-rdmo)
+_VARIANTS_BASE_DIR = Path(__file__).resolve().parents[3] / "pigeon-questionary"
 
-#: base namespace under which all EDO/Pigeon terms live (delete scoping)
+#: base namespace under which all EDO terms live (delete scoping).  The URIs
+#: keep the internal codename “pigeon” for stability — do not rename.
 KIT_EDO_URI_PREFIX = "https://kit.edu/terms"
 
-#: every variant imports these four files, in hard dependency order
+#: every variant imports these four files from its own ``xml/`` dir,
+#: in hard dependency order
 _IMPORT_ORDER = [
-    "pigeon_attributes.xml",
-    "pigeon_options.xml",
-    "pigeon_sections.xml",
-    "pigeon_catalog.xml",
+    "attributes.xml",
+    "options.xml",
+    "sections.xml",
+    "catalog.xml",
 ]
 
 
@@ -40,29 +46,35 @@ class QuestionaryVariant:
     """A named, importable/removable questionary variant."""
 
     key: str
-    label: str           # human title shown in the TUI
+    label: str           # human title shown in the TUI (no internal codename)
     description: str
     #: section URIs that belong to this variant's catalog (drives delete scope)
     section_uris: tuple[str, ...] = ()
     #: catalog URI(s) this variant installs
     catalog_uris: tuple[str, ...] = ()
-    #: XML file (relative to the questionary xml dir) to import, in order
+    #: XML file names (relative to this variant's ``xml/`` dir) to import,
+    #: in order
     import_files: tuple[str, ...] = field(default_factory=lambda: tuple(_IMPORT_ORDER))
 
-    def xml_files(self, xml_dir: Path = _DEFAULT_XML_DIR) -> tuple[Path, ...]:
-        """Resolve this variant's ordered import set."""
-        return tuple(xml_dir / name for name in self.import_files)
+    @property
+    def xml_dir(self) -> Path:
+        """This variant's own XML dir: ``pigeon-questionary/<key>/xml``."""
+        return _VARIANTS_BASE_DIR / self.key / "xml"
+
+    def xml_files(self) -> tuple[Path, ...]:
+        """Resolve this variant's ordered import set inside its own dir."""
+        return tuple(self.xml_dir / name for name in self.import_files)
 
 
-#: the OEP-suitable questionary — the full Pigeon catalog incl. the Dataset
+#: the OEP-suitable questionary — the full catalog incl. the Dataset
 #: Description section (wires OEP/maDMP ``distribution/*`` attributes).
 OEP = QuestionaryVariant(
     key="oep",
-    label="Pigeon: OEP Catalog",
+    label="OEP Catalog",
     description=(
-        "OEP-suitable questionary: the full Pigeon catalog with Publication "
-        "Target, Instrument Identification and a repeatable Dataset "
-        "Description (distribution) section for OEP/maDMP descriptions."
+        "OEP-suitable questionary: Publication Target, Instrument "
+        "Identification and a repeatable Dataset Description (distribution) "
+        "section for OEP/maDMP descriptions."
     ),
     section_uris=(
         "https://kit.edu/terms/questions/sections/pigeon_publication_settings",
@@ -74,10 +86,11 @@ OEP = QuestionaryVariant(
 
 #: the KIT-suitable questionary — the KIT *publication* catalog (Publication
 #: Target + Instrument Identification), i.e. without the Dataset Description
-#: section.  Shares the same XML sources; a restricted catalog wiring.
+#: section.  Lives in its own self-contained folder with a restricted
+#: sections/catalog wiring.
 KIT = QuestionaryVariant(
     key="kit",
-    label="Pigeon: KIT Publication Catalog",
+    label="KIT Publication Catalog",
     description=(
         "KIT-suitable questionary: Publication Target and Instrument "
         "Identification sections (no Dataset Description)."
@@ -90,12 +103,12 @@ KIT = QuestionaryVariant(
 )
 
 #: the Dublin-Core-suitable questionary — grounded in the Dublin-Core schema
-#: (``simpledc20021212.xsd``).  The catalog wiring / section set is provided
-#: by the same Pigeon sources; the Dublin-Core grounding is the distinguishing
-#: primitive (see CF2-001-T04 / simplesdc schema file).
+#: (``simpledc20021212.xsd``).  Same sections as OEP; the Dublin-Core grounding
+#: (schema + element mapping) lives in its folder and is the distinguishing
+#: primitive (see CF2-001-T04).
 DUBLIN_CORE = QuestionaryVariant(
     key="dublin-core",
-    label="Pigeon: Dublin-Core Catalog",
+    label="Dublin-Core Catalog",
     description=(
         "Dublin-Core-suitable questionary: grounded in the Dublin Core "
         "element set (simpledc20021212.xsd)."

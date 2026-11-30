@@ -1,16 +1,14 @@
 """Unit tests for the source-XML preview renderer (CF1-014-T03-S02).
 
-These run against the real Pigeon XMLs in ``../pigeon-questionary`` (no RDMO
+These run against the real variant XMLs in ``../pigeon-questionary`` (no RDMO
 needed) — they assert structural facts about the parsed OEP questionary.
 """
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from rdmo_questionary_tui import preview, variants
 
-XML = Path(__file__).resolve().parents[2] / "pigeon-questionary"
+XML = variants.OEP.xml_dir
 
 
 def test_oep_preview_has_one_catalog():

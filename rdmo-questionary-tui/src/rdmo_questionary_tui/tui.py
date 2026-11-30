@@ -40,9 +40,9 @@ def _parse_inspect(stdout: str) -> dict:
 
 
 # --------------------------------------------------------------------------- #
-# preview view source (pure, from the XML — no RDMO needed)
+# preview view source (pure, from the XML — no RDMO needed; each variant is
+# self-contained in pigeon-questionary/<key>/xml)
 # --------------------------------------------------------------------------- #
-_PREVIEW_DIR = Path(__file__).resolve().parents[3] / "pigeon-questionary"
 
 
 class PreviewScreen(Screen):
@@ -66,7 +66,7 @@ class PreviewScreen(Screen):
         scroll = self.query_one("#preview-scroll", VerticalScroll)
         lines = [f"# {self.variant.label}\n"]
         lines.append(f"_{self.variant.description}_\n")
-        for cat in preview.preview_variant(_PREVIEW_DIR, self.variant.catalog_uris):
+        for cat in preview.preview_variant(self.variant.xml_dir, self.variant.catalog_uris):
             lines.append(f"## Catalog: {cat['title']}\n")
             for s in cat["sections"]:
                 lines.append(f"### Section: {s['title']}\n")

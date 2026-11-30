@@ -55,8 +55,8 @@ def cmd_list(args: argparse.Namespace) -> int:
         stdout = run_in_host(conn, "inspect", script)
         state = _parse_inspect(stdout)
         # Installed means this variant's *own* catalog exists. Sections are
-        # shared across variants (OEP/KIT/DC assemble the same Pigeon
-        # sections), so keying on sections alone made `add oep` report all
+        # shared across variants (OEP/KIT/DC assemble the same section
+        # elements), so keying on sections alone made `add oep` report all
         # three variants as installed.
         installed = bool(state.get("catalogs"))
         print(f"- {variant.key:<11} {variant.label:<24} "
@@ -102,7 +102,7 @@ def cmd_preview(args: argparse.Namespace) -> int:
     for key in keys:
         variant = get_variant(key)
         catalog_previews = preview.preview_variant(
-            Path(__file__).resolve().parents[3] / "pigeon-questionary",
+            variant.xml_dir,
             variant.catalog_uris,
         )
         print(f"=== {key}: {variant.label} ===")

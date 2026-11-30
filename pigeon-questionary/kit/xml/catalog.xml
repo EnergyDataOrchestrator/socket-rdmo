@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdmo xmlns:dc="http://purl.org/dc/elements/1.1/" required="2.1.0" version="2.4.0">
+
+    <catalog dc:uri="https://kit.edu/terms/questions/catalog/pigeon_kit">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>catalog/pigeon_kit</uri_path>
+        <key>pigeon_kit</key>
+        <title lang="en">KIT Publication Catalog</title>
+        <title lang="de">KIT Publikationskatalog</title>
+        <sections>
+            <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_publication_settings" order="0"/>
+            <section dc:uri="https://kit.edu/terms/questions/sections/pigeon_instruments" order="1"/>
+        </sections>
+    </catalog>
+
+</rdmo>

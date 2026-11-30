@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdmo xmlns:dc="http://purl.org/dc/elements/1.1/" created="2026-06-12T11:00:00.000000+02:00" required="2.1.0" version="2.4.0">
+
+    <optionset dc:uri="https://kit.edu/terms/options/publication_platforms">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>publication_platforms</uri_path>
+        <key>publication_platforms</key>
+        <title lang="en">Pigeon Target Platforms</title>
+        <title lang="de">Pigeon Zielplattformen</title>
+        <dc:description xml:lang="en">List of repositories supported by the Pigeon automation tool.</dc:description>
+        <provider_key></provider_key>
+        <options>
+            <option dc:uri="https://kit.edu/terms/options/option/platform_oep" order="0"/>
+            <option dc:uri="https://kit.edu/terms/options/option/platform_zenodo_test" order="1"/>
+            <option dc:uri="https://kit.edu/terms/options/option/platform_internal" order="2"/>
+        </options>
+        <conditions/>
+    </optionset>
+
+    <optionset dc:uri="https://kit.edu/terms/options/data_formats">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>data_formats</uri_path>
+        <key>data_formats</key>
+        <title lang="en">Distributed Data Formats</title>
+        <title lang="de">Verteilte Datenformate</title>
+        <dc:description xml:lang="en">MIME types of the distributed/published data file.</dc:description>
+        <provider_key></provider_key>
+        <options>
+            <option dc:uri="https://kit.edu/terms/options/option/format_csv" order="0"/>
+            <option dc:uri="https://kit.edu/terms/options/option/format_json" order="1"/>
+            <option dc:uri="https://kit.edu/terms/options/option/format_xlsx" order="2"/>
+            <option dc:uri="https://kit.edu/terms/options/option/format_netcdf" order="3"/>
+            <option dc:uri="https://kit.edu/terms/options/option/format_parquet" order="4"/>
+        </options>
+        <conditions/>
+    </optionset>
+
+    <option dc:uri="https://kit.edu/terms/options/option/platform_oep">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/platform_oep</uri_path>
+        <key>platform_oep</key>
+        <path>platform_oep</path>
+        <order>0</order>
+        <title lang="en">Open Energy Platform (OEP)</title>
+        <help lang="en">Publish to the OEP using the OEMetadata schema.</help>
+        <text lang="en">oep</text>
+        <additional_input/>
+    </option>
+
+    <option dc:uri="https://kit.edu/terms/options/option/platform_zenodo_test">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/platform_zenodo_test</uri_path>
+        <key>platform_zenodo_test</key>
+        <path>platform_zenodo_test</path>
+        <order>1</order>
+        <title lang="en">Zenodo (Sandbox)</title>
+        <help lang="en">Use for testing publication workflows without making data public.</help>
+        <text lang="en">zenodo_sandbox</text>
+        <additional_input/>
+    </option>
+
+    <option dc:uri="https://kit.edu/terms/options/option/platform_internal">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/platform_internal</uri_path>
+        <key>platform_internal</key>
+        <path>platform_internal</path>
+        <order>2</order>
+        <title lang="en">Internal Research Repository</title>
+        <help lang="en">Archive the dataset internally at KIT/HMC.</help>
+        <text lang="en">internal</text>
+        <additional_input/>
+    </option>
+
+    <option dc:uri="https://kit.edu/terms/options/option/format_csv">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/format_csv</uri_path>
+        <key>format_csv</key>
+        <path>format_csv</path>
+        <order>0</order>
+        <title lang="en">CSV</title>
+        <help lang="en">Comma-separated values (text/csv).</help>
+        <text lang="en">text/csv</text>
+        <additional_input/>
+    </option>
+
+    <option dc:uri="https://kit.edu/terms/options/option/format_json">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/format_json</uri_path>
+        <key>format_json</key>
+        <path>format_json</path>
+        <order>1</order>
+        <title lang="en">JSON</title>
+        <help lang="en">JavaScript Object Notation (application/json).</help>
+        <text lang="en">application/json</text>
+        <additional_input/>
+    </option>
+
+    <option dc:uri="https://kit.edu/terms/options/option/format_xlsx">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/format_xlsx</uri_path>
+        <key>format_xlsx</key>
+        <path>format_xlsx</path>
+        <order>2</order>
+        <title lang="en">Excel (XLSX)</title>
+        <help lang="en">Office Open XML spreadsheet (application/vnd.openxmlformats-officedocument.spreadsheetml.sheet).</help>
+        <text lang="en">application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</text>
+        <additional_input/>
+    </option>
+
+    <option dc:uri="https://kit.edu/terms/options/option/format_netcdf">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/format_netcdf</uri_path>
+        <key>format_netcdf</key>
+        <path>format_netcdf</path>
+        <order>3</order>
+        <title lang="en">NetCDF</title>
+        <help lang="en">Network Common Data Form (application/x-netcdf).</help>
+        <text lang="en">application/x-netcdf</text>
+        <additional_input/>
+    </option>
+
+    <option dc:uri="https://kit.edu/terms/options/option/format_parquet">
+        <uri_prefix>https://kit.edu/terms</uri_prefix>
+        <uri_path>option/format_parquet</uri_path>
+        <key>format_parquet</key>
+        <path>format_parquet</path>
+        <order>4</order>
+        <title lang="en">Parquet</title>
+        <help lang="en">Apache Parquet columnar storage.</help>
+        <text lang="en">application/vnd.apache.parquet</text>
+        <additional_input/>
+    </option>
+</rdmo>

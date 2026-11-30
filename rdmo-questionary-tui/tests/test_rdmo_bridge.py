@@ -75,7 +75,7 @@ def test_orm_import_script_runs_within_prologue():
     for name in OEP.import_files:
         assert name in script
     # attributes are imported before the catalog
-    assert script.index("pigeon_attributes.xml") < script.index("pigeon_catalog.xml")
+    assert script.index("attributes.xml") < script.index("catalog.xml")
 
 
 def test_orm_inspect_script_scopes_to_variant_catalog_and_kit_scope():
