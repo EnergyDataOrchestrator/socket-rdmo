@@ -69,7 +69,12 @@ class HostRdmoConnection(RdmoConnection):
     """Talks to a real local RDMO instance via its env python."""
 
     def __init__(self, rdmo_app: Path | None = None):
-        self.rdmo_app = Path(rdmo_app) if rdmo_app else default_rdmo_app()
+        # Resolve to an absolute path up front.  ``instance_python`` must yield
+        # an absolute child interpreter because ``run_python`` runs it with
+        # ``cwd`` set to the instance dir — a relative python path would then be
+        # resolved against that cwd (not the caller's), so a relative
+        # ``--rdmo-app`` would produce "No such file or directory".
+        self.rdmo_app = (Path(rdmo_app) if rdmo_app else default_rdmo_app()).resolve()
         self.python = instance_python(self.rdmo_app)
 
     def run_python(self, script: str) -> subprocess.CompletedProcess:
