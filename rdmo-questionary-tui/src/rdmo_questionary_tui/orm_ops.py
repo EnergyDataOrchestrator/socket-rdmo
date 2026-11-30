@@ -211,3 +211,128 @@ def remove_script(variant: QuestionaryVariant) -> str:
         )
     )
     return run_script(head + _REMOVE_BODY)
+
+
+#: body of the feasibility payload (CF1-015-T02-S01).  Resolves the mapped DOI
+#: plan entries against the *selected catalog* exactly like RDMO would resolve
+#: them in the interview: attribute present in the domain?  question asked by
+#: *this* catalog (directly on a page or inside a nested questionset)?  option
+#: resolvable from the question's option sets (exact, then prefix match — the
+#: same match the proven ``doi_project`` flow uses)?  Emits one status per
+#: entry plus the catalog's mandatory (``is_optional=False``) questions that
+#: the plan leaves open.
+_FEASIBILITY_BODY = '''
+import json
+from rdmo.domain.models import Attribute
+from rdmo.questions.models import Question
+
+catalog_uri = catalog_uris[0]
+entries = json.loads(entries_json)
+
+
+def reachable_questions(attr):
+    qs = list(Question.objects.filter(
+        attribute=attr,
+        pages__sections__catalogs__uri=catalog_uri).distinct())
+    qs += list(Question.objects.filter(
+        attribute=attr,
+        questionsets__pages__sections__catalogs__uri=catalog_uri).distinct())
+    return qs
+
+
+def option_for(question, option_text):
+    options, seen = [], set()
+    for os_ in question.optionsets.all():
+        for o in os_.options.all():
+            if o.id not in seen:
+                seen.add(o.id)
+                options.append(o)
+    for o in options:
+        if o.text == option_text:
+            return o
+    for o in options:
+        if option_text and o.text.startswith(option_text):
+            return o
+    return None
+
+
+results = []
+for e in entries:
+    r = {'intent': e['intent'], 'kind': e['kind'],
+         'attribute_uri': e['attribute_uri'],
+         'collection_index': e['collection_index'],
+         'in_dataset_set': e['in_dataset_set']}
+    if not e['attribute_uri']:
+        r['status'] = 'unmapped'
+        results.append(r)
+        continue
+    attr = Attribute.objects.filter(uri=e['attribute_uri']).first()
+    if attr is None:
+        r['status'] = 'no attribute'
+        results.append(r)
+        continue
+    r['attribute_path'] = attr.path
+    questions = reachable_questions(attr)
+    if not questions:
+        r['status'] = 'no question in catalog'
+        results.append(r)
+        continue
+    question = questions[0]
+    r['question_uri'] = question.uri
+    r['value_type'] = question.value_type or 'text'
+    r['is_collection'] = question.is_collection
+    if e['kind'] in ('option', 'option+text'):
+        expected = e['option_text'] or (e['payload'][0] if e['payload'] else '')
+        option = option_for(question, expected)
+        if option is None:
+            r['status'] = 'option miss'
+            r['expected'] = expected
+        else:
+            r['status'] = 'mapped'
+            r['option_uri'] = option.uri
+            r['option_text_resolved'] = option.text
+    else:
+        r['status'] = 'mapped'
+    results.append(r)
+
+# mandatory (is_optional=False) questions of this catalog the plan leaves open
+mandatory_open = []
+covered = {r['attribute_uri'] for r in results if r['attribute_uri']}
+mandatory_qs = set(Question.objects.filter(
+    is_optional=False,
+    pages__sections__catalogs__uri=catalog_uri).distinct())
+mandatory_qs |= set(Question.objects.filter(
+    is_optional=False,
+    questionsets__pages__sections__catalogs__uri=catalog_uri).distinct())
+for q in sorted(mandatory_qs, key=lambda q: q.uri):
+    uri = q.attribute.uri if q.attribute else ''
+    if uri and uri not in covered:
+        mandatory_open.append({
+            'attribute_uri': uri,
+            'question_uri': q.uri,
+            'text': getattr(q, 'text_lang1', '') or '',
+        })
+
+out = {'catalog_uri': catalog_uri, 'entries': results,
+       'mandatory_open': mandatory_open}
+print('RESULT', json.dumps(out, sort_keys=True))
+'''
+
+
+def feasibility_script(variant: QuestionaryVariant, entries: list[dict]) -> str:
+    """Resolve the mapped DOI plan entries against ``variant``'s catalog.
+
+    ``entries`` are the serialized :class:`~rdmo_questionary_tui.doi_plan.
+    MappedEntry` dicts (see :func:`doi_plan.serialize_entries`).  The payload
+    is read-only: it never writes to the instance.
+    """
+    import json
+
+    catalog_refs = ", ".join(repr(u) for u in variant.catalog_uris)
+    head = "\n".join(
+        (
+            f"catalog_uris = [{catalog_refs}]",
+            "entries_json = %r" % (json.dumps(entries, sort_keys=True),),
+        )
+    )
+    return run_script(head + _FEASIBILITY_BODY)

@@ -207,109 +207,62 @@ class IntentMapping:
     note: str = ""
 
 
-#: per-variant mapping tables.  Grounded in the actual attribute URIs of each
-#: variant's ``xml/attributes.xml`` (verified 2026-11-30; see each variant's
-#: ``rdmo_mapping.md``).  Attribute paths are relative to
-#: ``https://kit.edu/terms/domain/``.
-VARIANT_MAPPINGS: dict[str, dict[str, IntentMapping]] = {
-    # -- OEP: distribution-centred; no project-level title/creator attributes
-    #    in the questionary — creators/abstract land via the OEP metadata and
-    #    distribution blocks that do exist.
-    "oep": {
-        "creator": IntentMapping(
-            note="no project-level creator attribute in the OEP catalog; "
-                 "creators are visible via the OEP metadata section"),
-        "abstract": IntentMapping("project/dataset/oep/description"),
-        "keyword": IntentMapping("project/dataset/oep/topics"),
-        "publication_year": IntentMapping(
-            "project/dataset/oep/resources/publication_date",
-            note="year only; the attribute expects a publication date"),
-        "publisher": IntentMapping("project/dataset/oep/project_context/publisher"),
-        "language": IntentMapping(),
-        "resource_type": IntentMapping(),
-        "rights": IntentMapping(),
-        "landing_page": IntentMapping("project/dataset/distribution/access_url"),
-        "funder_name": IntentMapping(),
-        "funder_id": IntentMapping(),
-        "dataset_description": IntentMapping("project/dataset/distribution/title"),
-        "dataset_pid": IntentMapping(
-            note="OEP asks no distribution PID; the DOI lands on the project"),
-        "license": IntentMapping("project/dataset/oep/dataset_licenses/name"),
-        "dataset_repository": IntentMapping(),
-    },
-    # -- KIT: RADAR publication record — the publication-centred variant.
-    "kit": {
-        "creator": IntentMapping("project/dataset/publication/radar/creator/name"),
-        "abstract": IntentMapping(),
-        "keyword": IntentMapping("project/dataset/publication/radar/subject_area"),
-        "publication_year": IntentMapping(
-            "project/dataset/publication/radar/publication_year"),
-        "publisher": IntentMapping("project/dataset/publication/radar/publisher"),
-        "language": IntentMapping(),
-        "resource_type": IntentMapping(
-            "project/dataset/publication/radar/resource_type"),
-        "rights": IntentMapping(
-            "project/dataset/publication/radar/controlled_rights"),
-        "landing_page": IntentMapping(),
-        "funder_name": IntentMapping(),
-        "funder_id": IntentMapping(),
-        "dataset_description": IntentMapping(
-            "project/dataset/publication/radar/title",
-            note="RADAR asks the resource title — the dataset description "
-                 "text is truncated to it"),
-        "dataset_pid": IntentMapping("project/dataset/publication/radar/identifier"),
-        "license": IntentMapping(
-            note="RADAR expresses rights via controlled_rights (mapped from "
-                 "the 'rights' intent)"),
-        "dataset_repository": IntentMapping(),
-    },
-    # -- Dublin-Core: same shared sections as OEP (publication target,
-    #    instruments, dataset description); element-level DC fields are asked
-    #    through the shared attributes.
-    "dublin-core": {
-        "creator": IntentMapping(
-            note="no project-level creator attribute in the DC catalog"),
-        "abstract": IntentMapping("project/dataset/oep/description"),
-        "keyword": IntentMapping("project/dataset/oep/topics"),
-        "publication_year": IntentMapping(),
-        "publisher": IntentMapping("project/dataset/oep/project_context/publisher"),
-        "language": IntentMapping(),
-        "resource_type": IntentMapping(),
-        "rights": IntentMapping(),
-        "landing_page": IntentMapping("project/dataset/distribution/access_url"),
-        "funder_name": IntentMapping(),
-        "funder_id": IntentMapping(),
-        "dataset_description": IntentMapping("project/dataset/distribution/title"),
-        "dataset_pid": IntentMapping(
-            note="DC catalog asks no distribution PID"),
-        "license": IntentMapping("project/dataset/oep/dataset_licenses/name"),
-        "dataset_repository": IntentMapping(),
-    },
-    # -- Zenodo: deposit-centred — the richest DOI drop-in target.
-    "zenodo": {
-        "creator": IntentMapping("project/dataset/publication/zenodo/creator/name"),
-        "abstract": IntentMapping("project/dataset/publication/zenodo/description"),
-        "keyword": IntentMapping("project/dataset/publication/zenodo/keywords"),
-        "publication_year": IntentMapping(
-            "project/dataset/publication/zenodo/publication_date",
-            note="year only; the attribute expects a publication date"),
-        "publisher": IntentMapping(),
-        "language": IntentMapping("project/dataset/publication/zenodo/language"),
-        "resource_type": IntentMapping(),
-        "rights": IntentMapping(),
-        "landing_page": IntentMapping(
-            "project/dataset/publication/zenodo/related_identifier/identifier"),
-        "funder_name": IntentMapping(
-            note="Zenodo asks grant ids, not funder names"),
-        "funder_id": IntentMapping("project/dataset/publication/zenodo/grant/id"),
-        "dataset_description": IntentMapping(
-            "project/dataset/publication/zenodo/title",
-            note="Zenodo deposit title — description text is truncated to it"),
-        "dataset_pid": IntentMapping("project/dataset/publication/zenodo/doi"),
-        "license": IntentMapping("project/dataset/publication/zenodo/license"),
-        "dataset_repository": IntentMapping(),
-    },
-}
+#: per-variant mapping tables are **not** hardcoded anymore (CF1-015-T05):
+#: each variant folder carries its own ``doi_mapping.yaml``, loaded by
+#: :func:`load_doi_mapping` and documented in ``pigeon-questionary/README.md``.
+#: ``IntentMapping`` stays the in-memory representation.
+#: Expected keys of one intent entry in ``doi_mapping.yaml`` (besides the
+#: optional ``attribute`` / ``option_text`` / ``note``)
+_INTENT_KEYS = frozenset(("attribute", "option_text", "note"))
+
+
+def load_doi_mapping(variant: QuestionaryVariant) -> dict[str, IntentMapping]:
+    """Load ``<variant-dir>/doi_mapping.yaml`` into ``IntentMapping`` objects.
+
+    The file is the catalog-agnostic serialisation of a DOI record into this
+    catalog's answers (FEAT-013): every intent of :func:`build_value_plan` is
+    covered either by an ``attribute`` path (relative to the EDO domain
+    prefix) or by a ``note`` documenting the intentional non-mapping.
+
+    Raises ``FileNotFoundError`` when the variant folder carries no mapping
+    file and ``ValueError`` on a malformed one — a broken mapping must fail
+    loudly, never silently drop intents.
+    """
+    import yaml
+
+    path = variant.doi_mapping_path
+    if not path.exists():
+        raise FileNotFoundError(
+            f"no DOI mapping file for variant '{variant.key}': {path} — "
+            "every catalog needs a doi_mapping.yaml (see pigeon-questionary/README.md)")
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: mapping file must be a YAML mapping")
+    declared = data.get("variant")
+    if declared != variant.key:
+        raise ValueError(
+            f"{path}: 'variant: {declared}' does not match variant key "
+            f"'{variant.key}'")
+    intents = data.get("intents")
+    if not isinstance(intents, dict) or not intents:
+        raise ValueError(f"{path}: missing 'intents' section")
+    table: dict[str, IntentMapping] = {}
+    for intent, entry in intents.items():
+        if entry is None:
+            entry = {}
+        if not isinstance(entry, dict):
+            raise ValueError(
+                f"{path}: intent '{intent}' must be a mapping (attribute/option_text/note)")
+        unknown = set(entry) - _INTENT_KEYS
+        if unknown:
+            raise ValueError(
+                f"{path}: intent '{intent}' has unknown key(s) {sorted(unknown)}")
+        table[intent] = IntentMapping(
+            attribute_path=str(entry.get("attribute", "") or ""),
+            option_text=str(entry.get("option_text", "") or ""),
+            note=str(entry.get("note", "") or ""),
+        )
+    return table
 
 
 @dataclass
@@ -335,7 +288,7 @@ def map_plan(plan: list[PlanEntry], variant: QuestionaryVariant) -> list[MappedE
     Unmapped entries stay in the list with ``mapped=False`` — the feasibility
     evaluation (CF1-015-T02) reports them; nothing is dropped silently.
     """
-    table = VARIANT_MAPPINGS[variant.key]
+    table = load_doi_mapping(variant)
     mapped: list[MappedEntry] = []
     for entry in plan:
         intent_map = table.get(entry.intent, IntentMapping())
@@ -353,6 +306,22 @@ def map_plan(plan: list[PlanEntry], variant: QuestionaryVariant) -> list[MappedE
             note=note,
         ))
     return mapped
+
+
+def serialize_entries(mapped: list[MappedEntry]) -> list[dict]:
+    """Serialize mapped entries for the bridge payload (JSON-able)."""
+    return [
+        {
+            "intent": m.entry.intent,
+            "kind": m.entry.kind,
+            "payload": list(m.entry.payload),
+            "collection_index": m.entry.collection_index,
+            "in_dataset_set": m.entry.in_dataset_set,
+            "attribute_uri": m.attribute_uri,
+            "option_text": m.option_text,
+        }
+        for m in mapped
+    ]
 
 
 def describe_plan(meta: dict, mapped: list[MappedEntry]) -> str:
