@@ -1,0 +1,159 @@
+# Pigeon → Dublin-Core element mapping (CF2-001-T04-S01)
+#
+# Maps the Pigeon questionary attributes (kit.edu/terms) and the standard RDMO
+# attributes they are wired against onto the 15 Simple Dublin Core elements
+# defined in `simpledc20021212.xsd` (namespace
+# http://purl.org/dc/elements/1.1/, string content, optional xml:lang, no
+# encoding schemes or refinements).
+#
+# Every attribute URI below was verified to exist in the local RDMO instance
+# (standard rdmo-catalog imported via `edo-infra install-questionary`, Pigeon
+# catalog via `edo-infra install-pigeon-questionary`).
+#
+# Multi-valued answers (distributions, keywords) export as repeated elements —
+# the XSD's elementsGroup allows an unbounded choice of the 15 elements.
+
+schema: simpledc20021212.xsd
+namespace: http://purl.org/dc/elements/1.1/
+
+prefixes:
+  rdmo: https://rdmorganiser.github.io/terms/domain/
+  pigeon: https://kit.edu/terms/domain/
+
+mappings:
+  - dc_element: title
+    sources:
+      - attribute: rdmo:project/title
+        note: project title
+      - attribute: rdmo:project/dataset/title
+        note: dataset title
+      - attribute: pigeon:project/dataset/distribution/title
+        note: per distribution entry (Pigeon questionset pigeon_distribution_set)
+
+  - dc_element: creator
+    sources: []
+    note: >
+      RDMO stores persons as project memberships (Django Project/Membership),
+      not as domain attribute values. Export dc:creator from the project
+      owner/author memberships, not from the questionary.
+
+  - dc_element: subject
+    sources:
+      - attribute: rdmo:project/research_question/keywords
+        note: free keywords (collections keywords/gnd / keywords/other refine this)
+      - attribute: rdmo:project/dataset/metadata/search_keywords
+        note: per-dataset search keywords
+      - attribute: pigeon:project/dataset/column/is_about
+        note: >
+          semantic subject of an instrument data column (EDO-internal; only
+          meaningful when columns are described)
+
+  - dc_element: description
+    sources:
+      - attribute: rdmo:project/dataset/description
+        note: dataset description
+      - attribute: rdmo:project/dataset/usage_description
+        note: >
+          reuse/usage description — exported as an additional dc:description
+          (Simple DC has no element refinements to distinguish abstract vs usage)
+
+  - dc_element: publisher
+    sources: []
+    note: >
+      No publisher attribute exists in the Pigeon or the mapped standard
+      subset. The publication target (pigeon:project/dataset/publication/platform,
+      OEP/Zenodo/internal) is EDO-internal routing (see unmapped) and must not
+      be confused with dc:publisher; leave dc:publisher empty or derive it
+      from the actual repository that publishes the dataset.
+
+  - dc_element: contributor
+    sources:
+      - attribute: rdmo:project/funder/name
+        note: >
+          candidate, weak — a funder is arguably dc:contributor in Simple DC
+          (no refinement to say "funder"); decide at export time
+
+  - dc_element: date
+    sources:
+      - attribute: rdmo:project/dataset/preservation/data_archiving_date
+        note: >
+          closest dated event in the mapped subset; a dedicated publication
+          date attribute does not exist yet — candidates (dataset creation
+          date, embargo end) may be added later
+
+  - dc_element: type
+    sources:
+      - attribute: rdmo:project/dataset/type
+        note: dataset type (e.g. experimental data / simulation output)
+
+  - dc_element: format
+    sources:
+      - attribute: rdmo:project/dataset/format
+        note: standard dataset format(s)
+      - attribute: pigeon:project/dataset/distribution/format
+        note: >
+          per-distribution file formats (option set data_formats: text/csv,
+          application/json, XLSX, NetCDF, Parquet); repeat per value
+
+  - dc_element: identifier
+    sources:
+      - attribute: rdmo:project/dataset/pids
+        note: >
+          dataset PID(s) (collection; pids/system records the PID scheme,
+          e.g. DOI) — repeat dc:identifier per PID
+      - attribute: pigeon:project/dataset/instrument/pidinst
+        note: >
+          PIDINST of the instrument used to generate the data — dc:identifier
+          is the only Simple DC slot for machine-actionable identifiers
+      - attribute: pigeon:project/dataset/distribution/access_url
+        note: access URL of a distribution
+
+  - dc_element: source
+    sources:
+      - attribute: rdmo:project/dataset/origin/source_name
+        note: name of the source the dataset derives from
+
+  - dc_element: language
+    sources: []
+    note: no language attribute in the mapped subset (catalog data model 2.x) — unmapped
+
+  - dc_element: relation
+    sources: []
+    note: >
+      unmapped by default; the maDMP-lightmodel / OEP publishing path
+      ([[FEAT-004]], [[FEAT-007]]) is the machine-readable carrier for
+      dataset↔publication relations instead of dc:relation strings
+
+  - dc_element: coverage
+    sources: []
+    note: unmapped — no spatial/temporal coverage attribute in the mapped subset
+
+  - dc_element: rights
+    sources:
+      - attribute: rdmo:project/dataset/sharing/sharing_license
+        note: license under which the dataset is shared
+      - attribute: rdmo:project/dataset/ipr/copyrights
+        note: copyright statement
+
+unmapped:
+  - attribute: pigeon:project/dataset/publication/platform
+    reason: >
+      EDO-internal target-platform routing (OEP / Zenodo sandbox / internal
+      repository). Drives the publishing workflow ([[FEAT-007]]), not a
+      Dublin-Core description of the data.
+  - attribute: pigeon:project/dataset/column/{name,unit,description}
+    reason: >
+      instrument data-column structure (name / unit / description). Not
+      representable in the flat 15-element Simple DC space; carried in
+      machine-readable form by the maDMP-lightmodel (CF2-002) and the OEP
+      LinkML map ([[FEAT-008]]) instead.
+  - attribute: pigeon:project/dataset/distribution
+    reason: >
+      the collection/parent attribute itself — only its leaves (title, format,
+      access_url) map to Dublin-Core elements.
+
+validation:
+  - each mapped value exports as a string, optionally with xml:lang
+  - repeat elements for multi-valued sources (keywords, formats, PIDs, distributions)
+  - elements with `sources: []` are documented as intentionally empty —
+    an exporter must not invent values for them
