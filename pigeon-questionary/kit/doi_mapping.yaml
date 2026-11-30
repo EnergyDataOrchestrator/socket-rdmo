@@ -1,0 +1,39 @@
+# DOI drop-in mapping for the KIT Publication catalog (FEAT-013 / CF1-015-T05)
+#
+# Serialises a DOI's DataCite metadata into answers of THIS catalog.
+# Format is documented in ../README.md ("DOI drop-in mapping").
+# Attribute paths are relative to `prefix` and grounded in this variant's
+# xml/attributes.xml (verified 2026-11-30, see rdmo_mapping.md).
+
+variant: kit
+schema: schema/RadarElements.xsd
+prefix: https://kit.edu/terms/domain/
+
+intents:
+  creator:
+    attribute: project/dataset/publication/radar/creator/name
+  abstract: {}
+  keyword:
+    attribute: project/dataset/publication/radar/subject_area
+  publication_year:
+    attribute: project/dataset/publication/radar/publication_year
+  publisher:
+    attribute: project/dataset/publication/radar/publisher
+  language: {}
+  resource_type:
+    attribute: project/dataset/publication/radar/resource_type
+  rights:
+    attribute: project/dataset/publication/radar/controlled_rights
+  landing_page: {}
+  funder_name: {}
+  funder_id: {}
+  dataset_description:
+    attribute: project/dataset/publication/radar/title
+    note: RADAR asks the resource title — the dataset description text is
+      truncated to it
+  dataset_pid:
+    attribute: project/dataset/publication/radar/identifier
+  license:
+    note: RADAR expresses rights via controlled_rights (mapped from the
+      'rights' intent)
+  dataset_repository: {}

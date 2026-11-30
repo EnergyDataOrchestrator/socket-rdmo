@@ -62,6 +62,16 @@ class QuestionaryVariant:
         """This variant's own XML dir: ``pigeon-questionary/<key>/xml``."""
         return _VARIANTS_BASE_DIR / self.key / "xml"
 
+    @property
+    def variant_dir(self) -> Path:
+        """This variant's own folder: ``pigeon-questionary/<key>``."""
+        return _VARIANTS_BASE_DIR / self.key
+
+    @property
+    def doi_mapping_path(self) -> Path:
+        """This variant's DOI drop-in mapping file (FEAT-013 / CF1-015-T05)."""
+        return self.variant_dir / "doi_mapping.yaml"
+
     def xml_files(self) -> tuple[Path, ...]:
         """Resolve this variant's ordered import set inside its own dir."""
         return tuple(self.xml_dir / name for name in self.import_files)

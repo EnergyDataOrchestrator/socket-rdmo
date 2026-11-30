@@ -1,0 +1,39 @@
+# DOI drop-in mapping for the OEP catalog (FEAT-013 / CF1-015-T05)
+#
+# Serialises a DOI's DataCite metadata into answers of THIS catalog.
+# Format is documented in ../README.md ("DOI drop-in mapping").
+# Attribute paths are relative to `prefix` and grounded in this variant's
+# xml/attributes.xml (verified 2026-11-30, see rdmo_mapping.md).
+
+variant: oep
+schema: schema/schema.json
+prefix: https://kit.edu/terms/domain/
+
+intents:
+  creator:
+    note: >
+      no project-level creator attribute in the OEP catalog; creators are
+      visible via the OEP metadata section
+  abstract:
+    attribute: project/dataset/oep/description
+  keyword:
+    attribute: project/dataset/oep/topics
+  publication_year:
+    attribute: project/dataset/oep/resources/publication_date
+    note: year only; the attribute expects a publication date
+  publisher:
+    attribute: project/dataset/oep/project_context/publisher
+  language: {}
+  resource_type: {}
+  rights: {}
+  landing_page:
+    attribute: project/dataset/distribution/access_url
+  funder_name: {}
+  funder_id: {}
+  dataset_description:
+    attribute: project/dataset/distribution/title
+  dataset_pid:
+    note: OEP asks no distribution PID; the DOI lands on the project
+  license:
+    attribute: project/dataset/oep/dataset_licenses/name
+  dataset_repository: {}

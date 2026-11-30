@@ -36,9 +36,50 @@ Every variant folder follows the same layout:
 ├── xml/               the importable questionary artifacts, in hard
 │                      dependency order: attributes.xml → options.xml →
 │                      sections.xml → catalog.xml
+├── doi_mapping.yaml   how a DOI record is serialised into this catalog's
+│                      answers (DOI drop-in, FEAT-013 — see below)
 └── rdmo_mapping.md    how the questionary maps onto the RDMO domain
                        (sections → pages → questions → attributes)
 ```
+
+## DOI drop-in mapping (`doi_mapping.yaml`)
+
+The DOI drop-in ([[FEAT-013]]) serialises a DOI's DataCite metadata into the
+answers of **one specific catalog**. That serialisation is **declarative and
+catalog-agnostic**: every variant folder carries its own `doi_mapping.yaml`,
+and `rdmo_questionary_tui.doi_plan` loads the table from the file — adding a
+catalog's DOI capability is adding one file, not touching Python.
+
+Structure (all four files follow it):
+
+```yaml
+variant: zenodo                                  # the stable variant key
+schema: schema/deposit_metadata.md               # the grounding schema file
+prefix: https://kit.edu/terms/domain/            # shared EDO domain namespace
+intents:
+  creator:                                       # intent → attribute path
+    attribute: project/dataset/publication/zenodo/creator/name
+  license:
+    attribute: project/dataset/publication/zenodo/license
+  publisher:                                     # intent → explicit non-mapping
+    note: no publisher question in this catalog — stays open
+```
+
+Rules:
+
+- **Intents** are the catalog-agnostic concepts the DOI plan is built from
+  (`rdmo_questionary_tui.doi_plan.build_value_plan`):
+  `creator`, `abstract`, `keyword`, `publication_year`, `publisher`,
+  `language`, `resource_type`, `rights`, `landing_page`, `funder_name`,
+  `funder_id`, `dataset_description`, `dataset_pid`, `license`,
+  `dataset_repository`.
+- Every mapping file must cover **all** intents — either with an `attribute`
+  (path relative to `prefix`, grounded in the variant's `xml/attributes.xml`;
+  optional `option_text` when the answer is an option the catalog offers) or
+  with a `note` explaining why the intent stays open (**no fabricated
+  answers**, CF1-013).
+- `map_plan` resolves unknown/absent intents as unmapped and the feasibility
+  evaluation reports them — nothing is dropped silently.
 
 ## Shared layers — keep in sync
 
