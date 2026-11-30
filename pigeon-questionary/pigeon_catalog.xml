@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rdmo xmlns:dc="http://purl.org/dc/elements/1.1/" required="2.1.0" version="2.4.0">
 
-    <catalog dc:uri="https://kit.edu/terms/questions/catalog/pigeon_kit">
+    <catalog dc:uri="https://kit.edu/terms/questions/catalog/pigeon">
         <uri_prefix>https://kit.edu/terms</uri_prefix>
         <uri_path>catalog/pigeon</uri_path>
         <key>pigeon</key>
