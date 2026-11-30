@@ -183,7 +183,10 @@ class QuestionaryApp(App):
 
     def _selected_key(self) -> str | None:
         table = self.query_one("#table", DataTable)
-        row_key, _ = table.get_row_coordinate(table.cursor_row)
+        coord = table.cursor_coordinate
+        if not table.is_valid_coordinate(coord):
+            return None
+        row_key = table.coordinate_to_cell_key(coord).row_key
         return table.get_row(row_key)[1] if row_key is not None else None
 
     def _installed(self, variant: QuestionaryVariant) -> bool:
