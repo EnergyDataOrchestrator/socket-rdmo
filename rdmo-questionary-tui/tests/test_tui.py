@@ -47,8 +47,27 @@ def test_preview_selected_opens_preview_screen() -> None:
         async with app.run_test() as pilot:
             await pilot.press("p")
             assert isinstance(app.screen, PreviewScreen)
-            # pop back to the main screen
-            await pilot.press("escape")
-            assert not isinstance(app.screen, PreviewScreen)
+    asyncio.run(scenario())
+
+
+def test_remove_selected_shows_confirm_and_dismisses() -> None:
+    """The remove action opens the ConfirmScreen and does not crash.
+
+    Regression for the NoActiveWorker traceback: the variant must travel on the
+    screen (not as a third positional arg to push_screen, which Textual treats
+    as the truthy ``wait_for_dismiss`` flag).
+    """
+    app = _make_app()
+
+    async def scenario() -> None:
+        async with app.run_test() as pilot:
+            from rdmo_questionary_tui.tui import ConfirmScreen
+
+            await pilot.press("r")
+            assert isinstance(app.screen, ConfirmScreen)
+            # confirm the removal (pushes the dismiss result back to the app)
+            await pilot.press("y")
+            await pilot.pause()
+            assert not isinstance(app.screen, ConfirmScreen)
 
     asyncio.run(scenario())

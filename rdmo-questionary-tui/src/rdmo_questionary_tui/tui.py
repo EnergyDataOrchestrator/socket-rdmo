@@ -18,7 +18,6 @@ Key bindings:
 from __future__ import annotations
 
 import json
-import subprocess
 from pathlib import Path
 
 from textual.app import App, ComposeResult
@@ -103,13 +102,13 @@ class ConfirmScreen(ModalScreen[bool]):
         Binding("escape", "confirm(False)", "No", show=False),
     ]
 
-    def __init__(self, label: str, **kwargs):
+    def __init__(self, variant: QuestionaryVariant, **kwargs):
         super().__init__(**kwargs)
-        self.label = label
+        self.variant = variant
 
     def compose(self) -> ComposeResult:
         yield Container(
-            Label(f"Remove '{self.label}' from RDMO?", id="confirm-label"),
+            Label(f"Remove '{self.variant.label}' from RDMO?", id="confirm-label"),
             Button("Yes — remove", variant="error", id="yes"),
             Button("Cancel", variant="primary", id="no"),
             id="confirm-dialog",
@@ -213,20 +212,20 @@ class QuestionaryApp(App):
 
     def _do_add(self, variant: QuestionaryVariant) -> None:
         if self.dry_run:
-            self._notify(f"[dry-run] would import {variant.key}")
+            self.notify(f"[dry-run] would import {variant.key}")
             return
         script = orm_ops.import_script(variant)
-        result = run_in_host(self.conn, "import", script)
-        self._notify(f"Imported {variant.label}", severity="information")
+        run_in_host(self.conn, "import", script)
+        self.notify(f"Imported {variant.label}", severity="information")
         self._refresh_labels()
 
     def _do_remove(self, variant: QuestionaryVariant) -> None:
         if self.dry_run:
-            self._notify(f"[dry-run] would remove {variant.key}")
+            self.notify(f"[dry-run] would remove {variant.key}")
             return
         script = orm_ops.remove_script(variant)
         run_in_host(self.conn, "remove", script)
-        self._notify(f"Removed {variant.label}", severity="warning")
+        self.notify(f"Removed {variant.label}", severity="warning")
         self._refresh_labels()
 
     def action_add_selected(self) -> None:
@@ -238,10 +237,19 @@ class QuestionaryApp(App):
         key = self._selected_key()
         if not key:
             return
-        variant = get_variant(key)
-        self.push_screen(ConfirmScreen(variant.label), self._on_confirm_remove, variant)
+        # Carry the variant on the screen itself (like PreviewScreen) and bind
+        # it in the callback. We must NOT pass the variant as a third positional
+        # arg to push_screen: that slot is Textual's ``wait_for_dismiss`` flag,
+        # not a pass-through argument, and a truthy value makes push_screen
+        # demand a worker and raise NoActiveWorker here. The dismissed screen
+        # object survives the pop, so reading ``screen.variant`` here is safe.
+        screen = ConfirmScreen(get_variant(key))
+        self.push_screen(
+            screen,
+            lambda confirmed: self._on_confirm_remove(screen.variant, bool(confirmed)),
+        )
 
-    def _on_confirm_remove(self, confirmed: bool, variant: QuestionaryVariant) -> None:
+    def _on_confirm_remove(self, variant: QuestionaryVariant, confirmed: bool) -> None:
         if confirmed:
             self._do_remove(variant)
 
