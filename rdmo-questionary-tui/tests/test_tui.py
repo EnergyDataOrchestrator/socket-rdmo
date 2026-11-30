@@ -3,16 +3,19 @@
 These use Textual's ``App.run_test`` so they need no real RDMO — the app is
 driven in ``dry_run`` mode, which swaps in a :class:`FakeRdmoConnection`.
 They cover the previously-broken ``_selected_key`` (which used the removed
-``DataTable.get_row_coordinate`` API) and the preview-before-add flow.
+``DataTable.get_row_coordinate`` API), the preview-before-add flow, the
+remove/confirm flow and the catalog-based installed check.
 """
 
 from __future__ import annotations
 
 import asyncio
+import json
 
 import pytest
 
-from rdmo_questionary_tui.tui import QuestionaryApp, PreviewScreen
+from rdmo_questionary_tui.tui import ConfirmScreen, QuestionaryApp, PreviewScreen
+from rdmo_questionary_tui.variants import get_variant
 
 try:
     import textual  # noqa: F401
@@ -47,6 +50,10 @@ def test_preview_selected_opens_preview_screen() -> None:
         async with app.run_test() as pilot:
             await pilot.press("p")
             assert isinstance(app.screen, PreviewScreen)
+            # pop back to the main screen
+            await pilot.press("escape")
+            assert not isinstance(app.screen, PreviewScreen)
+
     asyncio.run(scenario())
 
 
@@ -61,13 +68,42 @@ def test_remove_selected_shows_confirm_and_dismisses() -> None:
 
     async def scenario() -> None:
         async with app.run_test() as pilot:
-            from rdmo_questionary_tui.tui import ConfirmScreen
-
             await pilot.press("r")
             assert isinstance(app.screen, ConfirmScreen)
             # confirm the removal (pushes the dismiss result back to the app)
             await pilot.press("y")
             await pilot.pause()
             assert not isinstance(app.screen, ConfirmScreen)
+
+    asyncio.run(scenario())
+
+
+def test_installed_requires_own_catalog_not_shared_sections() -> None:
+    """_installed keys on the inspect's ``catalogs``, not ``sections``.
+
+    Regression: sections are shared across OEP/KIT/DC, so keying on sections
+    made ``add oep`` report all three variants as installed. (That the inspect
+    script filters catalogs per variant is covered by
+    ``test_orm_inspect_script_scopes_to_variant_catalog_and_kit_scope``.)
+    """
+    app = _make_app()
+    app.dry_run = False  # exercise the inspect path (still via FakeRdmoConnection)
+
+    def _state(catalogs: list[str], sections: list[str]) -> str:
+        return "RESULT " + json.dumps(
+            {"catalogs": catalogs, "sections": sections,
+             "attributes": [], "options": [], "optionsets": []})
+
+    async def scenario() -> None:
+        async with app.run_test() as pilot:
+            # shared sections present but no catalog -> NOT installed
+            app.conn.stdout = _state(
+                [],
+                ["https://kit.edu/terms/questions/sections/pigeon_publication_settings"])
+            assert app._installed(get_variant("oep")) is False
+            # the variant's own catalog exists -> installed
+            app.conn.stdout = _state(
+                ["https://kit.edu/terms/questions/catalog/pigeon"], [])
+            assert app._installed(get_variant("oep")) is True
 
     asyncio.run(scenario())

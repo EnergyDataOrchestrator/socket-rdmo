@@ -193,7 +193,9 @@ class QuestionaryApp(App):
             return False
         script = orm_ops.inspect_script(variant)
         state = _parse_inspect(run_in_host(self.conn, "inspect", script))
-        return bool(state.get("catalogs") or state.get("sections"))
+        # Installed means this variant's *own* catalog exists; sections are
+        # shared across variants, so they cannot distinguish install state.
+        return bool(state.get("catalogs"))
 
     def _refresh_labels(self) -> None:
         table = self.query_one("#table", DataTable)

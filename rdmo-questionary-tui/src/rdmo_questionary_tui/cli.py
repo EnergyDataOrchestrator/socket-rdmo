@@ -54,7 +54,11 @@ def cmd_list(args: argparse.Namespace) -> int:
         script = orm_ops.inspect_script(variant)
         stdout = run_in_host(conn, "inspect", script)
         state = _parse_inspect(stdout)
-        installed = bool(state.get("catalogs") or state.get("sections"))
+        # Installed means this variant's *own* catalog exists. Sections are
+        # shared across variants (OEP/KIT/DC assemble the same Pigeon
+        # sections), so keying on sections alone made `add oep` report all
+        # three variants as installed.
+        installed = bool(state.get("catalogs"))
         print(f"- {variant.key:<11} {variant.label:<24} "
               f"{'INSTALLED' if installed else 'not installed'}")
     return 0
