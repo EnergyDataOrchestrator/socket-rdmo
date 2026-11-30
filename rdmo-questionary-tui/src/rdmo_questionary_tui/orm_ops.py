@@ -14,22 +14,7 @@ text, so they can be unit-tested without a live instance.
 
 from __future__ import annotations
 
-import json
-
 from .variants import QuestionaryVariant
-
-#: models + relation names to include in a scoped delete, in dependency order.
-_DELETE_MODELS = [
-    ("options.optionsetoption", "OptionSetOption"),
-    ("options.option", "Option"),
-    ("options.optionset", "OptionSet"),
-    ("questions.question", "Question"),
-    ("questions.questionset", "QuestionSet"),
-    ("questions.page", "Page"),
-    ("questions.section", "Section"),
-    ("questions.catalog", "Catalog"),
-    ("domain.attribute", "Attribute"),
-]
 
 _PROLOGUE = (
     "import os, django\n"
@@ -92,21 +77,137 @@ def inspect_script(variant: QuestionaryVariant) -> str:
     return run_script(body)
 
 
+#: body of the idempotent, variant-scoped ``remove`` payload.  The body runs
+#: inside the RDMO instance env after ``django.setup()`` and the variant's
+#: ``catalog_uris``/``section_uris`` are already bound.  It deletes only this
+#: variant's *own* catalog, the sections it uniquely owns, and the shared
+#: kit.edu content (pages/questionsets/questions/attributes/options) that is no
+#: longer referenced — i.e. it never touches content still reachable from a
+#: catalog that the user is keeping.  Nothing here is destructive to unrelated
+#: RDMO data: the only variant-unique artifact is the catalog, and everything
+#: below is guarded by a "kept catalogs" reference count.
+_REMOVE_BODY = '''
+import json
+from rdmo.domain.models import Attribute
+from rdmo.options.models import OptionSet, Option
+from rdmo.questions.models import Catalog, Section, Page, QuestionSet, Question
+
+scope_prefix = 'https://kit.edu/terms'
+
+# ---- 1. this variant's own catalogs ----
+out = {'catalogs': 0, 'sections': 0, 'pages': 0,
+       'questionsets': 0, 'questions': 0,
+       'attributes': 0, 'optionsets': 0, 'options': 0}
+out['catalogs'], _ = Catalog.objects.filter(uri__in=catalog_uris).delete()
+
+# ---- 2. sections this variant uniquely owns ----
+kept_catalogs = Catalog.objects.filter(uri__startswith=scope_prefix) \\
+    .exclude(uri__in=catalog_uris)
+kept_section_ids = set(kept_catalogs.values_list('sections__id', flat=True))
+target_sections = list(
+    Section.objects.filter(uri__in=section_uris).exclude(id__in=kept_section_ids)
+)
+
+# ---- 3. collect this variant's pages / nested questionsets / questions ----
+page_ids, qs_ids, q_ids = set(), set(), set()
+
+
+def collect_questionsets(roots):
+    stack = list(roots)
+    while stack:
+        qs = stack.pop()
+        if qs.id in qs_ids:
+            continue
+        qs_ids.add(qs.id)
+        for q in qs.questions.all():
+            q_ids.add(q.id)
+        for child in qs.questionsets.all():
+            stack.append(child)
+
+
+for s in target_sections:
+    for p in s.pages.all():
+        page_ids.add(p.id)
+        for q in p.questions.all():
+            q_ids.add(q.id)
+        collect_questionsets(p.questionsets.all())
+
+# ---- 4. keep whatever a kept catalog can still reach ----
+kept_page_ids = set(Page.objects.filter(
+    sections__catalogs__in=kept_catalogs).values_list('id', flat=True))
+kept_qs_ids = set(QuestionSet.objects.filter(
+    pages__sections__catalogs__in=kept_catalogs).values_list('id', flat=True))
+kept_q_direct = set(Question.objects.filter(
+    pages__sections__catalogs__in=kept_catalogs).values_list('id', flat=True))
+kept_q_nested = set(Question.objects.filter(
+    questionsets__pages__sections__catalogs__in=kept_catalogs)
+    .values_list('id', flat=True))
+kept_q_ids = kept_q_direct | kept_q_nested
+
+page_ids -= kept_page_ids
+qs_ids -= kept_qs_ids
+q_ids -= kept_q_ids
+
+# ---- 5. delete bottom-up (children before parents) ----
+out['questions'], _ = Question.objects.filter(id__in=q_ids).delete()
+out['questionsets'], _ = QuestionSet.objects.filter(id__in=qs_ids).delete()
+out['pages'], _ = Page.objects.filter(id__in=page_ids).delete()
+out['sections'], _ = Section.objects.filter(
+    id__in=[s.id for s in target_sections]).delete()
+
+# ---- 6. garbage-collect orphaned kit.edu content ----
+# Attribute has a self-FK ``parent`` with on_delete=CASCADE, so deleting one
+# attribute deletes every descendant in its parent tree.  We must therefore
+# never delete an attribute that is referenced by a kept question, nor any of
+# that referenced attribute's ancestors (deleting an ancestor would cascade
+# to it).  Build the *protected* set = referenced kit attributes + all their
+# kit ancestors, then delete only the kit attributes outside it.
+_kit_attrs = list(Attribute.objects.filter(
+    uri__startswith=scope_prefix + '/domain'))
+_id2o = {a.id: a for a in _kit_attrs}
+_referenced = set(Question.objects.filter(
+    attribute__in=_kit_attrs).values_list('attribute_id', flat=True))
+_protected = set()
+_stack = list(_referenced)
+while _stack:
+    _nid = _stack.pop()
+    if _nid is None or _nid in _protected:
+        continue
+    _protected.add(_nid)
+    _p = _id2o.get(_nid)
+    if _p is not None and _p.parent_id is not None:
+        _stack.append(_p.parent_id)
+out['attributes'], _ = Attribute.objects.filter(
+    id__in=(set(_id2o) - _protected)).delete()
+# optionsets/options are M2M-through only (no destructive self-FK), so a plain
+# orphan check is safe here.
+out['optionsets'], _ = OptionSet.objects.filter(
+    uri__startswith=scope_prefix + '/options').filter(
+    questions__isnull=True).delete()
+out['options'], _ = Option.objects.filter(
+    uri__startswith=scope_prefix + '/options').filter(
+    optionsets__isnull=True).delete()
+
+print('RESULT', json.dumps(out, sort_keys=True))
+'''
+
+
 def remove_script(variant: QuestionaryVariant) -> str:
-    """Delete every RDMO element whose URI belongs to the EDO scope."""
-    imports = "\n".join(
-        "from {mod} import {cls}".format(mod=mod, cls=cls)
-        for mod, cls in _DELETE_MODELS
-    )
-    models = ", ".join(cls for _, cls in _DELETE_MODELS)
-    body = "\n".join(
+    """Delete this variant's RDMO questionary, scoped so only its own content
+    (and the shared ``kit.edu`` content it uniquely owns) is removed.
+
+    The returned script deletes the variant's catalog, the sections that no
+    kept catalog still references, the subtree reachable from those sections
+    (pages → nested questionsets → questions), and finally garbage-collects any
+    orphaned ``kit.edu`` attributes/optionsets/options.  Content that is still
+    reachable from a catalog the user is keeping is left untouched.
+    """
+    section_refs = ", ".join(repr(u) for u in variant.section_uris)
+    catalog_refs = ", ".join(repr(u) for u in variant.catalog_uris)
+    head = "\n".join(
         (
-            imports,
-            "scope = 'https://kit.edu/terms'",
-            "for model in [%s]:" % models,
-            "    qs = model.objects.filter(uri__startswith=scope)",
-            "    print(model.__name__, qs.count())",
-            "    qs.delete()",
+            f"catalog_uris = [{catalog_refs}]",
+            f"section_uris = [{section_refs}]",
         )
     )
-    return run_script(body)
+    return run_script(head + _REMOVE_BODY)

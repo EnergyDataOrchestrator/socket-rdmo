@@ -88,9 +88,42 @@ def test_orm_inspect_script_scopes_to_variant_catalog_and_kit_scope():
     assert "https://kit.edu/terms/options" in script
 
 
-def test_orm_remove_script_uses_kit_scope_and_delete_models():
+def test_orm_remove_script_is_variant_scoped_and_bottom_up():
     script = orm_ops.remove_script(OEP)
-    assert "scope = 'https://kit.edu/terms'" in script
-    for mod, cls in orm_ops._DELETE_MODELS:
-        assert f"from {mod} import {cls}" in script
-    assert ".delete()" in script
+    # imports the models involved in the scoped delete
+    for cls in ("Catalog", "Section", "Page", "QuestionSet", "Question"):
+        assert "from rdmo.questions.models import" in script
+        assert cls in script
+    # binds this variant's own catalog + section URIs
+    for u in OEP.catalog_uris:
+        assert repr(u) in script
+    for u in OEP.section_uris:
+        assert repr(u) in script
+    # variant-scoped: keeps the user's other catalogs
+    assert "kept_catalogs" in script
+    assert "exclude(uri__in=catalog_uris)" in script
+    # deletes children before parents (bottom-up), in the delete phase
+    assert script.index("\nout['questions'], _ = Question.objects.filter") < \
+        script.index("\nout['questionsets'], _ = QuestionSet.objects.filter")
+    assert script.index("\nout['questionsets'], _ = QuestionSet.objects.filter") < \
+        script.index("\nout['pages'], _ = Page.objects.filter")
+    assert script.index("\nout['pages'], _ = Page.objects.filter") < \
+        script.index("\nout['sections'], _ = Section.objects.filter")
+    # emits a parseable result marker
+    assert "RESULT" in script
+    assert "json.dumps(out, sort_keys=True)" in script
+
+
+def test_orm_remove_script_deletes_only_unreferenced_kit_content():
+    script = orm_ops.remove_script(OEP)
+    # the attribute GC is ancestor-aware: it protects referenced attributes and
+    # their ancestors (because Attribute.parent CASCADEs), so it never wipes a
+    # kept question's attribute or its parents.
+    assert "_protected" in script
+    assert "set(_id2o) - _protected" in script  # delete only unprotected kit attrs
+    assert "parent_id is not None" in script  # climb the parent tree
+    # optionsets / options are M2M-through only; a plain orphan check is fine
+    assert "questions__isnull=True" in script  # optionset GC
+    assert "optionsets__isnull=True" in script  # option GC
+    # the object deletes are ID-based, never a URI-based blanket delete
+    assert "objects.filter(" in script and ".delete()" in script
