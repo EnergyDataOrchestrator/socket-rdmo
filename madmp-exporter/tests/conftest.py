@@ -6,6 +6,9 @@ unless `RDMO_APP` points at one (default: ../../infrastructure/Servers/rdmo-app)
 
 The src layout is put on `sys.path` here, so the tests run from a plain
 checkout without installing the package first.
+
+Project seeds live in the shared test-data folder (`<repo>/testing/rdmo/`),
+so several packages test against the same canonical fixture.
 """
 
 import sys
@@ -16,8 +19,17 @@ SRC = PKG_ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+#: Repo root (the parent of the socket-rdmo submodule).
+REPO_ROOT = (PKG_ROOT / ".." / ".." / "..").resolve()
+
+#: Shared test-data folder (canonical fixtures, see testing/README.md).
+TESTING = REPO_ROOT / "testing"
+
+#: Ground-truth fixture of the CF1-008 walkthrough project (project #14).
+GROUND_TRUTH = TESTING / "rdmo" / "project-measurement-02" / "ground-truth-answers.json"
+
 #: Where a live RDMO instance lives (override via environment variable).
 #: The dev instance is part of the infrastructure submodule; see
-#: infrastructure/README.md. Old location: /Users/ot2661/Servers/rdmo-app.
+#: infrastructure/README.md.
 RDMO_APP = (PKG_ROOT / ".." / ".." / ".." / "infrastructure" / "Servers"
             / "rdmo-app").resolve()

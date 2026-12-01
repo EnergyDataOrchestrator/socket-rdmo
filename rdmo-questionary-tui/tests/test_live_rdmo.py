@@ -105,6 +105,12 @@ def test_live_variant_scoped_roundtrip(tmp_path, conn):
                 f"{kind} payload failed: {proc.stderr or proc.stdout}"
             return proc.stdout
 
+        # Normalise the scratch copy: the live DB may already contain any
+        # mixture of variants — the scenario must not rely on any pre-existing
+        # instance state.  Removing every variant first yields a known base.
+        for variant in all_variants():
+            run(orm_ops.remove_script(variant), f"cleanup_{variant.key}")
+
         # install OEP, then KIT (shares sections with OEP)
         run(orm_ops.import_script(OEP), "oep_import")
         run(orm_ops.import_script(KIT), "kit_import")
@@ -115,15 +121,14 @@ def test_live_variant_scoped_roundtrip(tmp_path, conn):
             json.loads(line[len("RESULT "):])
             for line in stdout.splitlines() if line.startswith("RESULT ")
         )
-        # variant-scoped: only the catalog (which doesn't exist here -> 0) and
-        # true orphans are removed; sections are shared -> kept
-        assert result["sections"] == 0
-        assert result["pages"] == 0
-        assert result["questions"] == 0
-        assert result["questionsets"] == 0
+        # variant-scoped: KIT's own section (pigeon_kit_radar_record) is not
+        # shared with the kept OEP catalog, so it is garbage-collected as a
+        # true orphan; everything shared with OEP must survive
+        assert result["sections"] == 1
 
-        # prove OEP survived intact: every OEP question still has its
-        # attribute and optionset wired
+        # prove OEP survived intact and KIT is gone: every OEP question keeps
+        # its attribute and optionset, shared sections stay, the KIT-only
+        # section and catalog are removed
         check = tmp_path / "check_state.py"
         check.write_text(
             "import os, django\n"
@@ -132,10 +137,18 @@ def test_live_variant_scoped_roundtrip(tmp_path, conn):
             "from rdmo.domain.models import Attribute\n"
             "from rdmo.questions.models import Question, Catalog, Section\n"
             "kit='https://kit.edu/terms'\n"
+            "base='https://kit.edu/terms/questions'\n"
+            "suri=lambda k: base + '/sections/' + k\n"
+            "curi=lambda k: base + '/catalog/' + k\n"
             "import json\n"
             "out={\n"
-            "  'catalogs': Catalog.objects.filter(uri__startswith=kit).count(),\n"
-            "  'sections': Section.objects.filter(uri__startswith=kit).count(),\n"
+            "  'oep_catalog': Catalog.objects.filter(uri=curi('pigeon')).exists(),\n"
+            "  'kit_catalog': Catalog.objects.filter(uri=curi('pigeon_kit')).exists(),\n"
+            "  'shared_pub_settings': Section.objects.filter(uri=suri('pigeon_publication_settings')).exists(),\n"
+            "  'shared_instruments': Section.objects.filter(uri=suri('pigeon_instruments')).exists(),\n"
+            "  'shared_dataset_desc': Section.objects.filter(uri=suri('pigeon_dataset_description')).exists(),\n"
+            "  'shared_oep_metadata': Section.objects.filter(uri=suri('pigeon_oep_metadata')).exists(),\n"
+            "  'kit_radar_gone': not Section.objects.filter(uri=suri('pigeon_kit_radar_record')).exists(),\n"
             "  'q_total': Question.objects.filter(uri__startswith=kit).count(),\n"
             "  'q_attr': Question.objects.filter(uri__startswith=kit, attribute__isnull=False).count(),\n"
             "  'q_opts': Question.objects.filter(uri__startswith=kit, optionsets__isnull=False).distinct().count(),\n"
@@ -152,11 +165,16 @@ def test_live_variant_scoped_roundtrip(tmp_path, conn):
             json.loads(line[len("RESULT "):])
             for line in cproc.stdout.splitlines() if line.startswith("RESULT ")
         )
-        assert state["catalogs"] >= 1       # OEP catalog still present
-        assert state["q_total"] >= 1        # OEP questions still present
+        assert state["oep_catalog"] is True       # OEP catalog still present
+        assert state["kit_catalog"] is False      # KIT catalog removed
+        for key in ("shared_pub_settings", "shared_instruments",
+                    "shared_dataset_desc", "shared_oep_metadata"):
+            assert state[key] is True, f"{key} was removed"  # shared: kept
+        assert state["kit_radar_gone"] is True    # KIT-only: orphan-collected
+        assert state["q_total"] >= 1              # OEP questions still present
         assert state["q_attr"] == state["q_total"]  # none lost their attribute
-        assert state["q_opts"] >= 1         # optionset links preserved
-        assert state["attrs"] >= 1          # referenced attributes kept
+        assert state["q_opts"] >= 1               # optionset links preserved
+        assert state["attrs"] >= 1                # referenced attributes kept
     finally:
         if scratch_db.exists():
             scratch_db.unlink()

@@ -3,10 +3,12 @@
 Mapping-driven **maDMP export plugin for RDMO** — the in-RDMO variant of the
 EDO/Regimo maDMP production. Renders an RDMO project (including snapshots) as
 a machine-actionable DMP (maDMP, RDA common standard shape) directly from the
-answers, next to the offline pipeline in
-`projecting_spaces/EDO/Artefacts/07_Fragments/scripts/dmp/`.
+answers. The vault fragments that seeded it have been promoted: the mapping
+spec is bundled here (canonical copy), the validator lives in the test suite
+(`traceability.py` + `tests/test_live_trace.py`) and the schema transformations
+in `<repo>/schema/transformations/`.
 
-**Card:** CF1-004 (DMP Erstellung mit RDMO) · **Fragment:** 02_DMP_Erstellung
+**Card:** CF1-004 (DMP Erstellung mit RDMO) · traceability: CF1-008-T02/T03
 
 ---
 
@@ -32,6 +34,7 @@ graph TD
 | `mapping.py` | Load + validate the mapping spec (bundled, env-var or explicit path) | PyYAML |
 | `renderer.py` | Generic maDMP rendering against a *value provider* | — (nothing!) |
 | `validation.py` | Structural conformance checks (`{"dmp": {...}}` shape) | — |
+| `traceability.py` | Mapping-spec traceability matrix: every leaf → catalog / answer / render / output row status, plus answered-but-not-exported gaps | — (RDMO access injected via callables) |
 | `rdmo.py` | Adapter: binds the renderer to `rdmo.projects.exports.Export` | RDMO/Django (lazy) |
 
 The **value-provider contract** mirrors the RDMO `Export` base class helpers
@@ -46,28 +49,39 @@ contract as a mock, so the rendering logic is fully testable without RDMO.
 
 ```
 madmp-exporter/
-├── pyproject.toml
+├── pyproject.toml             # [tool.edo-exporter] table → detected by the
+│                              #   rdmo-questionary-tui exporter manager
 ├── README.md
+├── docs/
+│   └── catalog-gaps.md        # promoted gap register (CF1-008 walkthrough)
 ├── src/rdmo_madmp_exporter/
 │   ├── __init__.py            # public API: load_mapping, MaDMPRenderer, structural_checks
 │   ├── mapping.py             # spec loading/validation (MappingError)
 │   ├── renderer.py            # generic renderer (RDMO/Django-free)
 │   ├── validation.py          # structural_checks(), summarize_checks()
+│   ├── traceability.py        # trace_matrix() / export_gaps() / summarize_rows()
 │   ├── rdmo.py                # adapter: MaDMPExport (lazy RDMO binding)
+│   ├── api.py / urls.py       # GET /api/v1/madmp/projects/{pk}/
 │   └── data/
 │       └── madmp-export.mapping.yaml   # bundled mapping spec (canonical copy)
 └── tests/
-    ├── conftest.py            # src on sys.path, RDMO_APP location
+    ├── conftest.py            # src on sys.path; shared fixture + RDMO_APP location
     ├── fakes.py               # RDMO Export mock (value-provider contract)
-    ├── data/
-    │   ├── bnetza-measurement-02-answers.json  # REAL answers of project #4
-    │   └── alt-mapping.yaml                     # loader-test fixture
+    ├── data/alt-mapping.yaml  # loader-test fixture
     ├── test_mapping.py        # loader tests
     ├── test_renderer.py       # mock tests (real answers, fake provider)
     ├── test_validation.py     # structural checks
+    ├── test_traceability.py   # trace matrix without RDMO (injected callables)
     ├── test_rdmo_adapter.py   # adapter wiring without RDMO
-    └── test_live_rdmo.py      # live tests (marker `live`, auto-skipped)
+    ├── test_live_rdmo.py      # live tests (marker `live`, auto-skipped)
+    ├── test_live_trace.py     # live traceability run, seeds via testing/rdmo/
+    └── test_live_madmp_api.py # live API endpoint vs offline render
 ```
+
+The mock tier runs against the **shared** ground-truth fixture
+`<repo>/testing/rdmo/project-measurement-02/ground-truth-answers.json`
+(canonical answers of the CF1-008 walkthrough project) — no copy inside this
+package, so all EDO packages test against the same data.
 
 ## Tests
 
@@ -79,32 +93,42 @@ the live tier proves the instance:
 | Mock (no RDMO) | any Python ≥ 3.10 with `pip install -e .[test]` | `.venv/bin/python -m pytest tests -m "not live"` |
 | Live (real RDMO) | the RDMO env (`pytest` required) | `infrastructure/Servers/rdmo-app/env/bin/python -m pytest tests` |
 
-The mock tests run against `tests/data/bnetza-measurement-02-answers.json` —
-the ground-truth dump of the live RDMO project #4 (BNetzA BBPlG answer set),
-produced by the traceable validation procedure
-(`Artefacts/07_Fragments/scripts/dmp/04_P04_S04_validate-export.py`). Expected
-values in mock and live tests therefore match by construction.
+Mock tier: 63 tests against the shared ground-truth fixture (see Layout).
+Live tier: 16 tests, auto-skipped when `tests/conftest.py::RDMO_APP` does not
+exist (override via that constant).
 
-Live tests are auto-skipped when `tests/conftest.py::RDMO_APP` does not exist
-(override via that constant; project id via `RDMO_PROJECT_ID`, default `4`).
+**No reliance on instance state:** the live tests locate the walkthrough
+project **by title** (never by pk) and, if it is absent, instantiate the
+shared seed `testing/rdmo/seed_project.py` headlessly (imports
+`testing/rdmo/project-measurement-02/Measurement_02.project.xml`, assigns the
+owner membership). Expected values in mock and live tests therefore match by
+construction.
 
 ## Installation & RDMO integration
 
-The plugin is installed into the dev RDMO instance by a single admin script,
-`infrastructure/scripts/install_madmp_exporter.py` (run from the repo root):
+The plugin is installed into the dev RDMO instance by the **exporter manager**
+of `rdmo-questionary-tui` (same repo, sibling package), which auto-detects any
+`*-exporter` folder under `components/socket-rdmo/` and reads its
+`[tool.edo-exporter]` pyproject table (this package carries the reference
+implementation of that table). Run from the repo root:
 
 ```bash
-python3 infrastructure/scripts/install_madmp_exporter.py
+rdmo-questionary-tui exporters list                 # show detected exporters + install state
+rdmo-questionary-tui exporters install madmp-exporter
+rdmo-questionary-tui exporters remove madmp-exporter
 ```
 
-It is **idempotent** and does everything the integration needs:
+In the interactive TUI (`rdmo-questionary-tui tui`), the same actions are on
+the `x` (Exporters) screen. The manager is **idempotent** and does everything
+the integration needs:
 
 1. installs the package into the RDMO env via `uv pip install --python
    infrastructure/Servers/rdmo-app/env/bin/python -e
    components/socket-rdmo/madmp-exporter` (the env is uv-managed and has no
    pip; editable, so edits in this repo take effect after a server reload),
-2. appends the plugin registration to `config/settings/local.py` —
-   each entry a `(key, label, class)` 3-tuple:
+2. appends the plugin registration to `config/settings/local.py` under a
+   `# --- managed by rdmo-questionary-tui ---` marker — each entry a
+   `(key, label, class)` 3-tuple:
 
    ```python
    PROJECT_EXPORTS += [('madmp', 'maDMP Export Plugin', 'rdmo_madmp_exporter.rdmo.MaDMPExport')]
@@ -123,8 +147,11 @@ It is **idempotent** and does everything the integration needs:
    - Web UI: project page → *maDMP Export Plugin*
    - HTTP API: `GET /api/v1/madmp/projects/{pk}/` (Token/Basic/Session auth)
 
-Useful flags: `--dry-run`, and `--create-token USER` to mint a DRF token for
-machine access (equivalent to `manage.py drf_create_token <user>`).
+The install state shown by `exporters list` is derived from the instance
+config files only, never from a live DB query.
+
+A DRF token for machine access: `env/bin/python manage.py drf_create_token
+<user>` from the instance dir.
 
 > The historical `rdmo_madmp` site-packages shim is gone; registration uses
 > the direct class path `rdmo_madmp_exporter.rdmo.MaDMPExport`, which is also
@@ -276,17 +303,24 @@ export = Export(answers)                      # answers = ground-truth dump
 
 | Artefact (seed) | Role here |
 |---|---|
-| `Artefacts/07_Fragments/scripts/dmp/exports.py` | original mapping-driven plugin, promoted into `renderer.py` + `rdmo.py` |
-| `Artefacts/07_Fragments/scripts/dmp/03_P03_S03_madmp-export.mapping.yaml` | bundled as `data/madmp-export.mapping.yaml` (canonical copy lives here) |
-| `Artefacts/07_Fragments/scripts/dmp/04_P04_S04_validate-export.py` | traceable validation; its structural checks are generalised in `validation.py` |
-| `Artefacts/07_Fragments/scripts/dmp/measurement_02/Measurement_02-groundtruth.json` | canned as `tests/data/bnetza-measurement-02-answers.json` |
+| *(deleted)* vault fragment `scripts/dmp/exports.py` | original mapping-driven plugin, promoted into `renderer.py` + `rdmo.py` |
+| *(deleted)* vault seed `03_P03_S03_madmp-export.mapping.yaml` | bundled as `data/madmp-export.mapping.yaml` (canonical copy lives here) |
+| *(deleted)* standalone validator `04_P04_S04_validate-export.py` | ported into `traceability.py` + `tests/test_live_trace.py`; structural checks generalised in `validation.py` |
+| *(deleted)* vault walkthrough artefacts | canonical fixtures now shared: `testing/rdmo/project-measurement-02/` (project XML, ground truth, fresh-UI export); gap register promoted to `docs/catalog-gaps.md` |
 
 ## Known limitations
 
-* `dmp/contact` requires `project/data_management/{name,mbox}`; the
-  preservation contributor's email lives at the **dataset level**
+* `dmp/contact` resolves `name`/`mbox` from a **candidate list** of
+  `base_attribute`s: `project/data_management` first (standard catalog), then
+  `project/coordination` (projects created from a DOI via the edo-infra
+  drop-in answer the coordination questions instead). The preservation
+  contributor's email lives at the **dataset level**
   (`project/dataset/preservation/responsible_person/email`) in the installed
   catalog — encoded in the bundled spec.
+* `dmp/funding` is emitted from `project/funder/{id,name}` (single funder,
+  no grant/funding-status questions — see `docs/catalog-gaps.md`);
+  `funding_status` is fixed to `granted`, the `funder_id` type defaults to
+  `url`.
 * `distribution.data_access` is only emitted when
   `project/dataset/sharing/yesno` is answered (option map
   `dataset_sharing_options/{67..70}`); the after-project distribution derives

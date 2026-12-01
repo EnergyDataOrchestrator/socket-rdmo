@@ -7,11 +7,9 @@ wiring (mapping loading, renderer binding, helper contract) independently of
 the instance.
 """
 
-import pytest
-
 from rdmo_madmp_exporter.rdmo import MaDMPExport, MaDMPExportMixin, RDMO_AVAILABLE
 
-from fakes import FakeExport
+from fakes import FakeExport, FakeProject
 
 
 def test_package_import_works_without_rdmo_installed(monkeypatch):
@@ -34,7 +32,7 @@ def test_adapter_composes_with_fake_base():
 
     export = MockMaDMPExport([])
     assert export.renderer.provider is export
-    assert export.get_dmp()["title"] == "maDMP for Measurement_02"
+    assert export.get_dmp()["title"] == f"maDMP for {FakeProject().title}"
 
 
 def test_adapter_get_person_delegates():

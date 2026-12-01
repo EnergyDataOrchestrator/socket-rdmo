@@ -11,9 +11,10 @@ exercisable without an RDMO installation:
 
 The value store format matches the ground-truth dumps of the validation
 procedure (`{"answers": [{attribute, set_index, text, value, option}, ...]}`),
-so the mock tests run against the *real* answers of RDMO project #4
-(`tests/data/bnetza-measurement-02-answers.json`) and their expectations are
-traceable to the live render.
+so the mock tests run against the *real* answers of RDMO project #14
+(shared fixture `testing/rdmo/project-measurement-02/ground-truth-answers.json`, the re-imported
+Measurement_02 walkthrough) and their expectations are traceable to the live
+render.
 """
 
 from __future__ import annotations
@@ -48,16 +49,22 @@ class FakeSetElement:
 
 
 class FakeProject:
-    """Mirror of the `Project` fields the mapping specs may reference."""
+    """Mirror of the `Project` fields the mapping specs may reference.
 
-    def __init__(self, title="Measurement_02",
-                 description="Example Measurement, as a child-project of IAI."):
-        self.pk = 4
+    Mirrors RDMO project #14 (the fixture's project) so mock renders stay
+    traceable to the live render — title/description fall back to the project
+    record when the corresponding questions are unanswered.
+    """
+
+    def __init__(self, title="Active power generation through a photovoltaic "
+                 "installation in February 2023",
+                 description="Measured active power produced"):
+        self.pk = 14
         self.title = title
         self.description = description
-        self.created = dt.datetime(2026, 3, 2, 9, 54, 14, 726258,
+        self.created = dt.datetime(2026, 11, 23, 3, 36, 20, 248886,
                                    tzinfo=dt.timezone.utc)
-        self.updated = dt.datetime(2026, 11, 9, 12, 24, 33, 927859,
+        self.updated = dt.datetime(2026, 12, 1, 20, 37, 9, 887648,
                                    tzinfo=dt.timezone.utc)
 
 

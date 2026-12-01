@@ -14,6 +14,13 @@ Subcommands:
 * ``add-project [doi]`` — drop a DOI into a catalog: feasibility evaluation,
   verdict and — unless ``--dry-run`` — project creation (values, owner,
   XML export via ``rdmo_questionary_tui.creation``).
+* ``seed-project``  — ensure the shared seed project exists on the instance
+  (idempotent, located by title; ``testing/rdmo/seed_project.py`` via
+  ``rdmo_questionary_tui.seed``).
+* ``exporters list/install/remove`` — manage the ``*-exporter`` plugins
+  detected under ``components/socket-rdmo/`` (install = uv editable install
+  + settings/urls wiring; remove = de-registration) via
+  ``rdmo_questionary_tui.exporters``.
 * ``tui``          — launch the interactive Textual terminal UI.
 """
 
@@ -34,8 +41,10 @@ from .dropin import (
     resolve_catalog,
     run_feasibility,
 )
+from . import exporters as exporter_ops
 from .doi_plan import DEFAULT_DOI
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
+from .seed import DEFAULT_TITLE, DEFAULT_XML, seed_project, seed_payload
 from .variants import all_variants, get_variant
 
 #: RDMO's questionary catalog is what ``list`` reports on: which variant shells
@@ -185,6 +194,23 @@ def cmd_add_project(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_seed_project(args: argparse.Namespace) -> int:
+    """Ensure the shared seed project exists (idempotent, located by title)."""
+    conn = _make_conn(args)
+    script = seed_payload(args.xml, args.title, args.owner)
+    if args.dry_run:
+        print("=== seed-project: payload ===\n" + script)
+        return EXIT_OK
+    try:
+        result = seed_project(conn, xml_path=args.xml, title=args.title,
+                              owner=args.owner)
+    except (RuntimeError, OSError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    print(result.render())
+    return EXIT_OK
+
+
 def _resolve_catalog(conn: RdmoConnection, catalog: str | None,
                      dry_run: bool):
     """``--catalog`` wins; otherwise the first installed catalog decides.
@@ -199,6 +225,50 @@ def _resolve_catalog(conn: RdmoConnection, catalog: str | None,
             "--dry-run cannot inspect the install state — pass --catalog "
             f"explicitly (one of: {', '.join(v.key for v in all_variants())})")
     return resolve_catalog(conn, None)
+
+
+def cmd_exporters(args: argparse.Namespace) -> int:
+    """Manage the detected ``*-exporter`` plugins (FEAT-011 slice).
+
+    Install/de-install never relies on instance state: install state is read
+    from the instance's config files (settings/local.py, config/urls.py).
+    """
+    conn = _make_conn(args)
+    rdmo_app = getattr(conn, "rdmo_app", None)
+    if args.exporters_command == "list":
+        specs = exporter_ops.discover_exporters()
+        if not specs:
+            print("no *-exporter packages detected under"
+                  f" {exporter_ops.EXPORTER_ROOT}")
+            return EXIT_OK
+        for spec in specs:
+            if rdmo_app is None:
+                state = "(unknown, pass --rdmo-app)"
+            else:
+                state = ("INSTALLED" if exporter_ops.is_installed(spec, rdmo_app)
+                         else "not installed")
+            print(f"- {spec.key:<18} {spec.package:<24} {state}")
+        return EXIT_OK
+
+    spec = exporter_ops.get_exporter(args.key)
+    if rdmo_app is None:
+        print("ERROR: no RDMO instance resolved (pass --rdmo-app)",
+              file=sys.stderr)
+        return EXIT_ERROR
+    if args.dry_run:
+        print(f"=== exporters {args.exporters_command} {spec.key}: payload ===")
+        print(f"settings block: {spec.plugin_entry}")
+        print(f"urls include  : {spec.url_line.strip()}")
+        return EXIT_OK
+    try:
+        if args.exporters_command == "install":
+            print(exporter_ops.install_exporter(spec, rdmo_app))
+        else:
+            print(exporter_ops.remove_exporter(spec, rdmo_app))
+    except (RuntimeError, OSError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    return EXIT_OK
 
 
 def cmd_tui(args: argparse.Namespace) -> int:
@@ -271,6 +341,31 @@ def build_parser() -> argparse.ArgumentParser:
         help="where to write the project XML export (default: "
         "infrastructure/fixtures/rdmo/doi-<doi>.<variant>.project.xml)")
     p_add_project.set_defaults(func=cmd_add_project)
+
+    p_seed = sub.add_parser(
+        "seed-project",
+        help="Ensure the shared seed project exists (idempotent, by title).",
+    )
+    p_seed.add_argument("--xml", type=Path, default=DEFAULT_XML,
+                        help=f"project XML seed (default: {DEFAULT_XML})")
+    p_seed.add_argument("--title", default=DEFAULT_TITLE,
+                        help="project title to locate (kept after import)")
+    p_seed.add_argument("--owner", default="admin",
+                        help="username receiving the owner membership")
+    p_seed.set_defaults(func=cmd_seed_project)
+
+    p_exporters = sub.add_parser(
+        "exporters",
+        help="Manage the detected *-exporter plugins (list/install/remove).",
+    )
+    p_exporters.add_argument(
+        "exporters_command", choices=["list", "install", "remove"],
+        help="action on the detected exporters")
+    p_exporters.add_argument(
+        "key", nargs="?", default=None,
+        help="exporter folder key (required for install/remove; "
+        "e.g. madmp-exporter)")
+    p_exporters.set_defaults(func=cmd_exporters)
 
     p_tui = sub.add_parser("tui", help="Launch the interactive Textual UI.")
     p_tui.set_defaults(func=cmd_tui)
