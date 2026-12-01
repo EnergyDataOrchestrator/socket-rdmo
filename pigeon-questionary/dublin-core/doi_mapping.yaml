@@ -1,0 +1,35 @@
+# DOI drop-in mapping for the Dublin-Core catalog (FEAT-013 / CF1-015-T05)
+#
+# Serialises a DOI's DataCite metadata into answers of THIS catalog.
+# Format is documented in ../README.md ("DOI drop-in mapping").
+# Attribute paths are relative to `prefix` and grounded in this variant's
+# xml/attributes.xml (verified 2026-11-30, see rdmo_mapping.md).
+
+variant: dublin-core
+schema: schema/simpledc20021212.xsd
+prefix: https://kit.edu/terms/domain/
+
+intents:
+  creator:
+    note: no project-level creator attribute in the DC catalog
+  abstract:
+    attribute: project/dataset/oep/description
+  keyword:
+    attribute: project/dataset/oep/topics
+  publication_year: {}
+  publisher:
+    attribute: project/dataset/oep/project_context/publisher
+  language: {}
+  resource_type: {}
+  rights: {}
+  landing_page:
+    attribute: project/dataset/distribution/access_url
+  funder_name: {}
+  funder_id: {}
+  dataset_description:
+    attribute: project/dataset/distribution/title
+  dataset_pid:
+    note: DC catalog asks no distribution PID
+  license:
+    attribute: project/dataset/oep/dataset_licenses/name
+  dataset_repository: {}

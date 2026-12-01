@@ -1,0 +1,33 @@
+{
+  "data": {
+    "id": "10.5445/ir/1000162908",
+    "type": "dois",
+    "attributes": {
+      "doi": "10.5445/ir/1000162908",
+      "creators": [
+        {"name": "Koubaa, Mohamed Anis", "givenName": "Mohamed Anis", "familyName": "Koubaa", "affiliation": []},
+        {"name": "Suess, Wolfgang", "givenName": "Wolfgang", "familyName": "Suess", "affiliation": []},
+        {"name": "Stucky, Karl-Uwe", "givenName": "Karl-Uwe", "familyName": "Stucky", "affiliation": []},
+        {"name": "Schmidt, Andreas", "givenName": "Andreas", "familyName": "Schmidt", "affiliation": []}
+      ],
+      "titles": [{"title": "Semantico – Toolchain for literature classification"}],
+      "publisher": "Zenodo",
+      "publicationYear": 2023,
+      "subjects": [
+        {"subject": "Ontology"},
+        {"subject": "Literature classification"},
+        {"subject": "Ontology learning"}
+      ],
+      "language": "en",
+      "types": {"resourceTypeGeneral": "Text", "resourceType": "Report"},
+      "rightsList": [
+        {"rights": "KITopen License", "rightsUri": "https://publikationen.bibliothek.kit.edu/kitopen-lizenz"}
+      ],
+      "descriptions": [
+        {"description": "Toolchain to find and analyse relevant literature", "descriptionType": "Abstract"}
+      ],
+      "fundingReferences": [],
+      "url": "https://publikationen.bibliothek.kit.edu/1000162908"
+    }
+  }
+}

@@ -13,6 +13,7 @@ authors = [{ name = "EDO/Regimo — ot2661 (KIT)" }]
 keywords = ["rdmo", "questionary", "textual", "tui", "edo", "regimo", "datasteward"]
 dependencies = [
     "textual>=0.80",
+    "PyYAML>=6.0",  # doi_mapping.yaml per catalog (CF1-015-T05)
 ]
 
 [project.optional-dependencies]

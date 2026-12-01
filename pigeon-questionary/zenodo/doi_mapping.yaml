@@ -1,0 +1,40 @@
+# DOI drop-in mapping for the Zenodo Deposit catalog (FEAT-013 / CF1-015-T05)
+#
+# Serialises a DOI's DataCite metadata into answers of THIS catalog.
+# Format is documented in ../README.md ("DOI drop-in mapping").
+# Attribute paths are relative to `prefix` and grounded in this variant's
+# xml/attributes.xml (verified 2026-11-30, see rdmo_mapping.md).
+
+variant: zenodo
+schema: schema/deposit_metadata.md
+prefix: https://kit.edu/terms/domain/
+
+intents:
+  creator:
+    attribute: project/dataset/publication/zenodo/creator/name
+  abstract:
+    attribute: project/dataset/publication/zenodo/description
+  keyword:
+    attribute: project/dataset/publication/zenodo/keywords
+  publication_year:
+    attribute: project/dataset/publication/zenodo/publication_date
+    note: year only; the attribute expects a publication date
+  publisher: {}
+  language:
+    attribute: project/dataset/publication/zenodo/language
+  resource_type: {}
+  rights: {}
+  landing_page:
+    attribute: project/dataset/publication/zenodo/related_identifier/identifier
+  funder_name:
+    note: Zenodo asks grant ids, not funder names
+  funder_id:
+    attribute: project/dataset/publication/zenodo/grant/id
+  dataset_description:
+    attribute: project/dataset/publication/zenodo/title
+    note: Zenodo deposit title — description text is truncated to it
+  dataset_pid:
+    attribute: project/dataset/publication/zenodo/doi
+  license:
+    attribute: project/dataset/publication/zenodo/license
+  dataset_repository: {}

@@ -11,6 +11,9 @@ Subcommands:
 * ``add <variant>`` — import a variant's XML into RDMO (in dependency order).
 * ``remove <variant>`` — delete the variant's RDMO elements (scoped delete).
 * ``preview <variant>`` — render the variant's structure from source XML.
+* ``add-project [doi]`` — drop a DOI into a catalog: feasibility evaluation,
+  verdict and — unless ``--dry-run`` — project creation (values, owner,
+  XML export via ``rdmo_questionary_tui.creation``).
 * ``tui``          — launch the interactive Textual terminal UI.
 """
 
@@ -23,6 +26,15 @@ from pathlib import Path
 
 from . import __version__
 from . import orm_ops, preview
+from .creation import create_project
+from .dropin import (
+    EXIT_ERROR,
+    EXIT_NOT_FEASIBLE,
+    EXIT_OK,
+    resolve_catalog,
+    run_feasibility,
+)
+from .doi_plan import DEFAULT_DOI
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
 from .variants import all_variants, get_variant
 
@@ -140,6 +152,55 @@ def _print_question(q: dict, depth: int) -> None:
     print(f"{indent}- ({q.get('widget_type', '')}) {text}{required}  -> {q.get('attribute', '')}")
 
 
+def cmd_add_project(args: argparse.Namespace) -> int:
+    """Drop a DOI into a catalog (FEAT-013 / CF1-015-T03 + T04).
+
+    Feasibility first (fetch DataCite, map to the catalog, read-only
+    evaluation).  Without ``--dry-run``, a FEASIBLE verdict continues into
+    project creation (values, owner membership, XML export).  Exit codes:
+    0 created/feasible, 2 not feasible, 1 fetch/mapping/instance errors.
+    """
+    conn = _make_conn(args)
+    try:
+        variant = _resolve_catalog(conn, args.catalog, args.dry_run)
+        result = run_feasibility(conn, args.doi, variant, args.doi_json)
+    except (RuntimeError, FileNotFoundError, ValueError, KeyError, OSError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    print(result.render())
+    if not result.feasible:
+        print("\nDrop-in blocked: resolve the blockers above.", file=sys.stderr)
+        return EXIT_NOT_FEASIBLE
+    if args.dry_run:
+        print("\n[dry-run] feasibility only — no project created.")
+        return EXIT_OK
+    try:
+        created = create_project(
+            conn, result, owner=args.owner, force=args.force,
+            xml_out=args.xml_out)
+    except (RuntimeError, ValueError, OSError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    print("\n" + created.render())
+    return EXIT_OK
+
+
+def _resolve_catalog(conn: RdmoConnection, catalog: str | None,
+                     dry_run: bool):
+    """``--catalog`` wins; otherwise the first installed catalog decides.
+
+    With ``--dry-run`` nothing is executed, so the install state cannot be
+    inspected and ``--catalog`` is required.
+    """
+    if catalog:
+        return get_variant(catalog)
+    if dry_run:
+        raise RuntimeError(
+            "--dry-run cannot inspect the install state — pass --catalog "
+            f"explicitly (one of: {', '.join(v.key for v in all_variants())})")
+    return resolve_catalog(conn, None)
+
+
 def cmd_tui(args: argparse.Namespace) -> int:
     from .tui import QuestionaryApp
 
@@ -164,7 +225,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Print the ORM payloads instead of executing them.",
+        help="Print the ORM payloads instead of executing them (for "
+        "add-project: evaluate feasibility only, never create the project).",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -182,6 +244,33 @@ def build_parser() -> argparse.ArgumentParser:
     p_preview = sub.add_parser("preview", help="Render a variant from source XML.")
     p_preview.add_argument("variant", nargs="?", help="variant key (all if omitted)")
     p_preview.set_defaults(func=cmd_preview)
+
+    p_add_project = sub.add_parser(
+        "add-project",
+        help="Drop a DOI into a catalog: feasibility verdict + project "
+        "creation (--dry-run evaluates only).",
+    )
+    p_add_project.add_argument(
+        "doi", nargs="?", default=DEFAULT_DOI,
+        help=f"DOI to drop in (default: {DEFAULT_DOI})")
+    p_add_project.add_argument(
+        "--catalog", choices=[v.key for v in all_variants()],
+        help="target catalog variant (default: first installed; required "
+        "with --dry-run)")
+    p_add_project.add_argument(
+        "--doi-json", type=Path, default=None,
+        help="cached DataCite JSON for the DOI (offline mode)")
+    p_add_project.add_argument(
+        "--owner", default="admin",
+        help="username of the project owner (default: admin)")
+    p_add_project.add_argument(
+        "--force", action="store_true",
+        help="create the project even when its title already exists")
+    p_add_project.add_argument(
+        "--xml-out", type=Path, default=None,
+        help="where to write the project XML export (default: "
+        "infrastructure/fixtures/rdmo/doi-<doi>.<variant>.project.xml)")
+    p_add_project.set_defaults(func=cmd_add_project)
 
     p_tui = sub.add_parser("tui", help="Launch the interactive Textual UI.")
     p_tui.set_defaults(func=cmd_tui)
