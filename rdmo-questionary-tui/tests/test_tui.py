@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from rdmo_questionary_tui import dropin
+from rdmo_questionary_tui.rdmo_bridge import FakeRdmoConnection
 from rdmo_questionary_tui.tui import (
     ConfirmScreen,
     DropinScreen,
@@ -223,5 +224,55 @@ def test_dropin_screen_worker_produces_report_and_verdict(monkeypatch) -> None:
             assert screen.result.feasible
             assert screen.result.variant is OEP
             assert "verdict: FEASIBLE" in screen.report_text
+
+    asyncio.run(scenario())
+
+
+# --------------------------------------------------------------------------- #
+# DOI drop-in creation (FEAT-013 / CF1-015-T04)
+# --------------------------------------------------------------------------- #
+class CreationFakeConn(FakeRdmoConnection):
+    """FakeRdmoConnection that serves a creation ``RESULT`` for the write
+    payload (sentinel ``payload_json``) and the canned stdout otherwise."""
+
+    def __init__(self):
+        super().__init__()
+        self.creation_stdout = "RESULT " + json.dumps({
+            "project_id": 42, "title": "Semantico",
+            "catalog_uri": "https://kit.edu/terms/questions/catalog/pigeon",
+            "values": 1, "set_values": 0, "skipped": [],
+            "xml_out": "/tmp/doi.project.xml"}) + "\n"
+
+    def run_python(self, script):
+        if "payload_json" in script:
+            self.stdout = self.creation_stdout
+        return super().run_python(script)
+
+
+def test_dropin_screen_create_button_runs_creation_worker() -> None:
+    """Clicking 'create' on a feasible report creates the project (T04)."""
+    app = _make_dropin_app()
+    app.conn = CreationFakeConn()
+
+    async def scenario() -> None:
+        async with app.run_test() as pilot:
+            screen = DropinScreen(app.conn, [OEP])
+            await app.push_screen(screen)
+            await pilot.pause()
+            screen._show_report(dropin.DropinResult(
+                doi="10.1/x", variant=OEP,
+                meta={"title": "Semantico", "doi": "10.1/x"}, mapped=(),
+                report=_report_from(OEP, _dropin_report_stdout("mapped"))))
+            await pilot.pause()
+            # #create sits below the report scroll (off-viewport) — press it
+            # directly instead of pilot.click
+            screen.query_one("#create").press()
+            for _ in range(20):
+                await pilot.pause()
+            assert screen.status_text.startswith("Created project #42"), \
+                screen.status_text
+            # after success the report is consumed: create stays disabled
+            assert screen.result is None
+            assert screen.query_one("#create").disabled is True
 
     asyncio.run(scenario())

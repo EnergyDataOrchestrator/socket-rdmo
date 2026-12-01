@@ -63,19 +63,28 @@ def infeasible_entry(intent="platform") -> dict:
 class RoutingFake(FakeRdmoConnection):
     """Serves inspect stdout per variant, feasibility stdout otherwise.
 
-    The feasibility payload embeds ``entries_json``; the inspect payload does
-    not.  For inspects, only the catalog URIs this fake was told about that
-    appear in the script are reported — so install state is per-variant.
+    The feasibility payload embeds ``entries_json`` and the creation payload
+    ``payload_json``; the inspect payload has neither.  For inspects, only
+    the catalog URIs this fake was told about that appear in the script are
+    reported — so install state is per-variant.
     """
 
     def __init__(self, installed_catalogs=()):
         super().__init__()
         self.installed_catalogs = list(installed_catalogs)
         self.feasibility_entries = [feasible_entry()]
+        self.creation_calls: list[str] = []
+        self.creation_stdout = "RESULT " + json.dumps({
+            "project_id": 42, "title": "Semantico", "catalog_uri": CATALOG,
+            "values": 1, "set_values": 0, "skipped": [],
+            "xml_out": "/tmp/x.xml"}) + "\n"
 
     def run_python(self, script):
         if "entries_json" in script:
             self.stdout = feasibility_stdout(self.feasibility_entries)
+        elif "payload_json" in script:
+            self.creation_calls.append(script)
+            self.stdout = self.creation_stdout
         else:
             self.stdout = "RESULT " + json.dumps({
                 "catalogs": [u for u in self.installed_catalogs
@@ -173,7 +182,7 @@ def test_cli_feasible_exits_zero(fake_conn, fetch_patched, capsys):
     assert rc == EXIT_OK
     out = capsys.readouterr().out
     assert "verdict: FEASIBLE" in out
-    assert "project creation ships with CF1-015-T04" in out
+    assert "Created project #42 'Semantico'" in out
 
 
 def test_cli_infeasible_exits_two(fake_conn, fetch_patched, capsys):
@@ -206,6 +215,7 @@ def test_cli_picks_first_installed_without_catalog(fake_conn, fetch_patched,
     out = capsys.readouterr().out
     assert "first installed catalog: zenodo" in out
     assert "Feasibility for catalog 'zenodo'" in out
+    assert "Created project #42" in out
 
 
 def test_cli_instance_error_exits_one(fake_conn, fetch_patched, capsys,

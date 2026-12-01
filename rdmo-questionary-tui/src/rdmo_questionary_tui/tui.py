@@ -1,6 +1,7 @@
 """Textual terminal UI for managing the EDO questionaries on a running RDMO.
 
-Task T03-S01 (variant list + add/remove) and T03-S02 (preview-before-add).
+Task T03-S01 (variant list + add/remove), T03-S02 (preview-before-add) and
+CF1-015-T04 (DOI drop-in with feasibility + project creation).
 
 The app is a thin layer over :mod:`rdmo_bridge` + :mod:`orm_ops`: it shows the
 three variants with their current installed state, lets the datasteward **add**
@@ -41,6 +42,7 @@ from textual.widgets import (
 )
 
 from . import orm_ops, preview
+from .creation import create_project
 from .doi_plan import DEFAULT_DOI
 from .dropin import DropinResult, run_feasibility
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
@@ -155,12 +157,12 @@ class ConfirmScreen(ModalScreen[bool]):
 # --------------------------------------------------------------------------- #
 class DropinScreen(Screen):
     """Add a project from a DOI: pick an installed catalog, check the
-    feasibility, review the report and confirm.
+    feasibility, review the report and create the project.
 
-    The confirm button is only enabled for a FEASIBLE verdict; the creation
-    itself is wired to :mod:`rdmo_questionary_tui.creation` (CF1-015-T04) —
-    until that task lands the confirm action states so explicitly instead of
-    failing silently.
+    The create button is only enabled for a FEASIBLE verdict; pressing it
+    runs :func:`rdmo_questionary_tui.creation.create_project` in a worker
+    (CF1-015-T04) — a duplicate title there is reported as an error with the
+    CLI ``--force`` hint, the TUI never silently overwrites.
     """
 
     BINDINGS = [
@@ -246,15 +248,41 @@ class DropinScreen(Screen):
         finally:
             check.disabled = False
 
-    # -- confirm (creation ships with CF1-015-T04) ---------------------------
+    # -- creation worker (blocking subprocess off the UI loop) ---------------
+    @work(group="dropin-create")
+    async def action_create(self) -> None:
+        """Create the project for the last feasible evaluation."""
+        if self.result is None or not self.result.feasible:
+            return
+        create = self.query_one("#create", Button)
+        create.disabled = True
+        self._set_status(f"Creating the project in "
+                         f"'{self.result.variant.key}' …")
+        try:
+            created = await asyncio.to_thread(
+                create_project, self.conn, self.result)
+        except Exception as exc:  # noqa: BLE001 — surface any failure in the UI
+            self._set_status(
+                f"Error: {exc} (the CLI offers --force for duplicate titles)",
+                error=True)
+        else:
+            self._set_status(
+                f"Created project #{created.project_id} "
+                f"({created.values} values) — XML: {created.xml_path}")
+            self.notify(created.render(), title="Project created",
+                        severity="information")
+            self.result = None
+            create.disabled = True
+        finally:
+            if self.result is not None:
+                create.disabled = False
+
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "check":
             self.action_check()
         elif event.button.id == "create" and self.result is not None \
                 and self.result.feasible:
-            self.notify(
-                "Feasible — project creation ships with CF1-015-T04 (FEAT-013).",
-                severity="warning")
+            self.action_create()
 
 
 # --------------------------------------------------------------------------- #

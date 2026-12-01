@@ -11,8 +11,9 @@ Subcommands:
 * ``add <variant>`` — import a variant's XML into RDMO (in dependency order).
 * ``remove <variant>`` — delete the variant's RDMO elements (scoped delete).
 * ``preview <variant>`` — render the variant's structure from source XML.
-* ``add-project [doi]`` — drop a DOI into a catalog: feasibility evaluation
-  and verdict (read-only; project creation ships with CF1-015-T04).
+* ``add-project [doi]`` — drop a DOI into a catalog: feasibility evaluation,
+  verdict and — unless ``--dry-run`` — project creation (values, owner,
+  XML export via ``rdmo_questionary_tui.creation``).
 * ``tui``          — launch the interactive Textual terminal UI.
 """
 
@@ -25,6 +26,7 @@ from pathlib import Path
 
 from . import __version__
 from . import orm_ops, preview
+from .creation import create_project
 from .dropin import (
     EXIT_ERROR,
     EXIT_NOT_FEASIBLE,
@@ -151,12 +153,12 @@ def _print_question(q: dict, depth: int) -> None:
 
 
 def cmd_add_project(args: argparse.Namespace) -> int:
-    """Evaluate dropping a DOI into a catalog (read-only; CF1-015-T03-S01).
+    """Drop a DOI into a catalog (FEAT-013 / CF1-015-T03 + T04).
 
-    The whole command is the feasibility-only dry-run: it fetches the DataCite
-    record, maps it to the selected catalog and runs the read-only evaluation
-    payload.  Exit codes: 0 feasible, 2 not feasible, 1 fetch/mapping/instance
-    errors.  Project creation is CF1-015-T04.
+    Feasibility first (fetch DataCite, map to the catalog, read-only
+    evaluation).  Without ``--dry-run``, a FEASIBLE verdict continues into
+    project creation (values, owner membership, XML export).  Exit codes:
+    0 created/feasible, 2 not feasible, 1 fetch/mapping/instance errors.
     """
     conn = _make_conn(args)
     try:
@@ -171,8 +173,15 @@ def cmd_add_project(args: argparse.Namespace) -> int:
         return EXIT_NOT_FEASIBLE
     if args.dry_run:
         print("\n[dry-run] feasibility only — no project created.")
-    else:
-        print("\nFeasible — project creation ships with CF1-015-T04 (FEAT-013).")
+        return EXIT_OK
+    try:
+        created = create_project(
+            conn, result, owner=args.owner, force=args.force,
+            xml_out=args.xml_out)
+    except (RuntimeError, ValueError, OSError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    print("\n" + created.render())
     return EXIT_OK
 
 
@@ -238,8 +247,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_add_project = sub.add_parser(
         "add-project",
-        help="Drop a DOI into a catalog: feasibility evaluation + verdict "
-        "(read-only; creation ships with CF1-015-T04).",
+        help="Drop a DOI into a catalog: feasibility verdict + project "
+        "creation (--dry-run evaluates only).",
     )
     p_add_project.add_argument(
         "doi", nargs="?", default=DEFAULT_DOI,
@@ -251,6 +260,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_add_project.add_argument(
         "--doi-json", type=Path, default=None,
         help="cached DataCite JSON for the DOI (offline mode)")
+    p_add_project.add_argument(
+        "--owner", default="admin",
+        help="username of the project owner (default: admin)")
+    p_add_project.add_argument(
+        "--force", action="store_true",
+        help="create the project even when its title already exists")
+    p_add_project.add_argument(
+        "--xml-out", type=Path, default=None,
+        help="where to write the project XML export (default: "
+        "infrastructure/fixtures/rdmo/doi-<doi>.<variant>.project.xml)")
     p_add_project.set_defaults(func=cmd_add_project)
 
     p_tui = sub.add_parser("tui", help="Launch the interactive Textual UI.")

@@ -157,14 +157,32 @@ def test_no_attribute_is_always_a_blocker():
 def test_text_without_question_is_a_warning_not_a_blocker():
     """Proven doi_project behaviour: plain text values are storable."""
     entries = [
+        entry("abstract", KIND_TEXT, "project/dataset/oep/description"),
         entry("funder_id", KIND_TEXT, "project/dataset/oep/description",
               status="no question in catalog"),
     ]
     report = _report(entries)
     assert report.feasible
     assert [e.intent for e in report.warnings] == ["funder_id"]
-    # not writable through the interview path, but not a blocker
-    assert not report.writable
+    # the funder_id text itself is not writable through the interview path,
+    # but it is a warning, not a blocker
+    assert [e.intent for e in report.writable] == ["abstract"]
+
+
+def test_no_writable_value_is_not_feasible():
+    """CF1-015-T04-S03 live finding: an all-warnings plan would create an
+    empty project — that is not a drop-in, so the verdict must block."""
+    entries = [
+        entry("funder_id", KIND_TEXT, "project/dataset/oep/description",
+              status="no question in catalog"),
+        entry("language", KIND_TEXT, "", status="unmapped"),
+    ]
+    report = _report(entries)
+    assert not report.feasible
+    assert not report.blockers          # nothing is *wrong* — nothing is writable
+    assert len(report.warnings) == 2
+    assert "NOT FEASIBLE" in report.render()
+    assert "0 writable value(s)" in report.render()
 
 
 def test_unmapped_is_a_warning():

@@ -12,7 +12,10 @@ the card's example thresholds — see the card's activity log):
     map), or
   - an **option-bearing** entry (``option`` / ``option+text``) ends in
     ``option miss`` or ``no question in catalog`` — RDMO could not resolve the
-    option like the interview would, so the stored value would be garbage.
+    option like the interview would, so the stored value would be garbage, or
+  - **no entry at all is writable** — a drop-in that would create an empty
+    project is not a drop-in (CF1-015-T04-S03 live finding: the probe DOI
+    whose intents are all unmappable produced a 0-value project).
 * **Feasible with warnings** otherwise:
   - ``unmapped`` intents stay open (no fabricated answers — CF1-013),
   - a **text** entry with ``no question in catalog`` is *not* written by the
@@ -105,7 +108,7 @@ class FeasibilityReport:
     @property
     def feasible(self) -> bool:
         """Explicit verdict (rules in the module docstring)."""
-        return not self.blockers
+        return not self.blockers and bool(self.writable)
 
     @property
     def writable(self) -> tuple[EntryEvaluation, ...]:

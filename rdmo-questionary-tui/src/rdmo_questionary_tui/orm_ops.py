@@ -336,3 +336,168 @@ def feasibility_script(variant: QuestionaryVariant, entries: list[dict]) -> str:
         )
     )
     return run_script(head + _FEASIBILITY_BODY)
+
+
+#: body of the creation payload (CF1-015-T04-S01).  Runs inside the RDMO
+#: instance env with the already-feasible drop-in plan: creates the project on
+#: the selected catalog, the owner membership and one ``Value`` per writable
+#: entry — with the **set context derived from the installed catalog
+#: structure**, exactly the way the interview computes it (verified against
+#: ``rdmo/projects/assets/js/interview`` of this RDMO version):
+#:
+#: * ``set_prefix`` is the ``|``-joined chain of ancestor set indexes (``''``
+#:   for a question directly on a page, ``'0'`` one questionset level down),
+#: * ``set_collection`` of a value is its *immediate* parent's
+#:   ``is_collection`` (page or questionset),
+#: * only a collection **page with an attribute** gets an explicit set value
+#:   (``PageHead``); collection *questionsets* get none — their set instance
+#:   is implied by the member values (``QuestionSetAddSet``),
+#: * ``collection_index`` stays 0 for non-repeatable questions.
+#:
+#: Finishes with the project XML export (``RDMOXMLExport``, the proven
+#: ``doi_project.py`` step 4) and a ``RESULT`` line for the bridge.
+_CREATION_BODY = '''
+import json
+import sys
+from pathlib import Path
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.sites.models import Site
+from django.db import transaction
+
+from rdmo.projects.exports import RDMOXMLExport
+from rdmo.projects.models import Membership, Project, Value
+from rdmo.questions.models import Catalog, Question
+
+data = json.loads(payload_json)
+
+catalog = Catalog.objects.filter(uri=data["catalog_uri"]).first()
+if catalog is None:
+    print("ERROR: catalog '%s' not found on the instance" % data["catalog_uri"],
+          file=sys.stderr)
+    sys.exit(1)
+
+owner = get_user_model().objects.filter(username=data["owner"]).first()
+if owner is None:
+    print("ERROR: user '%s' not found" % data["owner"], file=sys.stderr)
+    sys.exit(1)
+
+if Project.objects.filter(title=data["title"]).exists() and not data["force"]:
+    print("ERROR: a project titled '%s' already exists (use --force to "
+          "create a duplicate)" % data["title"], file=sys.stderr)
+    sys.exit(1)
+
+
+def placement(question):
+    """Where the question sits in this catalog (page or questionset chain).
+
+    Returns ``(page, chain)`` with ``chain`` the questionset ancestors below
+    the page (outermost first), or ``None`` when the question is not placed
+    in the catalog.  A question placed both directly on a page and inside a
+    questionset resolves to the page placement.
+    """
+    for page in question.pages.filter(
+            sections__catalogs__uri=catalog.uri).distinct():
+        return page, []
+    for qs in question.questionsets.filter(
+            pages__sections__catalogs__uri=catalog.uri).distinct():
+        page = qs.pages.filter(sections__catalogs__uri=catalog.uri).first()
+        if page is None:
+            continue
+        chain, current = [qs], qs
+        for _ in range(16):
+            parents = list(current.parents.all())
+            if not parents:
+                break
+            current = parents[0]
+            chain.append(current)
+        return page, chain
+    return None
+
+
+def chain_prefix(n):
+    return "|".join(["0"] * n)
+
+
+set_values, entry_values, skipped = {}, [], []
+for e in data["entries"]:
+    question = Question.objects.filter(uri=e["question_uri"]).first()
+    if question is None or question.attribute is None:
+        skipped.append([e["intent"], "no question/attribute"])
+        continue
+    placed = placement(question)
+    if placed is None:
+        skipped.append([e["intent"], "not placed in catalog"])
+        continue
+    page, chain = placed
+    option = None
+    if e["option_uri"]:
+        option = Option.objects.filter(uri=e["option_uri"]).first()
+        if option is None:
+            skipped.append([e["intent"], "option vanished"])
+            continue
+    parent = chain[0] if chain else page
+    collection_index = e["collection_index"] \
+        if question.is_collection else 0
+    entry_values.append(Value(
+        attribute=question.attribute,
+        set_prefix=chain_prefix(len(chain)), set_index=0,
+        set_collection=bool(parent.is_collection),
+        collection_index=collection_index,
+        text=e["text"], option=option,
+        value_type=question.value_type or "text",
+        unit=getattr(question, "unit", "") or "",
+    ))
+    # a collection page with an attribute carries the set label value
+    # (PageHead); collection questionsets need none (QuestionSetAddSet)
+    if page.is_collection and page.attribute:
+        set_values.setdefault((page.attribute_id, "", 0), Value(
+            attribute=page.attribute,
+            set_prefix="", set_index=0, set_collection=True,
+            collection_index=0, text="", value_type="text"))
+
+with transaction.atomic():
+    # the UI sets site from the request; without it the project detail view
+    # crashes in rdmo.projects.rules.is_site_manager (project.site.pk on None)
+    try:
+        site = Site.objects.get(pk=settings.SITE_ID)
+    except (Site.DoesNotExist, AttributeError):
+        site = Site.objects.first()
+    project = Project.objects.create(
+        title=data["title"], description=data["description"], catalog=catalog,
+        site=site)
+    Membership.objects.create(project=project, user=owner, role="owner")
+    for value in list(set_values.values()) + entry_values:
+        value.project = project
+        # per-row save(): rdmo.core.models.Model sets created/updated in save()
+        value.save()
+
+path = Path(data["xml_out"])
+path.parent.mkdir(parents=True, exist_ok=True)
+exporter = RDMOXMLExport("xml", "RDMO XML", "rdmo.projects.exports.RDMOXMLExport")
+exporter.project = project
+path.write_bytes(exporter.render().content)
+
+out = {
+    "project_id": project.pk, "title": project.title,
+    "catalog_uri": catalog.uri, "values": len(entry_values),
+    "set_values": len(set_values), "skipped": skipped,
+    "xml_out": str(path),
+}
+print("RESULT", json.dumps(out, sort_keys=True))
+'''
+
+
+def creation_script(payload: dict) -> str:
+    """Build the creation payload for an already-feasible drop-in plan.
+
+    ``payload`` is the JSON-able dict built by
+    :func:`rdmo_questionary_tui.creation.creation_payload` (catalog URI,
+    owner, title/description, force flag, XML output path and the writable
+    entries with their resolved question/option URIs).
+    """
+    import json
+
+    return run_script("payload_json = %r\n" % (json.dumps(payload, sort_keys=True),)
+                      + _CREATION_BODY)
