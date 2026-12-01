@@ -209,6 +209,12 @@ dmp:
       attribute: project/costs/preservation/personnel
     - title: Non personal costs for preservation
       attribute: project/costs/preservation/non_personnel
+    # CF1-008-T01-S01 audit (2026-12-02): the catalog has 20 personnel/non_personnel
+    # cost leaves (10 stages) — the two entries below were missing (gap register #13).
+    - title: Personal costs for other research output
+      attribute: project/costs/other_research_output/personnel
+    - title: Non personal costs for other research output
+      attribute: project/costs/other_research_output/non_personnel
 
   # dmp/dmp_id — the standard catalog has no question for it (gap register
   # item #6). A stable URN:UUID is minted deterministically per project
