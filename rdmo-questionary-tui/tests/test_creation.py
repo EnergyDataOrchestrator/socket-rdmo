@@ -76,7 +76,8 @@ def creation_stdout(**overrides) -> str:
 
 def embedded_payload(script: str) -> dict:
     """Parse the ``payload_json = …`` line of a creation script."""
-    line = next(l for l in script.splitlines() if l.startswith("payload_json"))
+    line = next(line for line in script.splitlines()
+                if line.startswith("payload_json"))
     return json.loads(ast.literal_eval(line.split("= ", 1)[1]))
 
 

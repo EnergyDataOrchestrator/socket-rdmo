@@ -155,5 +155,5 @@ unmapped:
 validation:
   - each mapped value exports as a string, optionally with xml:lang
   - repeat elements for multi-valued sources (keywords, formats, PIDs, distributions)
-  - elements with `sources: []` are documented as intentionally empty —
-    an exporter must not invent values for them
+  - "elements with `sources: []` are documented as intentionally empty —
+    an exporter must not invent values for them"

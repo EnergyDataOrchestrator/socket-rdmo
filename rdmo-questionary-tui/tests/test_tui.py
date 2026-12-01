@@ -27,6 +27,7 @@ from rdmo_questionary_tui.variants import OEP, all_variants, get_variant
 
 try:
     import textual  # noqa: F401
+    from textual.widgets import Button
 except ImportError:  # pragma: no cover - safety net for unusual runner setups
     pytest.skip("textual not importable; TUI tests skipped", allow_module_level=True)
 
@@ -103,7 +104,7 @@ def test_installed_requires_own_catalog_not_shared_sections() -> None:
              "attributes": [], "options": [], "optionsets": []})
 
     async def scenario() -> None:
-        async with app.run_test() as pilot:
+        async with app.run_test():
             # shared sections present but no catalog -> NOT installed
             app.conn.stdout = _state(
                 [],
@@ -266,7 +267,7 @@ def test_dropin_screen_create_button_runs_creation_worker() -> None:
             await pilot.pause()
             # #create sits below the report scroll (off-viewport) — press it
             # directly instead of pilot.click
-            screen.query_one("#create").press()
+            screen.query_one("#create", Button).press()
             for _ in range(20):
                 await pilot.pause()
             assert screen.status_text.startswith("Created project #42"), \

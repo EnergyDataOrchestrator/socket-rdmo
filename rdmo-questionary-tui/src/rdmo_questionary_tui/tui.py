@@ -329,13 +329,14 @@ class QuestionaryApp(App):
         super().__init__(**kwargs)
         self.dry_run = dry_run
         self._installed_state: dict[str, bool] = {}
+        self.conn: RdmoConnection
         if dry_run:
             # Never touch a live instance.
             from .rdmo_bridge import FakeRdmoConnection
 
-            self.conn: RdmoConnection = FakeRdmoConnection(stdout='RESULT {}')
+            self.conn = FakeRdmoConnection(stdout='RESULT {}')
         else:
-            self.conn: RdmoConnection = HostRdmoConnection(rdmo_app=rdmo_app)
+            self.conn = HostRdmoConnection(rdmo_app=rdmo_app)
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)

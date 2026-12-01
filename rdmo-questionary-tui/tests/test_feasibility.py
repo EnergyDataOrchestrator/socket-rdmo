@@ -11,13 +11,12 @@ import json
 
 import pytest
 
-from rdmo_questionary_tui import feasibility, orm_ops
+from rdmo_questionary_tui import orm_ops
 from rdmo_questionary_tui.doi_plan import (
     KIND_OPTION,
     KIND_TEXT,
     EDO_DOMAIN_PREFIX,
     MappedEntry,
-    PlanEntry,
     build_value_plan,
     extract_metadata,
     map_plan,
@@ -96,8 +95,8 @@ def test_feasibility_script_json_is_escaped_safely():
     # the embedded literal must round-trip through the Python parser
     import ast
 
-    line = next(l for l in script.splitlines()
-                if l.startswith("entries_json = "))
+    line = next(line for line in script.splitlines()
+                if line.startswith("entries_json = "))
     embedded = ast.literal_eval(line.split("= ", 1)[1])
     import json
     assert json.loads(embedded) == entries

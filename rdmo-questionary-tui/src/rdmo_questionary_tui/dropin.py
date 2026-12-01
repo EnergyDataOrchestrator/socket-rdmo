@@ -1,14 +1,14 @@
-"""DOI drop-in orchestration shared by CLI and TUI (FEAT-013 / CF1-015-T03).
+"""DOI drop-in orchestration shared by CLI and TUI (FEAT-013 / CF1-015).
 
-The drop-in is staged across two tasks: this module wires the **read-only
-feasibility phase** (fetch DataCite record → build the intent plan → map it to
-the selected catalog → evaluate against the live instance), while the write
-phase (project creation, values, owner, XML export) is CF1-015-T04 — both UX
-surfaces (`cli.add-project`, `tui.DropinScreen`) call into this module and will
-gain the creation call without changes once T04 lands.
+Read-only feasibility phase (fetch DataCite record → build the intent plan →
+map it to the selected catalog → evaluate against the live instance) plus the
+write phase (project creation via :mod:`rdmo_questionary_tui.creation`,
+CF1-015-T04): both UX surfaces (`cli.add-project`, `tui.DropinScreen`) call
+into this module.
 
-Everything here runs in the *outer* env; the only instance contact is the
-read-only feasibility payload (:func:`feasibility.evaluate`).  No DB writes.
+Everything here runs in the *outer* env; the only instance contacts are the
+read-only feasibility payload (:func:`feasibility.evaluate`) and the creation
+payload (:func:`creation.create_project`).
 """
 
 from __future__ import annotations
@@ -18,7 +18,6 @@ from pathlib import Path
 
 from . import orm_ops
 from .doi_plan import (
-    DEFAULT_DOI,
     MappedEntry,
     build_value_plan,
     describe_plan,

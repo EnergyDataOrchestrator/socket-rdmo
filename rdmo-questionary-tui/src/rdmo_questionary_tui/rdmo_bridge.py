@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 #: name of the Django settings module for the RDMO instance
@@ -59,6 +58,10 @@ def instance_python(rdmo_app: Path) -> Path:
 
 class RdmoConnection:
     """Runs Python payloads inside a (real or fake) RDMO environment."""
+
+    #: last canned/returned stdout — declared here so tests can re-point a
+    #: connection's ``stdout`` between calls regardless of the concrete class
+    stdout: str = ""
 
     def run_python(self, script: str) -> subprocess.CompletedProcess:
         """Execute ``script`` with Django configured; return the result."""
