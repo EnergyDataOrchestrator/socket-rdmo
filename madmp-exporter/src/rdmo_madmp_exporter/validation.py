@@ -1,7 +1,7 @@
 """Structural conformance checks for a rendered maDMP document.
 
 These checks mirror the EDO feasibility-study validation (card CF1-004,
-`04_P04_S04_validate-export.py`) and encode the shape constraints of the
+the former standalone walkthrough validator) and encode the shape constraints of the
 maDMP common standard / the EDO `madmp-lightmodel.yaml` subset:
 
 * tree root `{"dmp": {...}}` with required, non-empty `title`

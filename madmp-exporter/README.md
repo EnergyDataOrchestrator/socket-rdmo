@@ -82,7 +82,7 @@ the live tier proves the instance:
 The mock tests run against `tests/data/bnetza-measurement-02-answers.json` —
 the ground-truth dump of the live RDMO project #4 (BNetzA BBPlG answer set),
 produced by the traceable validation procedure
-(`Artefacts/07_Fragments/scripts/dmp/04_P04_S04_validate-export.py`). Expected
+(ported into `tests/test_live_trace.py`). Expected
 values in mock and live tests therefore match by construction.
 
 Live tests are auto-skipped when `tests/conftest.py::RDMO_APP` does not exist
@@ -277,8 +277,8 @@ export = Export(answers)                      # answers = ground-truth dump
 | Artefact (seed) | Role here |
 |---|---|
 | `Artefacts/07_Fragments/scripts/dmp/exports.py` | original mapping-driven plugin, promoted into `renderer.py` + `rdmo.py` |
-| `Artefacts/07_Fragments/scripts/dmp/03_P03_S03_madmp-export.mapping.yaml` | bundled as `data/madmp-export.mapping.yaml` (canonical copy lives here) |
-| `Artefacts/07_Fragments/scripts/dmp/04_P04_S04_validate-export.py` | traceable validation; its structural checks are generalised in `validation.py` |
+| *(deleted)* vault seed `03_P03_S03_madmp-export.mapping.yaml` | bundled as `data/madmp-export.mapping.yaml` (canonical copy lives here) |
+| *(deleted)* standalone validator `04_P04_S04_validate-export.py` | ported into `tests/test_live_trace.py`; structural checks generalised in `validation.py` |
 | `Artefacts/07_Fragments/scripts/dmp/measurement_02/Measurement_02-groundtruth.json` | canned as `tests/data/bnetza-measurement-02-answers.json` |
 
 ## Known limitations

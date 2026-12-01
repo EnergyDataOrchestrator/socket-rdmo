@@ -1,35 +1,41 @@
 """Live integration tests — real RDMO in the loop.
 
 These tests run against a real RDMO instance (default:
-`/Users/ot2661/Servers/rdmo-app`, project #4) and exercise the actual
+`infrastructure/Servers/rdmo-app`) and exercise the actual
 `rdmo.projects.exports.Export` base class with the real project values:
 
 1. configure Django (`config.settings`) and `django.setup()`
-2. render project #4 through `rdmo_madmp_exporter.rdmo.MaDMPExport`
+2. render the project through `rdmo_madmp_exporter.rdmo.MaDMPExport`
 3. assert the same ground-truth expectations as the mock tests, plus the
    structural checks of `rdmo_madmp_exporter.validation`
 
 They are auto-skipped when no RDMO installation is present, and they must be
 run **with the RDMO env's Python**:
 
-    /Users/ot2661/Servers/rdmo-app/env/bin/python -m pytest tests/test_live_rdmo.py
+    infrastructure/Servers/rdmo-app/env/bin/python -m pytest \
+        tests/test_live_rdmo.py -m live
+
+The walkthrough project is located **by title** (shared seed
+`testing/rdmo/project-measurement-02/`); if the instance does not have it,
+the seed is instantiated automatically — no test depends on a project id.
 """
 
 import json
 import os
 import sys
-from pathlib import Path
 
 import pytest
 
-from conftest import RDMO_APP
+from conftest import GROUND_TRUTH, REPO_ROOT, RDMO_APP
 
 pytestmark = pytest.mark.live
 
-PROJECT_ID = int(os.environ.get("RDMO_PROJECT_ID", "4"))
-
 if not RDMO_APP.exists():
     pytest.skip(f"no RDMO instance at {RDMO_APP}", allow_module_level=True)
+
+#: The seed project is located **by title**, never by pk (a re-import gets a
+#: new id); if it is not in the instance, the shared seed is instantiated.
+SEED_TITLE = json.loads(GROUND_TRUTH.read_text(encoding="utf-8"))["project_title"]
 
 
 @pytest.fixture(scope="module")
@@ -42,20 +48,28 @@ def django_ready():
 
 
 @pytest.fixture(scope="module")
-def ground_truth():
-    data = json.loads(
-        (Path(__file__).resolve().parent / "data" /
-         "bnetza-measurement-02-answers.json").read_text(encoding="utf-8"))
-    assert data["project_id"] == PROJECT_ID
-    return data
+def project(django_ready):
+    from rdmo.projects.models import Project
+
+    project = Project.objects.filter(title=SEED_TITLE).first()
+    if project is None:
+        # instantiate the shared seed (testing/rdmo/seed_project.py)
+        sys.path.insert(0, str(REPO_ROOT / "testing" / "rdmo"))
+        import seed_project
+        project, created = seed_project.ensure_project(SEED_TITLE)
+        print(f"seed instantiated: project {project.pk} (created={created})")
+    return project
 
 
 @pytest.fixture(scope="module")
-def document(django_ready):
-    from rdmo.projects.models import Project
+def ground_truth():
+    return json.loads(GROUND_TRUTH.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def document(django_ready, project):
     from rdmo_madmp_exporter.rdmo import MaDMPExport
 
-    project = Project.objects.get(id=PROJECT_ID)
     export = MaDMPExport("madmp", "as maDMP", "rdmo_madmp_exporter.rdmo.MaDMPExport")
     export.project = project
     return {"dmp": export.get_dmp()}
@@ -67,39 +81,49 @@ def document(django_ready):
 
 def test_title_and_timestamps(document, ground_truth):
     dmp = document["dmp"]
-    assert dmp["title"] == "maDMP for Measurement_02"
-    assert dmp["created"] == "2026-03-02T09:54:14.726258+00:00"
-    assert dmp["modified"] == "2026-11-09T12:24:33.927859+00:00"
+    assert dmp["title"] == f"maDMP for {ground_truth['project_title']}"
+    # created/modified come from the project record — only assert the ISO
+    # shape, not pinned values (both change with re-imports and edits)
+    assert "T" in dmp["created"]
+    assert "T" in dmp["modified"]
+    assert dmp["modified"] >= dmp["created"]
 
 
 def test_dataset_matches_ground_truth(document, ground_truth):
     dmp = document["dmp"]
     assert len(dmp["dataset"]) == 1
     dataset = dmp["dataset"][0]
-    assert dataset["title"] == "bnetza_vorhabenpunkte_bbplg_2"
-    assert dataset["personal_data"] == "no"
+    assert dataset["title"] == ground_truth["project_title"]
+    assert dataset["personal_data"] == "unknown"
     assert dataset["sensitive_data"] == "unknown"
-    assert "BBPlG" in dataset["keyword"]
+    # two distributions: storage during + preservation after the project
+    titles = [dist["title"] for dist in dataset["distribution"]]
+    assert titles == ["Storage during the project", "Preservation after the project"]
+    assert dataset["distribution"][0]["data_access"] == "open"
 
 
-def test_contributors_have_mbox(document, ground_truth):
-    preservation = [c for c in document["dmp"]["contributor"]
-                    if c["role"] == ["Responsible for preservation"]]
-    assert preservation, "preservation contributor missing"
-    assert preservation[0]["mbox"] == "mohamed-anis.koubaa@kit.edu"
+def test_contributor_is_optional(document, ground_truth):
+    # the re-imported walkthrough project answers no responsible-person
+    # question, so no contributor block is emitted (optional in maDMP)
+    assert document["dmp"].get("contributor") is None
+
+
+def test_contact_resolves_via_fallback(document, ground_truth):
+    # project/data_management/{name,mbox} are not answered; the contact spec
+    # falls back to project/coordination/name (an email here)
+    assert document["dmp"]["contact"]["name"] == "mohamed.koubaa@kit.edu"
 
 
 def test_project_dates(document, ground_truth):
     project = document["dmp"]["project"][0]
     assert project["start"] == "2017-01-01"
     assert project["end"] == "2017-07-31"
+    assert project["title"] == ground_truth["project_title"]
 
 
-def test_render_produces_http_response(document, ground_truth):
-    from rdmo.projects.models import Project
+def test_render_produces_http_response(document, project, ground_truth):
     from rdmo_madmp_exporter.rdmo import MaDMPExport
 
-    project = Project.objects.get(id=PROJECT_ID)
     export = MaDMPExport("madmp", "as maDMP", "rdmo_madmp_exporter.rdmo.MaDMPExport")
     export.project = project
     response = export.render()
@@ -129,7 +153,5 @@ def test_structural_checks(document):
 
 
 def ground_truth_answers():
-    data = json.loads(
-        (Path(__file__).resolve().parent / "data" /
-         "bnetza-measurement-02-answers.json").read_text(encoding="utf-8"))
+    data = json.loads(GROUND_TRUTH.read_text(encoding="utf-8"))
     return data["answers"]

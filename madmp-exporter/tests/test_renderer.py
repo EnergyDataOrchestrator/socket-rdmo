@@ -1,5 +1,7 @@
 """Renderer tests against the RDMO mock, fed with the REAL answers of
-RDMO project #4 (`tests/data/bnetza-measurement-02-answers.json`).
+RDMO project #14 (shared fixture `testing/rdmo/project-measurement-02/
+ground-truth-answers.json`, the
+re-imported Measurement_02 walkthrough — photovoltaic active-power dataset).
 
 The expectations below are the same as in the live tests
 (`test_live_rdmo.py`) — proving that the mock mirrors the real RDMO
@@ -14,7 +16,8 @@ import pytest
 
 from rdmo_madmp_exporter.mapping import load_mapping
 from rdmo_madmp_exporter.renderer import MaDMPRenderer
-from fakes import FakeExport
+from conftest import GROUND_TRUTH
+from fakes import FakeExport, FakeProject
 
 TESTS = Path(__file__).resolve().parent
 
@@ -22,7 +25,7 @@ TESTS = Path(__file__).resolve().parent
 @pytest.fixture(scope="module")
 def answers():
     data = json.loads(
-        (TESTS / "data" / "bnetza-measurement-02-answers.json").read_text(encoding="utf-8"))
+        GROUND_TRUTH.read_text(encoding="utf-8"))
     return data["answers"]
 
 
@@ -34,16 +37,18 @@ def dmp(answers):
 
 
 def test_dmp_title_and_timestamps(dmp):
-    assert dmp["title"] == "maDMP for Measurement_02"
-    assert dmp["created"] == "2026-03-02T09:54:14.726258+00:00"
-    assert dmp["modified"] == "2026-11-09T12:24:33.927859+00:00"
+    assert dmp["title"] == "maDMP for " + FakeProject().title
+    # ISO shape, not pinned values — created/modified follow the project record
+    assert "T" in dmp["created"]
+    assert "T" in dmp["modified"]
+    assert dmp["modified"] >= dmp["created"]
 
 
 def test_contact_via_fallback(dmp):
-    # project/data_management/{name,mbox} are NOT answered in project #4 —
+    # project/data_management/{name,mbox} are NOT answered in project #14 —
     # the contact spec lists [project/data_management, project/coordination],
-    # so the contact resolves via the second candidate (name only, no mbox).
-    assert dmp["contact"]["name"] == "A. Koubaa"
+    # so the contact resolves via the second candidate (an email, no mbox).
+    assert dmp["contact"]["name"] == "mohamed.koubaa@kit.edu"
     assert "mbox" not in dmp["contact"]
 
 
@@ -71,21 +76,28 @@ def test_contact_absent_when_no_candidate_answers(answers):
     assert "contact" not in dmp
 
 
-def test_contributors_from_ground_truth(dmp):
-    contributors = dmp["contributor"]
-    by_role = {c["role"][0]: c for c in contributors}
-
-    preservation = by_role["Responsible for preservation"]
-    assert preservation["name"] == "A. Koubaa"
-    assert preservation["mbox"] == "mohamed-anis.koubaa@kit.edu"
-
-    metadata = by_role["Responsible for metadata for bnetza_vorhabenpunkte_bbplg_2"]
-    assert metadata["name"] == "A. Koubaa"
+def test_contributor_absent_when_unanswered(dmp):
+    # project #14 answers no responsible-person question, so no contributor
+    # block is emitted (optional in maDMP) — same expectation as the live test
+    assert "contributor" not in dmp
 
 
-def test_costs_omitted_when_unanswered(dmp):
-    # none of the 18 project/costs/* questions is answered in project #4
-    assert "cost" not in dmp
+def test_contributor_rendered_from_ground_truth():
+    # synthetic responsible-person answers exercise the contributor rendering
+    # (spec: base_attribute project/dataset/preservation/responsible_person,
+    # mbox_suffix email, role template "Responsible for preservation")
+    answers = [
+        {"attribute": "project/dataset/preservation/responsible_person/name",
+         "set_index": 0, "text": "A. Koubaa", "value": "A. Koubaa"},
+        {"attribute": "project/dataset/preservation/responsible_person/email",
+         "set_index": 0, "text": "mohamed-anis.koubaa@kit.edu",
+         "value": "mohamed-anis.koubaa@kit.edu"},
+    ]
+    dmp = MaDMPRenderer(load_mapping(), FakeExport(answers)).get_dmp()
+    contributor = dmp.get("contributor", [{}])[0]
+    assert contributor.get("name") == "A. Koubaa"
+    assert contributor.get("mbox") == "mohamed-anis.koubaa@kit.edu"
+    assert contributor.get("role") == ["Responsible for preservation"]
 
 
 # ---------------------------------------------------------------------------
@@ -95,7 +107,7 @@ def test_costs_omitted_when_unanswered(dmp):
 
 def test_dmp_id_is_generated_and_stable(dmp):
     # minted deterministically from the project seed, not from an answer
-    expected = f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, 'rdmo:project:4')}"
+    expected = f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, 'rdmo:project:14')}"
     assert dmp["dmp_id"]["identifier"] == expected
 
 
@@ -147,15 +159,22 @@ CHECKBOX_ANSWERS = [
 ]
 
 
+def test_costs_rendered_from_ground_truth(dmp):
+    # all 18 project/costs/* questions are answered in project #14
+    costs = dmp["cost"]
+    assert len(costs) == 18
+    by_title = {c["title"]: c["value"] for c in costs}
+    assert by_title["Personal costs for data creation"] == 2.0
+    assert by_title["Non personal costs for data storage"] == 2400
+    assert by_title["Personal costs for data anonymization"] == 0
+
+
+def test_costs_omitted_when_unanswered(answers):
+    trimmed = [row for row in answers
+               if not row["attribute"].startswith("project/costs")]
+    dmp = MaDMPRenderer(load_mapping(), FakeExport(trimmed)).get_dmp()
+    assert "cost" not in dmp
 def test_value_list_joins_checkbox_values():
-    provider = FakeExport(CHECKBOX_ANSWERS)
-    renderer = MaDMPRenderer({"options": {}}, provider)
-    spec = {"attribute": "project/dataset/preservation/purpose",
-            "extract": "value_list", "join": "; "}
-    assert renderer.resolve(spec) == "Basis of a publication; Legal obligations; Self-commitment"
-
-
-def test_value_list_without_join_returns_ordered_list():
     provider = FakeExport(CHECKBOX_ANSWERS)
     renderer = MaDMPRenderer({"options": {}}, provider)
     spec = {"attribute": "project/dataset/preservation/purpose",
@@ -227,16 +246,16 @@ def test_dataset_from_ground_truth(dmp):
     dataset = dmp["dataset"][0]
 
     # title falls back to the dataset set value (project/dataset/id)
-    assert dataset["title"] == "bnetza_vorhabenpunkte_bbplg_2"
+    assert dataset["title"] == "Active power generation through a photovoltaic installation in February 2023"
     assert dataset["dataset_id"] == {
-        "identifier": "bnetza_vorhabenpunkte_bbplg_2",
+        "identifier": "Active power generation through a photovoltaic installation in February 2023",
         "type": "other",
     }
-    assert dataset["description"].startswith("Der Datensatz enthält")
-    assert dataset["personal_data"] == "no"       # answered '0'
+    assert dataset["description"].startswith("Measured active power produced")
+    assert dataset["personal_data"] == "unknown"   # yesno question unanswered
     assert dataset["sensitive_data"] == "unknown"  # not answered
-    assert "BBPlG" in dataset["keyword"]
-    assert dataset["security_and_privacy"][0]["description"] == "Data is public under GeoNutzV."
+    # no keyword questions answered in project #14
+    assert "keyword" not in dataset
 
 
 def test_dataset_distributions(dmp):
@@ -244,31 +263,31 @@ def test_dataset_distributions(dmp):
     during, after = dataset["distribution"]
 
     assert during["title"] == "Storage during the project"
-    assert during["format"] == ["CSV and JSON"]
-    # sharing/yesno unanswered -> during distribution has no data_access
-    assert "data_access" not in during
+    assert during["format"] == [
+        "CSV (672 rows x 3 columns; columns: id, datetime, active_power)"]
+    # sharing/yesno answered 'open' in project #14
+    assert during["data_access"] == "open"
 
     assert after["title"] == "Preservation after the project"
     # derived: open iff during == open, else closed
-    assert after["data_access"] == "closed"
+    assert after["data_access"] == "open"
 
 
 def test_project_section(dmp):
     project = dmp["project"][0]
-    assert project["title"] == "Measurement_02"
+    assert project["title"] == FakeProject().title
+    assert project["description"] == FakeProject().description
     assert project["start"] == "2017-01-01"
     assert project["end"] == "2017-07-31"
 
 
 def test_funding_from_ground_truth(dmp):
-    # the bnetza ground truth answers project/funder/{id,name} with free text
-    # (id 'HMC' — not a URL), so the mapping default yields funder_id type 'url'
+    # project #14 answers project/funder/name only (no funder/id), so the
+    # funder block carries just the name
     funding = dmp["funding"]
     assert len(funding) == 1
     entry = funding[0]
-    assert entry["funder"]["name"] == "Helmholtz Metadata Collaboration"
-    assert entry["funder"]["funder_id"]["identifier"] == "HMC"
-    assert entry["funder"]["funder_id"]["type"] == "url"
+    assert entry["funder"] == {"name": "Helmholtz Metadata Collaboration"}
     assert entry["funding_status"] == "granted"
     # the standard catalog has no grant questions — grant_id stays absent
     assert "grant_id" not in entry
@@ -284,8 +303,10 @@ def test_unanswered_paths_resolve_to_none(answers):
     provider = FakeExport(answers)
     renderer = MaDMPRenderer(load_mapping(), provider)
     assert renderer.resolve({"attribute": "project/dataset/storage/uri"}) is None
+    # personal_data yesno is unanswered in project #14 (personal_data == unknown)
     assert renderer.resolve_option(
-        {"attribute": "project/dataset/sharing/yesno", "options": "data_access_options"}) is None
+        {"attribute": "project/dataset/sensitive_data/personal_data_yesno/yesno",
+         "options": "yesno_options"}) is None
 
 
 def test_extract_kinds(answers):
@@ -293,11 +314,8 @@ def test_extract_kinds(answers):
     renderer = MaDMPRenderer(load_mapping(), provider)
     # list
     assert renderer.resolve(
-        {"attribute": "project/dataset/format", "extract": "list"}) == ["CSV and JSON"]
-    # bool
-    assert renderer.resolve(
-        {"attribute": "project/dataset/sensitive_data/personal_data_yesno/yesno",
-         "extract": "bool"}) is False
+        {"attribute": "project/dataset/format", "extract": "list"}) == [
+        "CSV (672 rows x 3 columns; columns: id, datetime, active_power)"]
     # timestamp
     assert renderer.resolve(
         {"attribute": "project/schedule/project_start", "extract": "timestamp"}
@@ -305,7 +323,15 @@ def test_extract_kinds(answers):
     # value
     assert renderer.resolve(
         {"attribute": "project/dataset/id", "extract": "value"}) == \
-        "bnetza_vorhabenpunkte_bbplg_2"
+        "Active power generation through a photovoltaic installation in February 2023"
+    # bool — synthetic answer (the yesno question is unanswered in #14)
+    provider._values["project/dataset/sensitive_data/personal_data_yesno/yesno"] = [
+        type(provider._values["project/dataset/id"][0])(
+            attribute="project/dataset/sensitive_data/personal_data_yesno/yesno",
+            set_index=0, text="0", value="0")]
+    assert renderer.resolve(
+        {"attribute": "project/dataset/sensitive_data/personal_data_yesno/yesno",
+         "extract": "bool"}) is False
 
 
 def test_unknown_extract_kind_raises(answers):
@@ -320,7 +346,8 @@ def test_identifier_fallback(answers):
     # dataset_identifier (maDMP-example path) does not exist -> fallback to set value
     spec = load_mapping()["dataset"]["fields"]["dataset_id"]
     assert renderer.resolve_identifier(spec, set_index=0) == {
-        "identifier": "bnetza_vorhabenpunkte_bbplg_2", "type": "other"}
+        "identifier": "Active power generation through a photovoltaic installation in February 2023",
+        "type": "other"}
 
 
 def test_option_map_translation(answers):

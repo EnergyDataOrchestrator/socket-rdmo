@@ -1,32 +1,39 @@
 """Live test — the maDMP plugin over the RDMO HTTP API.
 
-Runs against a real RDMO instance (default ``/Users/ot2661/Servers/rdmo-app``)
+Runs against a real RDMO instance (default `infrastructure/Servers/rdmo-app`)
 with ``rdmo_madmp_exporter.urls`` included under ``api/v1/madmp/`` (one line in
 ``config/urls.py``). Verifies that DRF renders the *same* maDMP as the export
 plugin itself, with Token/Basic/Session auth and the RDMO export permission.
 
 Auto-skipped when no RDMO installation is present; run with the RDMO env:
 
-    /Users/ot2661/Servers/rdmo-app/env/bin/python -m pytest tests/test_live_madmp_api.py
+    infrastructure/Servers/rdmo-app/env/bin/python -m pytest \
+        tests/test_live_madmp_api.py -m live
+
+The walkthrough project is located **by title** (shared seed
+`testing/rdmo/project-measurement-02/`); if the instance does not have it,
+the seed is instantiated automatically — no test depends on a project id.
 """
 
+import json
 import os
 import sys
-from pathlib import Path
 
 import pytest
 
-from conftest import RDMO_APP
+from conftest import GROUND_TRUTH, REPO_ROOT, RDMO_APP
 
 pytestmark = pytest.mark.live
-
-PROJECT_ID = int(os.environ.get("RDMO_PROJECT_ID", "4"))
 
 # The instance's ALLOWED_HOSTS does not list Django's default test host.
 TEST_HOST = os.environ.get("RDMO_TEST_HOST", "localhost")
 
 if not RDMO_APP.exists():
     pytest.skip(f"no RDMO instance at {RDMO_APP}", allow_module_level=True)
+
+#: The seed project is located **by title**, never by pk (a re-import gets a
+#: new id); if it is not in the instance, the shared seed is instantiated.
+SEED_TITLE = json.loads(GROUND_TRUTH.read_text(encoding="utf-8"))["project_title"]
 
 
 @pytest.fixture(scope="module")
@@ -39,39 +46,47 @@ def django_ready():
 
 
 @pytest.fixture(scope="module")
-def api_client(django_ready):
-    from rest_framework.test import APIClient
-
+def project(django_ready):
     from rdmo.projects.models import Project
 
-    project = Project.objects.get(id=PROJECT_ID)
+    project = Project.objects.filter(title=SEED_TITLE).first()
+    if project is None:
+        sys.path.insert(0, str(REPO_ROOT / "testing" / "rdmo"))
+        import seed_project
+        project, created = seed_project.ensure_project(SEED_TITLE)
+        print(f"seed instantiated: project {project.pk} (created={created})")
+    return project
+
+
+@pytest.fixture(scope="module")
+def api_client(django_ready, project):
+    from rest_framework.test import APIClient
+
     owner = project.owners.first() or project.managers.first()
-    assert owner is not None, f"project {PROJECT_ID} has no owner/manager user"
+    assert owner is not None, f"project {project.pk} has no owner/manager user"
 
     client = APIClient()
     client.force_authenticate(user=owner)
     return client
 
 
-def test_madmp_endpoint_matches_plugin(api_client):
-    from rdmo.projects.models import Project
+def test_madmp_endpoint_matches_plugin(api_client, project):
     from rdmo_madmp_exporter.rdmo import MaDMPExport
 
-    project = Project.objects.get(id=PROJECT_ID)
     export = MaDMPExport("madmp", "as maDMP", "rdmo_madmp_exporter.rdmo.MaDMPExport")
     export.project = project
 
-    response = api_client.get(f"/api/v1/madmp/projects/{PROJECT_ID}/",
+    response = api_client.get(f"/api/v1/madmp/projects/{project.pk}/",
                               HTTP_HOST=TEST_HOST)
     assert response.status_code == 200, response.content
     assert response.json() == {"dmp": export.get_dmp()}
 
 
-def test_madmp_endpoint_requires_authentication(django_ready):
+def test_madmp_endpoint_requires_authentication(django_ready, project):
     from rest_framework.test import APIClient
 
     client = APIClient()
-    response = client.get(f"/api/v1/madmp/projects/{PROJECT_ID}/",
+    response = client.get(f"/api/v1/madmp/projects/{project.pk}/",
                           HTTP_HOST=TEST_HOST)
     assert response.status_code == 401
 
