@@ -26,6 +26,8 @@ All catalog intelligence lives in the declarative mapping spec (see
 
 from __future__ import annotations
 
+from typing import Any
+
 from rdmo_madmp_exporter.mapping import load_mapping
 from rdmo_madmp_exporter.renderer import MaDMPRenderer
 
@@ -41,6 +43,10 @@ class MaDMPExportMixin:
     Important RDMO contract detail: pass `set_index` **as a keyword** — the
     second positional slot of the `Export` helpers is `set_prefix`.
     """
+
+    #: The RDMO project being exported — set by the export view / tests; the
+    #: real ``Export`` base class declares it, the mixin contract requires it.
+    project: Any = None
 
     #: Optional override of the mapping spec location; `None` = resolution
     #: order of `load_mapping()` (see `mapping.py`).
@@ -64,7 +70,7 @@ class MaDMPExportMixin:
         from django.http import HttpResponse
 
         response = HttpResponse(
-            json.dumps({"dmp": self.get_dmp()}, indent=2),
+            json.dumps({"dmp": self.get_dmp()}, indent=2),  # type: ignore[arg-type]  # django's untyped stubs claim bytes; str is valid
             content_type="application/json")
 
         if settings.EXPORT_CONTENT_DISPOSITION == "attachment":
@@ -110,25 +116,28 @@ def _build_export_class():
     here: that would poison the app registry for a later, real
     `django.setup()` in the same process (e.g. the live tests).
     """
+    base: type
     try:
-        from rdmo.projects.exports import Export
+        from rdmo.projects.exports import Export as _RdmoExport
+        base = _RdmoExport
     except Exception:
-        class Export:
+        class _ExportStub:
             def __init__(self, *args, **kwargs):
                 raise RuntimeError(
                     "RDMO is not available in this process; MaDMPExport was "
                     "not bound to rdmo.projects.exports.Export. Compose "
                     "MaDMPExportMixin with an Export-like base yourself "
                     "(see tests/fakes.py).")
-        Export.__doc__ = None
+        _ExportStub.__doc__ = None
+        base = _ExportStub
 
     doc = ("The RDMO export plugin (registered as "
            "`rdmo_madmp.exports.MaDMPExport`); subclasses the real "
            "`rdmo.projects.exports.Export` when RDMO is available.")
-    return type("MaDMPExport", (MaDMPExportMixin, Export), {"__doc__": doc})
+    return type("MaDMPExport", (MaDMPExportMixin, base), {"__doc__": doc})
 
 
-def __getattr__(name):  # PEP 562 — lazy class binding on first access
+def __getattr__(name: str) -> Any:  # PEP 562 — lazy class binding on first access
     if name == "MaDMPExport":
         cls = _build_export_class()
         if any(getattr(b, "__module__", "").startswith("rdmo.")

@@ -7,8 +7,6 @@ wiring (mapping loading, renderer binding, helper contract) independently of
 the instance.
 """
 
-import pytest
-
 from rdmo_madmp_exporter.rdmo import MaDMPExport, MaDMPExportMixin, RDMO_AVAILABLE
 
 from fakes import FakeExport, FakeProject

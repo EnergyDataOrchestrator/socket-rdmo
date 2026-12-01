@@ -11,6 +11,7 @@ behaviour for the exercised contract.
 import json
 import uuid
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -317,9 +318,10 @@ def test_extract_kinds(answers):
         {"attribute": "project/dataset/format", "extract": "list"}) == [
         "CSV (672 rows x 3 columns; columns: id, datetime, active_power)"]
     # timestamp
-    assert renderer.resolve(
+    started: Any = renderer.resolve(
         {"attribute": "project/schedule/project_start", "extract": "timestamp"}
-    ).isoformat() == "2017-01-01"
+    )
+    assert started.isoformat() == "2017-01-01"
     # value
     assert renderer.resolve(
         {"attribute": "project/dataset/id", "extract": "value"}) == \

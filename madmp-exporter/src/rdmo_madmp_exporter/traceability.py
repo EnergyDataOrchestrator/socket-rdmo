@@ -282,7 +282,6 @@ def export_gaps(dmp, ground_truth, rows, option_map_keys=()):
     check would false-positive. The trace matrix is authoritative: if its row
     for the path reports ``in_output``, the answer made it out.
     """
-    dmp_text = json.dumps(dmp, ensure_ascii=False)
     exported_paths = {r["rdmo_path"] for r in rows if r["in_output"]}
     mapped_paths = {r["rdmo_path"] for r in rows}
     gaps = []

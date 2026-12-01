@@ -88,7 +88,7 @@ def test_madmp_endpoint_requires_authentication(django_ready, project):
     client = APIClient()
     response = client.get(f"/api/v1/madmp/projects/{project.pk}/",
                           HTTP_HOST=TEST_HOST)
-    assert response.status_code == 401
+    assert response.status_code == 401  # type: ignore[attr-defined]  # untyped rest_framework test client
 
 
 def test_madmp_endpoint_unknown_project_is_404(api_client):

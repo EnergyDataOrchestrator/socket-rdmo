@@ -57,7 +57,10 @@ def load_mapping(path: str | os.PathLike | None = None) -> dict:
     except yaml.YAMLError as exc:
         raise MappingError(f"invalid YAML in {source}: {exc}") from exc
 
-    validate_mapping(mapping, source)
+    if not isinstance(mapping, dict):
+        raise MappingError(f"mapping spec {source} must be a YAML mapping")
+
+    validate_mapping(mapping, str(source))
     return mapping
 
 
