@@ -14,6 +14,9 @@ Subcommands:
 * ``add-project [doi]`` — drop a DOI into a catalog: feasibility evaluation,
   verdict and — unless ``--dry-run`` — project creation (values, owner,
   XML export via ``rdmo_questionary_tui.creation``).
+* ``seed-project``  — ensure the shared seed project exists on the instance
+  (idempotent, located by title; ``testing/rdmo/seed_project.py`` via
+  ``rdmo_questionary_tui.seed``).
 * ``tui``          — launch the interactive Textual terminal UI.
 """
 
@@ -36,6 +39,7 @@ from .dropin import (
 )
 from .doi_plan import DEFAULT_DOI
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
+from .seed import DEFAULT_TITLE, DEFAULT_XML, seed_project, seed_payload
 from .variants import all_variants, get_variant
 
 #: RDMO's questionary catalog is what ``list`` reports on: which variant shells
@@ -185,6 +189,23 @@ def cmd_add_project(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_seed_project(args: argparse.Namespace) -> int:
+    """Ensure the shared seed project exists (idempotent, located by title)."""
+    conn = _make_conn(args)
+    script = seed_payload(args.xml, args.title, args.owner)
+    if args.dry_run:
+        print("=== seed-project: payload ===\n" + script)
+        return EXIT_OK
+    try:
+        result = seed_project(conn, xml_path=args.xml, title=args.title,
+                              owner=args.owner)
+    except (RuntimeError, OSError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    print(result.render())
+    return EXIT_OK
+
+
 def _resolve_catalog(conn: RdmoConnection, catalog: str | None,
                      dry_run: bool):
     """``--catalog`` wins; otherwise the first installed catalog decides.
@@ -271,6 +292,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="where to write the project XML export (default: "
         "infrastructure/fixtures/rdmo/doi-<doi>.<variant>.project.xml)")
     p_add_project.set_defaults(func=cmd_add_project)
+
+    p_seed = sub.add_parser(
+        "seed-project",
+        help="Ensure the shared seed project exists (idempotent, by title).",
+    )
+    p_seed.add_argument("--xml", type=Path, default=DEFAULT_XML,
+                        help=f"project XML seed (default: {DEFAULT_XML})")
+    p_seed.add_argument("--title", default=DEFAULT_TITLE,
+                        help="project title to locate (kept after import)")
+    p_seed.add_argument("--owner", default="admin",
+                        help="username receiving the owner membership")
+    p_seed.set_defaults(func=cmd_seed_project)
 
     p_tui = sub.add_parser("tui", help="Launch the interactive Textual UI.")
     p_tui.set_defaults(func=cmd_tui)

@@ -71,6 +71,8 @@ rdmo-questionary-tui tui
 #   Enter  add selected variant
 #   r      remove selected variant (confirm dialog)
 #   p      preview selected variant
+#   d      drop a DOI into an installed catalog
+#   s      seed the shared test project (idempotent, by title)
 #   F5     refresh installed state
 #   q      quit
 
@@ -79,6 +81,8 @@ rdmo-questionary-tui --rdmo-app infrastructure/Servers/rdmo-app list
 rdmo-questionary-tui preview oep           # render structure from XML
 rdmo-questionary-tui add oep               # import into RDMO
 rdmo-questionary-tui remove dublin-core    # scoped delete from RDMO
+rdmo-questionary-tui seed-project          # ensure the shared seed project
+                                           # exists (idempotent, by title)
 
 # inspect without executing:
 rdmo-questionary-tui --dry-run add oep

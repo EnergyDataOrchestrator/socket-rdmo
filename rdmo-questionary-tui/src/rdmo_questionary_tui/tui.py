@@ -13,6 +13,7 @@ Key bindings:
 ``r``       remove the selected variant (with a confirmation dialog)
 ``p``       preview the selected variant
 ``d``       DOI drop-in screen — add a project from a DOI (FEAT-013)
+``s``       seed the shared test project (idempotent, by title)
 ``f5``      refresh installed state
 ``q``       quit  (:class:`~textual.binding.Binding`)
 """
@@ -125,7 +126,7 @@ def _question_md(q: dict) -> str:
 # confirmation dialog for destructive remove
 # --------------------------------------------------------------------------- #
 class ConfirmScreen(ModalScreen[bool]):
-    """Ask before deleting a variant from RDMO."""
+    """Ask before a destructive action (message-driven, reusable)."""
 
     BINDINGS = [
         Binding("y", "confirm(True)", "Yes"),
@@ -133,14 +134,14 @@ class ConfirmScreen(ModalScreen[bool]):
         Binding("escape", "confirm(False)", "No", show=False),
     ]
 
-    def __init__(self, variant: QuestionaryVariant, **kwargs):
+    def __init__(self, message: str, **kwargs):
         super().__init__(**kwargs)
-        self.variant = variant
+        self.message = message
 
     def compose(self) -> ComposeResult:
         yield Container(
-            Label(f"Remove '{self.variant.label}' from RDMO?", id="confirm-label"),
-            Button("Yes — remove", variant="error", id="yes"),
+            Label(self.message, id="confirm-label"),
+            Button("Yes", variant="error", id="yes"),
             Button("Cancel", variant="primary", id="no"),
             id="confirm-dialog",
         )
@@ -321,6 +322,7 @@ class QuestionaryApp(App):
         Binding("r", "remove_selected", "Remove"),
         Binding("p", "preview_selected", "Preview"),
         Binding("d", "dropin", "Drop-in DOI"),
+        Binding("s", "seed", "Seed project"),
         Binding("f5", "scan", "Refresh"),
         Binding("q", "quit", "Quit"),
     ]
@@ -389,8 +391,8 @@ class QuestionaryApp(App):
                 key=variant.key,
             )
         self.query_one("#status", Static).update(
-            "Enter: add · r: remove · p: preview · d: drop-in DOI · F5: refresh "
-            "· q: quit "
+            "Enter: add · r: remove · p: preview · d: drop-in DOI · s: seed "
+            "· F5: refresh · q: quit "
             "(instance: " + str(getattr(self.conn, "rdmo_app", "dry-run")) + ")"
         )
 
@@ -427,10 +429,11 @@ class QuestionaryApp(App):
         # not a pass-through argument, and a truthy value makes push_screen
         # demand a worker and raise NoActiveWorker here. The dismissed screen
         # object survives the pop, so reading ``screen.variant`` here is safe.
-        screen = ConfirmScreen(get_variant(key))
+        screen = ConfirmScreen(
+            f"Remove '{get_variant(key).label}' from RDMO?")
         self.push_screen(
             screen,
-            lambda confirmed: self._on_confirm_remove(screen.variant, bool(confirmed)),
+            lambda confirmed: self._on_confirm_remove(get_variant(key), bool(confirmed)),
         )
 
     def _on_confirm_remove(self, variant: QuestionaryVariant, confirmed: bool) -> None:
@@ -441,6 +444,23 @@ class QuestionaryApp(App):
         key = self._selected_key()
         if key:
             self.push_screen(PreviewScreen(get_variant(key)))
+
+    def _do_seed(self) -> None:
+        """Ensure the shared seed project exists (idempotent, by title)."""
+        if self.dry_run:
+            self.notify("[dry-run] would seed the shared test project")
+            return
+        from .seed import seed_project
+
+        try:
+            result = seed_project(self.conn)
+        except (RuntimeError, OSError, ValueError) as exc:
+            self.notify(f"Seed failed: {exc}", severity="error")
+            return
+        self.notify(result.render(), severity="information")
+
+    def action_seed(self) -> None:
+        self._do_seed()
 
     def action_dropin(self) -> None:
         """Open the DOI drop-in screen over the installed catalogs."""
