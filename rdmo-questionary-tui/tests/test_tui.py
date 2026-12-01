@@ -11,11 +11,18 @@ from __future__ import annotations
 
 import asyncio
 import json
+from pathlib import Path
 
 import pytest
 
-from rdmo_questionary_tui.tui import ConfirmScreen, QuestionaryApp, PreviewScreen
-from rdmo_questionary_tui.variants import get_variant
+from rdmo_questionary_tui import dropin
+from rdmo_questionary_tui.tui import (
+    ConfirmScreen,
+    DropinScreen,
+    PreviewScreen,
+    QuestionaryApp,
+)
+from rdmo_questionary_tui.variants import OEP, all_variants, get_variant
 
 try:
     import textual  # noqa: F401
@@ -105,5 +112,116 @@ def test_installed_requires_own_catalog_not_shared_sections() -> None:
             app.conn.stdout = _state(
                 ["https://kit.edu/terms/questions/catalog/pigeon"], [])
             assert app._installed(get_variant("oep")) is True
+
+    asyncio.run(scenario())
+
+
+# --------------------------------------------------------------------------- #
+# DOI drop-in screen (FEAT-013 / CF1-015-T03-S02)
+# --------------------------------------------------------------------------- #
+EDO_PREFIX = "https://kit.edu/terms/domain/"
+
+
+def _dropin_report_stdout(status="mapped", kind="text") -> str:
+    payload = {
+        "catalog_uri": "https://kit.edu/terms/questions/catalog/pigeon",
+        "entries": [{
+            "intent": "creator", "kind": kind,
+            "attribute_uri": EDO_PREFIX + "project/dataset/creator",
+            "collection_index": 0, "in_dataset_set": False,
+            "status": status, "attribute_path": "project/dataset/creator",
+            "question_uri": "q", "value_type": "text",
+            "is_collection": False, "option_uri": "",
+            "option_text_resolved": "", "expected": "",
+        }],
+        "mandatory_open": [],
+    }
+    return "RESULT " + json.dumps(payload, sort_keys=True) + "\n"
+
+
+def _make_dropin_app() -> QuestionaryApp:
+    app = QuestionaryApp(dry_run=True)
+    return app
+
+
+def test_dropin_binding_opens_screen_with_all_variants_in_dry_run() -> None:
+    """'d' opens the drop-in screen; dry-run offers every variant."""
+    app = _make_dropin_app()
+
+    async def scenario() -> None:
+        async with app.run_test() as pilot:
+            await pilot.press("d")
+            assert isinstance(app.screen, DropinScreen)
+            assert app.screen.variants == list(all_variants())
+            await pilot.press("escape")
+            assert not isinstance(app.screen, DropinScreen)
+
+    asyncio.run(scenario())
+
+
+def _report_from(variant, stdout: str):
+    from rdmo_questionary_tui.feasibility import report_from_stdout
+
+    return report_from_stdout(variant, stdout)
+
+
+def test_dropin_screen_render_gates_create_button() -> None:
+    """_show_report enables 'create' only for a FEASIBLE verdict."""
+    app = _make_dropin_app()
+
+    async def scenario() -> None:
+        async with app.run_test() as pilot:
+            screen = DropinScreen(app.conn, [OEP])
+            await app.push_screen(screen)
+            await pilot.pause()
+            create = screen.query_one("#create")
+
+            # feasible report -> create enabled
+            screen._show_report(dropin.DropinResult(
+                doi="10.1/x", variant=OEP,
+                meta={"title": "T", "doi": "10.1/x"}, mapped=(),
+                report=_report_from(OEP, _dropin_report_stdout("mapped"))))
+            await pilot.pause()
+            assert create.disabled is False
+            assert screen.status_text.startswith("FEASIBLE")
+            assert "verdict: FEASIBLE" in screen.report_text
+
+            # infeasible report -> create disabled
+            screen._show_report(dropin.DropinResult(
+                doi="10.1/x", variant=OEP,
+                meta={"title": "T", "doi": "10.1/x"}, mapped=(),
+                report=_report_from(
+                    OEP, _dropin_report_stdout("option miss", kind="option"))))
+            await pilot.pause()
+            assert create.disabled is True
+            assert screen.status_text.startswith("NOT FEASIBLE")
+
+    asyncio.run(scenario())
+
+
+def test_dropin_screen_worker_produces_report_and_verdict(monkeypatch) -> None:
+    """Pressing 'c' runs the feasibility worker and renders the report."""
+    payload = json.loads(
+        (Path(__file__).parent / "fixtures"
+         / "datacite-10.5445-ir-1000162908.json").read_text())
+    monkeypatch.setattr(dropin, "fetch_doi_metadata",
+                        lambda doi, doi_json=None: payload)
+
+    app = _make_dropin_app()
+    app.conn.stdout = _dropin_report_stdout("mapped")
+
+    async def scenario() -> None:
+        async with app.run_test() as pilot:
+            screen = DropinScreen(app.conn, [OEP])
+            await app.push_screen(screen)
+            await pilot.pause()
+            # the DOI Input owns printable keys — drive the button, not 'c'
+            await pilot.click("#check")
+            for _ in range(20):
+                await pilot.pause()
+            assert screen.result is not None, "worker produced no result"
+            assert screen.result.feasible
+            assert screen.result.variant is OEP
+            assert "verdict: FEASIBLE" in screen.report_text
 
     asyncio.run(scenario())

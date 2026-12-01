@@ -11,22 +11,38 @@ Key bindings:
 ``Enter``   add the selected variant
 ``r``       remove the selected variant (with a confirmation dialog)
 ``p``       preview the selected variant
+``d``       DOI drop-in screen — add a project from a DOI (FEAT-013)
 ``f5``      refresh installed state
 ``q``       quit  (:class:`~textual.binding.Binding`)
 """
 
 from __future__ import annotations
 
+import asyncio
 import json
 from pathlib import Path
 
+from textual import work
 from textual.app import App, ComposeResult
 from textual.binding import Binding
-from textual.containers import VerticalScroll, Container
+from textual.containers import VerticalScroll, Container, Vertical
 from textual.screen import ModalScreen, Screen
-from textual.widgets import DataTable, Footer, Header, Label, Button, Static, Markdown
+from textual.widgets import (
+    Button,
+    DataTable,
+    Footer,
+    Header,
+    Input,
+    Label,
+    Markdown,
+    RadioButton,
+    RadioSet,
+    Static,
+)
 
 from . import orm_ops, preview
+from .doi_plan import DEFAULT_DOI
+from .dropin import DropinResult, run_feasibility
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
 from .variants import all_variants, QuestionaryVariant, get_variant
 
@@ -135,6 +151,113 @@ class ConfirmScreen(ModalScreen[bool]):
 
 
 # --------------------------------------------------------------------------- #
+# DOI drop-in screen (FEAT-013 / CF1-015-T03-S02)
+# --------------------------------------------------------------------------- #
+class DropinScreen(Screen):
+    """Add a project from a DOI: pick an installed catalog, check the
+    feasibility, review the report and confirm.
+
+    The confirm button is only enabled for a FEASIBLE verdict; the creation
+    itself is wired to :mod:`rdmo_questionary_tui.creation` (CF1-015-T04) —
+    until that task lands the confirm action states so explicitly instead of
+    failing silently.
+    """
+
+    BINDINGS = [
+        Binding("escape", "app.pop_screen", "Back"),
+        Binding("q", "app.pop_screen", "Back"),
+        Binding("c", "check", "Check feasibility"),
+    ]
+
+    def __init__(self, conn: RdmoConnection, variants: list[QuestionaryVariant],
+                 **kwargs):
+        super().__init__(**kwargs)
+        self.conn = conn
+        self.variants = variants
+        self.result: DropinResult | None = None
+        #: plain-text copies for tests / logging (the widgets are Textual state)
+        self.status_text = ""
+        self.report_text = ""
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        yield Vertical(
+            Label("Add a project from a DOI", id="dropin-title"),
+            Input(value=DEFAULT_DOI, placeholder="DOI (e.g. 10.5445/IR/1000162908)",
+                  id="doi-input"),
+            RadioSet(*[f"{v.label} ({v.key})" for v in self.variants],
+                     id="catalog-picker"),
+            Button("Check feasibility", id="check", variant="primary"),
+            Static("", id="dropin-status"),
+            VerticalScroll(id="report-scroll"),
+            Button("Create project", id="create", variant="success",
+                   disabled=True),
+            id="dropin-body",
+        )
+        yield Footer()
+
+    # -- helpers -------------------------------------------------------------
+    def _selected_variant(self) -> QuestionaryVariant:
+        picker = self.query_one("#catalog-picker", RadioSet)
+        buttons = list(picker.query(RadioButton))
+        for index, button in enumerate(buttons):
+            if button.value:
+                return self.variants[index]
+        return self.variants[0]
+
+    def _set_status(self, text: str, *, error: bool = False) -> None:
+        self.status_text = text
+        status = self.query_one("#dropin-status", Static)
+        status.update(text)
+        status.add_class("error") if error else status.remove_class("error")
+
+    def _show_report(self, result: DropinResult) -> None:
+        """Render a finished evaluation (pure UI — unit-testable)."""
+        self.result = result
+        self.report_text = result.render()
+        scroll = self.query_one("#report-scroll", VerticalScroll)
+        scroll.remove_children()
+        # no id on the mounted report: remove_children is async, so re-rendering
+        # with the same id would collide (DuplicateIds)
+        scroll.mount(Static(self.report_text))
+        self.query_one("#create", Button).disabled = not result.feasible
+        verdict = "FEASIBLE" if result.feasible else "NOT FEASIBLE"
+        self._set_status(
+            f"{verdict} — {result.meta.get('title') or result.doi} "
+            f"into '{result.variant.key}'")
+
+    # -- feasibility worker (blocking fetch + subprocess off the UI loop) ----
+    @work(group="dropin-feasibility")
+    async def action_check(self) -> None:
+        doi = self.query_one("#doi-input", Input).value.strip() or DEFAULT_DOI
+        variant = self._selected_variant()
+        check = self.query_one("#check", Button)
+        check.disabled = True
+        self._set_status(f"Fetching {doi} and evaluating against "
+                         f"'{variant.key}' …")
+        try:
+            result = await asyncio.to_thread(
+                run_feasibility, self.conn, doi, variant)
+        except Exception as exc:  # noqa: BLE001 — surface any failure in the UI
+            self._set_status(f"Error: {exc}", error=True)
+            self.result = None
+        else:
+            self._show_report(result)
+        finally:
+            check.disabled = False
+
+    # -- confirm (creation ships with CF1-015-T04) ---------------------------
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "check":
+            self.action_check()
+        elif event.button.id == "create" and self.result is not None \
+                and self.result.feasible:
+            self.notify(
+                "Feasible — project creation ships with CF1-015-T04 (FEAT-013).",
+                severity="warning")
+
+
+# --------------------------------------------------------------------------- #
 # main app
 # --------------------------------------------------------------------------- #
 class QuestionaryApp(App):
@@ -153,11 +276,23 @@ class QuestionaryApp(App):
         & Label { width: 1fr; margin-bottom: 2; }
         & Button { margin-right: 2; }
     }
+    DropinScreen {
+        #dropin-body { padding: 1 2; height: 1fr; }
+        #dropin-title { margin-bottom: 1; }
+        #doi-input { margin-bottom: 1; }
+        #catalog-picker { margin-bottom: 1; border: round $primary; padding: 0 1; }
+        #check { margin-bottom: 1; }
+        #dropin-status { height: 3; color: $text-muted; }
+        #dropin-status.error { color: $error; }
+        #report-scroll { height: 1fr; border: round $primary; padding: 0 1; }
+        #create { margin-top: 1; }
+    }
     """
     BINDINGS = [
         Binding("enter", "add_selected", "Add"),
         Binding("r", "remove_selected", "Remove"),
         Binding("p", "preview_selected", "Preview"),
+        Binding("d", "dropin", "Drop-in DOI"),
         Binding("f5", "scan", "Refresh"),
         Binding("q", "quit", "Quit"),
     ]
@@ -165,6 +300,7 @@ class QuestionaryApp(App):
     def __init__(self, rdmo_app: Path | None = None, dry_run: bool = False, **kwargs):
         super().__init__(**kwargs)
         self.dry_run = dry_run
+        self._installed_state: dict[str, bool] = {}
         if dry_run:
             # Never touch a live instance.
             from .rdmo_bridge import FakeRdmoConnection
@@ -215,13 +351,17 @@ class QuestionaryApp(App):
         table.clear()
         for variant in all_variants():
             installed = self._installed(variant)
+            # Snapshot for action_dropin: opening the drop-in screen must not
+            # re-inspect every variant with one subprocess each.
+            self._installed_state[variant.key] = installed
             table.add_row(
                 variant.label, variant.key,
                 "yes" if installed else "—",
                 key=variant.key,
             )
         self.query_one("#status", Static).update(
-            "Enter: add · r: remove · p: preview · F5: refresh · q: quit "
+            "Enter: add · r: remove · p: preview · d: drop-in DOI · F5: refresh "
+            "· q: quit "
             "(instance: " + str(getattr(self.conn, "rdmo_app", "dry-run")) + ")"
         )
 
@@ -272,6 +412,23 @@ class QuestionaryApp(App):
         key = self._selected_key()
         if key:
             self.push_screen(PreviewScreen(get_variant(key)))
+
+    def action_dropin(self) -> None:
+        """Open the DOI drop-in screen over the installed catalogs."""
+        if self.dry_run:
+            # No live instance to inspect: offer every variant so the screen
+            # stays usable headless (tests / offline demos).
+            variants = list(all_variants())
+        elif self._installed_state:
+            variants = [v for v in all_variants() if self._installed_state.get(v.key)]
+        else:
+            variants = [v for v in all_variants() if self._installed(v)]
+        if not variants:
+            self.notify(
+                "No installed catalog to drop into — add one first (Enter).",
+                severity="warning")
+            return
+        self.push_screen(DropinScreen(self.conn, variants))
 
 
 def run_tui(rdmo_app: Path | None = None, dry_run: bool = False) -> int:

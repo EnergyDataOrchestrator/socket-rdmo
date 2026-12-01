@@ -329,15 +329,15 @@ def describe_plan(meta: dict, mapped: list[MappedEntry]) -> str:
     mappable = [m for m in mapped if m.mapped]
     unmapped = [m for m in mapped if not m.mapped]
     lines = [
-        f"title       : {meta['title']}",
-        f"doi         : {meta['doi']}",
-        f"abstract    : {meta['abstract']}",
-        f"creators    : {'; '.join(meta['creators'])}",
-        f"keywords    : {', '.join(meta['keywords'])}",
-        f"publisher   : {meta['publisher']} ({meta['publication_year']}, "
-        f"{meta['resource_type']})",
-        f"rights      : {meta['rights']} ({meta['rights_uri']})",
-        f"url         : {meta['url']}",
+        f"title       : {meta.get('title', '')}",
+        f"doi         : {meta.get('doi', '')}",
+        f"abstract    : {meta.get('abstract', '')}",
+        f"creators    : {'; '.join(meta.get('creators') or [])}",
+        f"keywords    : {', '.join(meta.get('keywords') or [])}",
+        f"publisher   : {meta.get('publisher', '')} ({meta.get('publication_year', '')}, "
+        f"{meta.get('resource_type', '')})",
+        f"rights      : {meta.get('rights', '')} ({meta.get('rights_uri', '')})",
+        f"url         : {meta.get('url', '')}",
         "",
         f"Planned values ({len(mapped)} intents, {len(mappable)} mapped to "
         f"'{mapped[0].variant_key if mapped else '?'}', {len(unmapped)} unmapped):",
