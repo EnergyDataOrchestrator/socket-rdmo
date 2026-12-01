@@ -3,6 +3,20 @@
 All notable changes to `socket-rdmo` are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/); versioning: SemVer.
 
+## [0.2.0] - 2026-12-02
+
+R1 Foundation (REL-003): the questionary toolchain plus the DOI drop-in.
+
+### Added
+- `rdmo-questionary-tui` package (src layout): Textual TUI and CLI to preview, add and remove RDMO questionary variants on a running RDMO instance (`list`, `preview`, `add`, `remove`, `tui`, `--rdmo-app`, `--dry-run`).
+- Per-variant questionary definitions under `pigeon-questionary/<variant>/` with a standardised structure: `schema/` (XSD/JSON defining the publication schema), `xml/` (RDMO import artifacts), `rdmo_mapping.md` (mapping to the RDMO domain), `doi_mapping.yaml` (declarative DOI→attribute mapping per catalog). Variants: **OEP** (with Iron/Bronze questions), **KIT/RADAR** (mandatory RADAR publication fields), **Dublin-Core**, **Zenodo** (deposit metadata).
+- DOI drop-in ([[FEAT-013]]): resolve a DOI, evaluate drop-in feasibility per installed catalog (verdict incl. the 0-writable rule), create the project and its answers from a declarative `doi_mapping.yaml`; wired into the TUI and CLI.
+- Zenodo Deposit Catalog questionary asking the Zenodo deposit metadata.
+- Live add→remove round-trip smoke tests (marker `live`); unit suite green with `pytest -m "not live"`.
+
+### Changed
+- Variant labels de-Pigeoned for users (Pigeon remains the internal project name).
+
 ## [0.1.0] - 2026-11-23
 
 First release — the mapping-driven maDMP export plugin for RDMO.
