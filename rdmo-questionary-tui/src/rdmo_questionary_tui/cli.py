@@ -251,6 +251,10 @@ def cmd_exporters(args: argparse.Namespace) -> int:
         return EXIT_OK
 
     spec = exporter_ops.get_exporter(args.key)
+    if rdmo_app is None:
+        print("ERROR: no RDMO instance resolved (pass --rdmo-app)",
+              file=sys.stderr)
+        return EXIT_ERROR
     if args.dry_run:
         print(f"=== exporters {args.exporters_command} {spec.key}: payload ===")
         print(f"settings block: {spec.plugin_entry}")

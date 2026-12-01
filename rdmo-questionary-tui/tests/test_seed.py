@@ -7,6 +7,8 @@ the CLI ``seed-project`` command.  No live RDMO: everything runs through
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from rdmo_questionary_tui import cli
@@ -25,7 +27,7 @@ SEED_STDOUT = "EXISTS project 14: Active power generation through a photovoltaic
 
 
 def test_seed_payload_drives_the_shared_runner():
-    script = seed_payload("/abs/seed.xml", "Some title", "admin")
+    script = seed_payload(Path("/abs/seed.xml"), "Some title", "admin")
     # the runner is exec'd by path — one single seed implementation
     assert str(RUNNER) in script
     assert "seed_project.py" in script

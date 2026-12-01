@@ -258,7 +258,7 @@ class ExportersScreen(Screen):
         screen = ConfirmScreen(
             f"De-register exporter '{spec.key}' from the RDMO instance?\n"
             "(the package stays installed in the env)")
-        self.push_screen(
+        self.app.push_screen(
             screen,
             lambda confirmed: self._on_confirm_remove(spec, bool(confirmed)),
         )
