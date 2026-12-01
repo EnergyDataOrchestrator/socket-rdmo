@@ -13,6 +13,7 @@ Key bindings:
 ``r``       remove the selected variant (with a confirmation dialog)
 ``p``       preview the selected variant
 ``d``       DOI drop-in screen — add a project from a DOI (FEAT-013)
+``t``       transformation registry — discovered linkml-map specs (FEAT-015)
 ``f5``      refresh installed state
 ``q``       quit  (:class:`~textual.binding.Binding`)
 """
@@ -46,6 +47,7 @@ from .creation import create_project
 from .doi_plan import DEFAULT_DOI
 from .dropin import DropinResult, run_feasibility
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
+from .transform_registry import DiscoveryResult, default_roots, discover
 from .variants import all_variants, QuestionaryVariant, get_variant
 
 
@@ -155,6 +157,53 @@ class ConfirmScreen(ModalScreen[bool]):
 # --------------------------------------------------------------------------- #
 # DOI drop-in screen (FEAT-013 / CF1-015-T03-S02)
 # --------------------------------------------------------------------------- #
+class TransformsScreen(Screen):
+    """Registry view: the linkml-map transformations the system recognises.
+
+    Read-only exposure of the canonical transformation tree (FEAT-015):
+    valid specs and — loudly — every broken one (``SpecError``), so a bad
+    mapping is visible instead of silently missing.
+    """
+
+    BINDINGS = [Binding("escape", "dismiss_screen", "Back")]
+
+    def __init__(self, result: DiscoveryResult, roots: list[Path], **kwargs):
+        super().__init__(**kwargs)
+        self.result = result
+        self.roots = roots
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        yield VerticalScroll(id="transforms-body")
+        yield Footer()
+
+    def on_mount(self) -> None:
+        body = self.query_one("#transforms-body", VerticalScroll)
+        body.mount(Label("[b]Transformation registry[/b] — linkml-map specs "
+                         "(escape to go back)"))
+        for root in self.roots:
+            body.mount(Label(f"root: {root}"))
+        body.mount(Label(""))
+        if not self.result.specs and not self.result.errors:
+            body.mount(Label("no transformation specifications found — "
+                             "drop a folder with map.linkml-map.yaml into a "
+                             "root (see transformations/README.md)"))
+        for spec in sorted(self.result.specs, key=lambda s: s.key):
+            body.mount(Label(
+                f"[b]{spec.key}[/b]  ({spec.class_count} classes)\n"
+                f"  {spec.source_schema} -> {spec.target_schema}\n"
+                f"  {spec.title}\n"
+                f"  {spec.id}\n"
+                f"  [dim]{spec.path}[/dim]"))
+        for error in sorted(self.result.errors, key=lambda e: str(e.path)):
+            body.mount(Label(
+                f"[b red]ERROR[/b red] {error.path}\n"
+                f"  {error.reason}"))
+
+    def action_dismiss_screen(self) -> None:
+        self.dismiss()
+
+
 class DropinScreen(Screen):
     """Add a project from a DOI: pick an installed catalog, check the
     feasibility, review the report and create the project.
@@ -321,13 +370,16 @@ class QuestionaryApp(App):
         Binding("r", "remove_selected", "Remove"),
         Binding("p", "preview_selected", "Preview"),
         Binding("d", "dropin", "Drop-in DOI"),
+        Binding("t", "transforms", "Transforms"),
         Binding("f5", "scan", "Refresh"),
         Binding("q", "quit", "Quit"),
     ]
 
-    def __init__(self, rdmo_app: Path | None = None, dry_run: bool = False, **kwargs):
+    def __init__(self, rdmo_app: Path | None = None, dry_run: bool = False,
+                 transform_roots: list[Path] | None = None, **kwargs):
         super().__init__(**kwargs)
         self.dry_run = dry_run
+        self.transform_roots = transform_roots
         self._installed_state: dict[str, bool] = {}
         self.conn: RdmoConnection
         if dry_run:
@@ -389,8 +441,8 @@ class QuestionaryApp(App):
                 key=variant.key,
             )
         self.query_one("#status", Static).update(
-            "Enter: add · r: remove · p: preview · d: drop-in DOI · F5: refresh "
-            "· q: quit "
+            "Enter: add · r: remove · p: preview · d: drop-in DOI · "
+            "t: transforms · F5: refresh · q: quit "
             "(instance: " + str(getattr(self.conn, "rdmo_app", "dry-run")) + ")"
         )
 
@@ -441,6 +493,12 @@ class QuestionaryApp(App):
         key = self._selected_key()
         if key:
             self.push_screen(PreviewScreen(get_variant(key)))
+
+    def action_transforms(self) -> None:
+        """Open the transformation registry view (FEAT-015)."""
+        roots = self.transform_roots if self.transform_roots is not None \
+            else default_roots()
+        self.push_screen(TransformsScreen(discover(roots), roots))
 
     def action_dropin(self) -> None:
         """Open the DOI drop-in screen over the installed catalogs."""

@@ -14,6 +14,8 @@ Subcommands:
 * ``add-project [doi]`` — drop a DOI into a catalog: feasibility evaluation,
   verdict and — unless ``--dry-run`` — project creation (values, owner,
   XML export via ``rdmo_questionary_tui.creation``).
+* ``transforms``    — list the linkml-map transformation specifications the
+  registry discovers in the declared roots (FEAT-015, read-only).
 * ``tui``          — launch the interactive Textual terminal UI.
 """
 
@@ -36,6 +38,7 @@ from .dropin import (
 )
 from .doi_plan import DEFAULT_DOI
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
+from .transform_registry import default_roots, discover
 from .variants import all_variants, get_variant
 
 #: RDMO's questionary catalog is what ``list`` reports on: which variant shells
@@ -201,6 +204,19 @@ def _resolve_catalog(conn: RdmoConnection, catalog: str | None,
     return resolve_catalog(conn, None)
 
 
+def cmd_transforms(args: argparse.Namespace) -> int:
+    """List the linkml-map transformation specifications the registry finds
+    in the declared roots (FEAT-015 / CF2-012) — read-only, no RDMO needed."""
+    roots = [Path(r) for r in args.root] if args.root else default_roots()
+    result = discover(roots)
+    print("Transformation registry (linkml-map specs):")
+    for root in roots:
+        print(f"  root: {root}")
+    print()
+    print(result.render())
+    return 1 if result.errors else 0
+
+
 def cmd_tui(args: argparse.Namespace) -> int:
     from .tui import QuestionaryApp
 
@@ -271,6 +287,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="where to write the project XML export (default: "
         "infrastructure/fixtures/rdmo/doi-<doi>.<variant>.project.xml)")
     p_add_project.set_defaults(func=cmd_add_project)
+
+    p_transforms = sub.add_parser(
+        "transforms",
+        help="List discovered linkml-map transformation specifications "
+        "(FEAT-015). Read-only, no RDMO instance needed.")
+    p_transforms.add_argument(
+        "-r", "--root", action="append", default=None,
+        help="root folder to scan (repeatable; default: ./transformations "
+        "plus EDO_TRANSFORMATIONS_ROOTS)")
+    p_transforms.set_defaults(func=cmd_transforms)
 
     p_tui = sub.add_parser("tui", help="Launch the interactive Textual UI.")
     p_tui.set_defaults(func=cmd_tui)
