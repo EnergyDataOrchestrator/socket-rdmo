@@ -17,7 +17,9 @@ Auto-skipped without an RDMO instance; run with the instance Python:
         tests/test_live_trace.py -m live
 
 Optional: point `RDMO_UI_JSON` at a UI-downloaded export to additionally
-assert byte-identity with the offline render.
+assert byte-identity with the offline render. Point `RDMO_REPORT_DIR` at a
+directory to regenerate the validation artifacts (ground truth, render,
+`validation-report.md`) — the output of the former standalone validator.
 """
 
 import json
@@ -178,3 +180,168 @@ def test_ui_export_identity_if_available(document):
     ui_obj = json.loads(Path(ui_file).read_text(encoding="utf-8"))
     assert {"dmp": document} == ui_obj, (
         "UI export differs from the offline render — redeploy and re-download")
+
+
+# ---------------------------------------------------------------------------
+# optional: artifact regeneration (the former standalone validator's output)
+# ---------------------------------------------------------------------------
+
+def test_write_report_artifacts_if_requested(document, ground_truth, rows,
+                                             project):
+    """With ``RDMO_REPORT_DIR`` set, regenerate the validation artifacts:
+
+    ``ground-truth-answers.json`` (fresh answer dump), ``render.json``
+    (offline plugin render) and ``validation-report.md`` (trace matrix,
+    candidate gaps, structural checks). The UI comparison result is recorded
+    in the report when ``RDMO_UI_JSON`` is also set.
+    """
+    out_dir = os.environ.get("RDMO_REPORT_DIR")
+    if not out_dir:
+        pytest.skip("RDMO_REPORT_DIR not set — artifacts not written")
+
+    from rdmo_madmp_exporter.mapping import load_mapping
+    from rdmo_madmp_exporter.traceability import (export_gaps, render_report)
+    from rdmo_madmp_exporter.validation import structural_checks
+
+    mapping = load_mapping()
+    option_map_keys = {
+        key
+        for option_map in mapping.get("options", {}).values()
+        if isinstance(option_map, dict)
+        for key in option_map
+    }
+    gaps = export_gaps(document, ground_truth, rows, option_map_keys)
+    checks = structural_checks({"dmp": document})
+
+    ui_file = os.environ.get("RDMO_UI_JSON")
+    ui_identity = "not compared"
+    if ui_file:
+        ui_obj = json.loads(Path(ui_file).read_text(encoding="utf-8"))
+        ui_identity = ("IDENTICAL" if ui_obj == {"dmp": document}
+                       else "DIFFERENT")
+
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    rendered = {"dmp": document}
+    from django.utils import timezone
+    (out / "ground-truth-answers.json").write_text(
+        json.dumps(ground_truth, ensure_ascii=False, indent=2, default=str),
+        encoding="utf-8")
+    (out / "render.json").write_text(
+        json.dumps(rendered, ensure_ascii=False, indent=2, default=str),
+        encoding="utf-8")
+    (out / "validation-report.md").write_text(
+        render_report(run_stamp=timezone.now().isoformat(),
+                      project_id=ground_truth["project_id"],
+                      project_title=ground_truth["project_title"],
+                      rows=rows, gaps=gaps, checks=checks,
+                      ui_identity=ui_identity),
+        encoding="utf-8")
+    print(f"artifacts written to {out}")
+
+
+def test_write_report_from_archived_answers_if_requested(django_ready):
+    """With ``RDMO_GROUND_TRUTH_JSON`` + ``RDMO_REPORT_DIR`` set, validate the
+    archived answers of a walkthrough project against the *current* catalog
+    and *current* mapping spec:
+
+    - render: offline ``MaDMPRenderer`` over the archived answers
+      (the project record itself is mocked — only answers are archived)
+    - trace matrix: archived ``answered_values`` + live ``attribute_exists``
+    - output: the same three artifacts as the live-seed mode
+
+    This is the Group-6 regeneration path: the walkthrough project
+    ("Measurement_02") no longer exists in the dev instance, but its answers
+    are archived in the vault, so the candidate-gap list can be recomputed
+    with the current mapping decisions.
+    """
+    gt_file = os.environ.get("RDMO_GROUND_TRUTH_JSON")
+    out_dir = os.environ.get("RDMO_REPORT_DIR")
+    if not gt_file or not out_dir:
+        pytest.skip("RDMO_GROUND_TRUTH_JSON / RDMO_REPORT_DIR not set — "
+                    "archived-answers mode not requested")
+
+    from rdmo.domain.models import Attribute
+
+    from fakes import FakeExport, FakeOption, FakeProject, FakeTraceExport, FakeValue
+    from rdmo_madmp_exporter.mapping import load_mapping
+    from rdmo_madmp_exporter.renderer import MaDMPRenderer
+    from rdmo_madmp_exporter.traceability import (export_gaps, render_report,
+                                                  trace_matrix)
+    from rdmo_madmp_exporter.validation import structural_checks
+
+    ground_truth = json.loads(Path(gt_file).read_text(encoding="utf-8"))
+    answers = ground_truth["answers"]
+    title = ground_truth.get("project_title", "(archived project)")
+
+    renderer = MaDMPRenderer(
+        load_mapping(),
+        FakeExport(answers, FakeProject(title=title, description="")))
+    # the fresh render contains dt.date objects (get_timestamp); the trace
+    # matrix and the artifacts need plain JSON values, so normalize here
+    document = json.loads(json.dumps(renderer.get_dmp(), default=str))
+
+    values_by_path: dict[str, list] = {}
+    for row in answers:
+        if row.get("text"):
+            values_by_path.setdefault(row["attribute"], []).append(FakeValue(
+                attribute=row["attribute"],
+                set_index=row.get("set_index", 0),
+                collection_index=row.get("collection_index", 0),
+                text=row["text"],
+                value=row.get("value"),
+                option=FakeOption(uri_path=row.get("option")),
+            ))
+
+    class _LiveCatalog:
+        @staticmethod
+        def attribute_exists(path):
+            return Attribute.objects.filter(path=path).exists()
+
+        @staticmethod
+        def answered_values(_project, path):
+            return values_by_path.get(path, [])
+
+    export = FakeTraceExport(answers,
+                             project=FakeProject(title=title, description=""))
+    rows = trace_matrix(export, document, load_mapping(),
+                        attribute_exists=_LiveCatalog.attribute_exists,
+                        answered_values=_LiveCatalog.answered_values)
+
+    mapping = load_mapping()
+    option_map_keys = {
+        key
+        for option_map in mapping.get("options", {}).values()
+        if isinstance(option_map, dict)
+        for key in option_map
+    }
+    gaps = export_gaps(document, ground_truth, rows, option_map_keys)
+    checks = structural_checks({"dmp": document})
+
+    ui_identity = "not compared"
+    ui_file = os.environ.get("RDMO_UI_JSON")
+    if ui_file:
+        ui_obj = json.loads(Path(ui_file).read_text(encoding="utf-8"))
+        ui_identity = ("IDENTICAL" if ui_obj == {"dmp": document}
+                       else "DIFFERENT")
+
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    rendered = {"dmp": document}
+    (out / "ground-truth-answers.json").write_text(
+        json.dumps(ground_truth, ensure_ascii=False, indent=2, default=str),
+        encoding="utf-8")
+    (out / "render.json").write_text(
+        json.dumps(rendered, ensure_ascii=False, indent=2, default=str),
+        encoding="utf-8")
+    from django.utils import timezone
+    run_stamp = timezone.now().isoformat()
+    (out / "validation-report.md").write_text(
+        render_report(run_stamp=run_stamp,
+                      project_id=ground_truth.get("project_id", "?"),
+                      project_title=title, rows=rows, gaps=gaps,
+                      checks=checks, ui_identity=ui_identity,
+                      note="answers archived from the walkthrough project; "
+                           "render + catalog existence are current"),
+        encoding="utf-8")
+    print(f"artifacts written to {out}")

@@ -23,6 +23,9 @@ import datetime as dt
 from collections import defaultdict
 from dataclasses import dataclass, field
 
+from rdmo_madmp_exporter.mapping import load_mapping
+from rdmo_madmp_exporter.renderer import MaDMPRenderer
+
 
 @dataclass
 class FakeOption:
@@ -89,9 +92,13 @@ class FakeExport:
     # RDMO Export helper contract
     # ------------------------------------------------------------------
 
-    def _lookup(self, attribute, set_index=0):
+    def _lookup(self, attribute, set_index=0, collection_index=None):
+        # collection_index=None keeps the legacy "first row of the set" behaviour;
+        # an explicit index selects the collection element (needed for the
+        # dataset/metadata collection, CF1-009-T05)
         for value in self._values.get(attribute, []):
-            if value.set_index == set_index:
+            if value.set_index == set_index and (
+                    collection_index is None or value.collection_index == collection_index):
                 return value
         return None
 
@@ -122,7 +129,8 @@ class FakeExport:
         return dt.date.fromisoformat(str(value.text)[:10])
 
     def get_value(self, attribute, set_prefix="", set_index=0, collection_index=0):
-        return self._lookup(attribute, set_index=set_index)
+        return self._lookup(attribute, set_index=set_index,
+                            collection_index=collection_index)
 
     def get_option(self, option_map, attribute, set_prefix="", set_index=0,
                    collection_index=0, default=None):
@@ -136,3 +144,24 @@ class FakeExport:
         for value in self._values.get(attribute, []):
             elements.append(FakeSetElement(set_index=value.set_index, text=value.text))
         return elements
+
+
+class FakeTraceExport:
+    """Just enough surface for ``trace_matrix``: .project + resolve/resolve_option.
+
+    Like the real adapter (`MaDMPExportMixin`), resolve/resolve_option delegate
+    to a `MaDMPRenderer` over the FakeExport provider — this is what makes the
+    named option maps (e.g. `license_ref_options`) resolve identically to the
+    live run.
+    """
+
+    def __init__(self, answers, project=None):
+        self.project = project or FakeProject()
+        self.provider = FakeExport(answers, project=project)
+        self._renderer = MaDMPRenderer(load_mapping(), self.provider)
+
+    def resolve(self, spec, set_index=0):
+        return self._renderer.resolve(spec, set_index=set_index)
+
+    def resolve_option(self, spec, set_index=0):
+        return self._renderer.resolve_option(spec, set_index=set_index)
