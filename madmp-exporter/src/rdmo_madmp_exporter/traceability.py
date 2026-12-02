@@ -66,17 +66,29 @@ def _get_rdmo_providers():
 
 
 def person_paths(spec):
-    """Expand a person spec (base_attribute) into the (slot, path, option_map) leaves."""
+    """Expand a person spec (base_attribute) into the (slot, path, option_map) leaves.
+
+    ``base_attribute`` may be a single path or a list of candidate paths (the
+    contact spec falls back from the catalog's data_management questions to
+    project/coordination for DOI-based projects); every candidate is traced so
+    the fallback answers show up as OK instead of as phantom gaps
+    (CF1-009-T05, register #24).
+    """
     base = spec["base_attribute"]
+    candidates = base if isinstance(base, list) else [base]
     name_suffix = spec.get("name_suffix", "name")
     mbox_suffix = spec.get("mbox_suffix", "mbox")
     identifier_suffix = spec.get("identifier_suffix", "identifier")
-    return [
-        ("name", f"{base}/{name_suffix}", None),
-        ("mbox", f"{base}/{mbox_suffix}", None),
-        ("identifier", f"{base}/{identifier_suffix}", None),
-        ("identifier_type", f"{base}/{identifier_suffix}_type", "person_id_type_options"),
-    ]
+    rows = []
+    for candidate in candidates:
+        rows.extend([
+            ("name", f"{candidate}/{name_suffix}", None),
+            ("mbox", f"{candidate}/{mbox_suffix}", None),
+            ("identifier", f"{candidate}/{identifier_suffix}", None),
+            ("identifier_type", f"{candidate}/{identifier_suffix}_type",
+             "person_id_type_options"),
+        ])
+    return rows
 
 
 def trace_matrix(export, dmp, mapping,
@@ -197,6 +209,24 @@ def trace_matrix(export, dmp, mapping,
     for i, spec in enumerate(dmp_spec.get("cost", [])):
         row(f"dmp/cost[{i}] \"{spec.get('title')}\"", "cost", spec.get("attribute"))
 
+    # funding (CF1-009-T05, register #24): the funder leaves were exported
+    # all along but not traced — the missing trace rows made the answered
+    # funder/{id,name} values look like export gaps
+    funding_spec = dmp_spec.get("funding") or {}
+    funder_spec = funding_spec.get("funder") or {}
+    funder_name = funder_spec.get("name") or {}
+    if "attribute" in funder_name:
+        row("dmp/funding/funder/name", "attribute", funder_name["attribute"])
+    funder_id = funder_spec.get("funder_id") or {}
+    funder_id_identifier = funder_id.get("identifier") or {}
+    if "attribute" in funder_id_identifier:
+        row("dmp/funding/funder/funder_id/identifier", "attribute",
+            funder_id_identifier["attribute"])
+    funder_id_type = funder_id.get("type") or {}
+    if "attribute" in funder_id_type:
+        row("dmp/funding/funder/funder_id/type", "attribute-option",
+            funder_id_type["attribute"], funder_id_type.get("options"))
+
     # dmp_id identifier spec — generated (no catalog path; gap register #6)
     dmp_id_spec = dmp_spec.get("dmp_id") or {}
     dmp_id_out = dmp.get("dmp_id") or {}
@@ -253,6 +283,48 @@ def trace_matrix(export, dmp, mapping,
             for i, sub in enumerate(spec):
                 row(f"dataset/fields/{name}[{i}] \"{sub.get('title')}\"",
                     "attribute", sub.get("attribute"))
+        elif name == "metadata":
+            # collection question: one trace row per answered collection
+            # element (CF1-009-T03, register #22); resolve() cannot address
+            # collection_index, so the rows are hand-rolled like the template
+            # rows above
+            path = spec.get("attribute")
+            exists = attribute_exists(path) if path else False
+            values = answered(path)
+            for i, v in enumerate(values):
+                if not v.text:
+                    continue
+                present = v.text in dmp_text
+                rows.append({
+                    "mapping_location": f"dataset/fields/metadata[{i}]",
+                    "kind": "attribute (collection)",
+                    "label": "",
+                    "rdmo_path": path,
+                    "option_map": "",
+                    "in_catalog": exists,
+                    "answered": True,
+                    "answer_texts": [v.text],
+                    "answer_option_uris": [],
+                    "resolved": v.text,
+                    "in_output": present,
+                    "status": "OK" if present else "NOT-IN-OUTPUT",
+                })
+            # unanswered or empty collection: one explicit row for visibility
+            if not any(v.text for v in values):
+                rows.append({
+                    "mapping_location": "dataset/fields/metadata",
+                    "kind": "attribute (collection)",
+                    "label": "",
+                    "rdmo_path": path,
+                    "option_map": "",
+                    "in_catalog": exists,
+                    "answered": bool(values),
+                    "answer_texts": [v.text for v in values if v.text][:5],
+                    "answer_option_uris": [],
+                    "resolved": None,
+                    "in_output": False,
+                    "status": "NOT-ANSWERED" if not values else "RESOLVED-EMPTY",
+                })
         elif isinstance(spec, dict):
             row(f"dataset/fields/{name}", "attribute-option",
                 spec.get("attribute"), spec.get("options"), leaf=spec)
@@ -273,6 +345,13 @@ def trace_matrix(export, dmp, mapping,
             row(f"dataset/fields/distribution/{phase}/{name}",
                 "attribute-option", spec.get("attribute"), spec.get("options"),
                 leaf=spec)
+            # the after-host fallback candidate gets its own trace row
+            # (CF1-009-T04, register #24)
+            fallback = (spec.get("fallback") or {}) if isinstance(spec, dict) else {}
+            if "attribute" in fallback:
+                row(f"dataset/fields/distribution/{phase}/{name}/fallback",
+                    "attribute-option", fallback.get("attribute"),
+                    fallback.get("options"), leaf=fallback)
 
     return rows
 

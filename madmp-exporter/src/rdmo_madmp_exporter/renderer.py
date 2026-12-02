@@ -408,6 +408,13 @@ class MaDMPRenderer:
         if dmp_format:
             distribution_during["format"] = dmp_format
 
+        # dmp/dataset/distribution[during]/host (CF1-009-T02, register #19):
+        # the storage-type answer (e.g. "GitLab.") becomes the during-project
+        # host title; the bespoke baseline exported it nowhere before T05
+        host_title = self.resolve(during_spec.get("host"), set_index)
+        if host_title:
+            distribution_during["host"] = {"title": host_title}
+
         if distribution_during:
             dmp_dataset["distribution"].append({
                 "title": during_spec.get("title", "Storage during the project"),
@@ -428,9 +435,22 @@ class MaDMPRenderer:
         if pid_system:
             distribution_after["pid_system"] = pid_system
 
-        host_title = self.resolve(after_spec.get("host"), set_index)
+        # dmp/dataset/distribution[after]/host (CF1-009-T02/T04, register #19/#24):
+        # first candidate preservation/repository, fallback sharing/repository
+        # (the published-platform answer, e.g. "OpenEnergy Platform")
+        host_spec = after_spec.get("host") or {}
+        host_title = self.resolve(host_spec, set_index)
+        if not host_title and host_spec.get("fallback"):
+            host_title = self.resolve(host_spec["fallback"], set_index)
         if host_title:
             distribution_after["host"] = {"title": host_title}
+
+        # dmp/dataset/distribution[after]/access_url (CF1-009-T03, register #21):
+        # where the published dataset is retrievable (the dataset/uri answer);
+        # the bespoke baseline filled only the during access_url before T05
+        access_url_after = self.resolve(after_spec.get("access_url"), set_index)
+        if access_url_after:
+            distribution_after["access_url"] = access_url_after
 
         license_ref = self.resolve_option(after_spec.get("license_ref"), set_index)
         if license_ref:
@@ -447,6 +467,16 @@ class MaDMPRenderer:
                 "title": after_spec.get("title", "Preservation after the project"),
                 **distribution_after,
             })
+
+        # dmp/dataset/metadata (CF1-009-T03, register #22): one entry per
+        # answered collection element of the metadata/standards question
+        metadata_spec = fields.get("metadata")
+        if metadata_spec:
+            for value in self.provider.get_values(metadata_spec.get("attribute"),
+                                                  set_index=set_index):
+                if value.text:
+                    dmp_dataset["metadata"].append(
+                        {"metadata_standard_id": value.text})
 
         # dmp/dataset/issued
         issued = self.resolve(fields.get("issued"), set_index)

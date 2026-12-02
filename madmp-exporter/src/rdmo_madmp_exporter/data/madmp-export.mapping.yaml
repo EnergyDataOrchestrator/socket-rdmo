@@ -294,6 +294,12 @@ dataset:
       fallback_identifier:
         attribute: project/dataset/id
 
+    # dmp/dataset/metadata — one entry per answered collection element of the
+    # metadata/standards question (CF1-009-T03, register #22; maDMP 1.2
+    # dataset/metadata/metadata_standard_id)
+    metadata:
+      attribute: project/dataset/metadata/standards
+
     # Two distributions are rendered per dataset, as in the RDA maDMP common
     # standard: storage during the project and preservation afterwards. The
     # post-project data_access is derived in code: open iff the during-project
@@ -301,6 +307,9 @@ dataset:
     distribution:
       during:
         title: Storage during the project
+        host:
+          attribute: project/dataset/storage/type
+          extract: value                          # CF1-009-T02 (register #19)
         access_url:
           attribute: project/dataset/storage/uri
         data_access:
@@ -314,12 +323,19 @@ dataset:
         certified_with:
           attribute: project/dataset/preservation/certification
           options: certified_with_options
+          default: ''                             # yesno widget, no optionset: '0' (no)
+                                                  # -> empty certified_with; register #12/#25
         pid_system:
           attribute: project/dataset/pids/system          # maDMP example catalog only
           options: pid_system_options
         host:
           attribute: project/dataset/preservation/repository
           extract: value
+          fallback:
+            attribute: project/dataset/sharing/repository
+            extract: value                        # CF1-009-T04 (register #24)
+        access_url:
+          attribute: project/dataset/uri          # CF1-009-T03 (register #21)
         license_ref:
           attribute: project/dataset/sharing/conditions
           options: license_ref_options

@@ -172,16 +172,23 @@ def test_export_gaps_classifies_mapped_vs_unmapped(answers, dmp, catalog):
         for key in option_map
     }
     ground_truth = {"answers": [
+        # CF1-009-T05 (register #24): the contact person spec falls back to
+        # project/coordination/name, so the answer is traced (and exported as
+        # dmp/contact.name) — it is NOT a candidate gap anymore
         {"attribute": "project/coordination/name", "set_index": 0,
          "text": "someone@example.org", "option": None},
         {"attribute": "project/dataset/sharing/conditions", "set_index": 0,
          "text": "CC-BY-4.0", "option": "cc_by_4"},
+        # an attribute that is neither mapped nor traced
+        {"attribute": "project/dataset/some/other_question", "set_index": 0,
+         "text": "unmapped value", "option": None},
     ]}
     gaps = export_gaps(dmp, ground_truth, rows, option_map_keys)
     by_attribute = {g["attribute"]: g for g in gaps}
-    assert "no mapping spec" in by_attribute["project/coordination/name"]["note"]
+    assert "project/coordination/name" not in by_attribute
     gap = by_attribute["project/dataset/sharing/conditions"]
     assert gap["note"].startswith("MAPPED-BUT-MISSING-IN-OUTPUT")
+    assert "no mapping spec" in by_attribute["project/dataset/some/other_question"]["note"]
 
 
 def test_export_gaps_skips_exported_and_empty_answers(answers, dmp, catalog):

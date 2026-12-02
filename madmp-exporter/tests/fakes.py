@@ -92,9 +92,13 @@ class FakeExport:
     # RDMO Export helper contract
     # ------------------------------------------------------------------
 
-    def _lookup(self, attribute, set_index=0):
+    def _lookup(self, attribute, set_index=0, collection_index=None):
+        # collection_index=None keeps the legacy "first row of the set" behaviour;
+        # an explicit index selects the collection element (needed for the
+        # dataset/metadata collection, CF1-009-T05)
         for value in self._values.get(attribute, []):
-            if value.set_index == set_index:
+            if value.set_index == set_index and (
+                    collection_index is None or value.collection_index == collection_index):
                 return value
         return None
 
@@ -125,7 +129,8 @@ class FakeExport:
         return dt.date.fromisoformat(str(value.text)[:10])
 
     def get_value(self, attribute, set_prefix="", set_index=0, collection_index=0):
-        return self._lookup(attribute, set_index=set_index)
+        return self._lookup(attribute, set_index=set_index,
+                            collection_index=collection_index)
 
     def get_option(self, option_map, attribute, set_prefix="", set_index=0,
                    collection_index=0, default=None):
