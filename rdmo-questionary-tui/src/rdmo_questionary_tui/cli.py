@@ -16,6 +16,10 @@ Subcommands:
   XML export via ``rdmo_questionary_tui.creation``).
 * ``transforms``    — list the linkml-map transformation specifications the
   registry discovers in the declared roots (FEAT-015, read-only).
+* ``transform-run`` — execute one spec (path or registry key) under explicit
+  engine selection + parameters (``--engine auto|bespoke|linkml-map``,
+  ``--sections``, ``--no-currency-cv``) against an answers JSON dump
+  (FEAT-015 / CF2-012-T03-S04; outer env only).
 * ``seed-project``  — ensure the shared seed project exists on the instance
   (idempotent, located by title; ``testing/rdmo/seed_project.py`` via
   ``rdmo_questionary_tui.seed``).
@@ -48,6 +52,12 @@ from .doi_plan import DEFAULT_DOI
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
 from .seed import DEFAULT_TITLE, DEFAULT_XML, seed_project, seed_payload
 from .transform_registry import default_roots, discover
+from .transformation_run import (
+    EngineParams,
+    SpecNotFoundError,
+    resolve_spec,
+    run_report,
+)
 from .variants import all_variants, get_variant
 
 #: RDMO's questionary catalog is what ``list`` reports on: which variant shells
@@ -295,6 +305,37 @@ def cmd_tui(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_transform_run(args: argparse.Namespace) -> int:
+    """Execute a transformation spec (path or registry key) under explicit
+    engine selection + parameters (FEAT-015 / CF2-012-T03-S04). Loud on
+    every error; prints the per-section engine attribution + document."""
+    try:
+        spec = resolve_spec(args.spec, [Path(r) for r in args.root]
+                            if args.root else None)
+    except SpecNotFoundError as exc:
+        print(f"ERROR: {exc}")
+        return EXIT_ERROR
+    data = json.loads(Path(args.source).read_text(encoding="utf-8"))
+    rows = data["answers"] if isinstance(data, dict) else data
+    params = EngineParams(
+        engine=args.engine,
+        sections=args.sections.split(",") if args.sections else None,
+        apply_currency_cv=not args.no_currency_cv,
+    )
+    try:
+        report = run_report(spec, rows, params)
+    except Exception as exc:  # loud: TransformationError taxonomy + engine errors
+        print(f"ERROR: {exc}")
+        return EXIT_ERROR
+    print(f"spec: {report['spec']}")
+    print(f"engine: {report['engine']}")
+    print(f"params: {report['params']}")
+    for section, engine in report["sections"].items():
+        print(f"  section {section}: engine {engine}")
+    print(json.dumps(report["document"], indent=2, default=str))
+    return EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rdmo-questionary-tui",
@@ -367,6 +408,33 @@ def build_parser() -> argparse.ArgumentParser:
         help="root folder to scan (repeatable; default: ./transformations "
         "plus EDO_TRANSFORMATIONS_ROOTS)")
     p_transforms.set_defaults(func=cmd_transforms)
+
+    p_transform_run = sub.add_parser(
+        "transform-run",
+        help="Execute a transformation spec under explicit engine selection "
+        "+ parameters (FEAT-015 / CF2-012-T03-S04). Outer env only "
+        "(linkml-map); no RDMO instance needed.")
+    p_transform_run.add_argument(
+        "spec", help="spec file path OR registry key (see `transforms`)")
+    p_transform_run.add_argument(
+        "--source", required=True,
+        help="answers JSON dump (ground-truth format: {answers: [...]})")
+    p_transform_run.add_argument(
+        "--engine", choices=["auto", "bespoke", "linkml-map"], default="auto",
+        help="engine selection (default: auto = sniff the spec kind; a "
+        "mismatch fails loudly)")
+    p_transform_run.add_argument(
+        "--sections", default=None,
+        help="comma-separated section subset (default: all producible)")
+    p_transform_run.add_argument(
+        "--no-currency-cv", action="store_true",
+        help="keep RAW linkml currency codes (skip the driver-side ISO 4217 "
+        "CV filter — the evaluation signal)")
+    p_transform_run.add_argument(
+        "-r", "--root", action="append", default=None,
+        help="registry root for key resolution (repeatable; only needed "
+        "when SPEC is a registry key)")
+    p_transform_run.set_defaults(func=cmd_transform_run)
 
     p_seed = sub.add_parser(
         "seed-project",

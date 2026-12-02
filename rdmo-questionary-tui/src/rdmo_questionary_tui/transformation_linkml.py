@@ -168,7 +168,11 @@ class LinkmlMapTransformation(Transformation):
         source = Path(path)
         # loud validation through the registry's discovery loader
         result = discover([source.parent])
-        match = [s for s in result.specs if s.path == source.resolve()]
+        # discover() returns paths relative to the root when the root is
+        # relative (CLI registry-key resolution) — compare resolved on BOTH
+        # sides so the match is cwd-independent
+        match = [s for s in result.specs
+                 if s.path.resolve() == source.resolve()]
         if not match:
             reasons = "; ".join(e.reason for e in result.errors) or "not found"
             raise TransformationError(
