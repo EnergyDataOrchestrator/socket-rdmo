@@ -31,6 +31,7 @@ from typing import Any, Callable
 
 import yaml
 
+import rdmo_madmp_exporter
 from .mapping import load_mapping
 from .renderer import MaDMPRenderer
 
@@ -184,6 +185,19 @@ class BespokeTransformation(Transformation):
     def from_spec(cls, path: str | Path) -> "BespokeTransformation":
         # load_mapping() carries the grammar's validation (loud errors).
         return cls(load_mapping(path), Path(path))
+
+    @classmethod
+    def from_bundled(cls) -> "BespokeTransformation":
+        """Load the packaged ``data/madmp-export.mapping.yaml``.
+
+        Single source of truth since the vault seed
+        (``07_Fragments/scripts/dmp/03_P03_S03_madmp-export.mapping.yaml``)
+        was deleted 2026-12-03. Used as the explicit fallback engine by the
+        linkml-map interpreter (CF2-012-T03-S03).
+        """
+        path = (Path(rdmo_madmp_exporter.__file__).parent
+                / "data" / "madmp-export.mapping.yaml")
+        return cls(load_mapping(path), path)
 
     @classmethod
     def from_mapping(cls, mapping: dict) -> "BespokeTransformation":

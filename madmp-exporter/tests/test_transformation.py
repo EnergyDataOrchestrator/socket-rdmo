@@ -103,6 +103,17 @@ def test_available_engines_contains_bespoke():
     assert "bespoke" in available_engines()
 
 
+def test_from_bundled(provider):
+    """from_bundled() loads the packaged mapping — the explicit fallback
+    engine the linkml-map interpreter uses (CF2-012-T03-S03)."""
+    engine = BespokeTransformation.from_bundled()
+    assert isinstance(engine, BespokeTransformation)
+    assert engine.engine == "bespoke"
+    assert engine.spec_path == BESPOKE_MAP
+    assert engine.transform(provider) == MaDMPRenderer(
+        load_mapping(), provider).get_dmp()
+
+
 def test_sections_filter(provider):
     engine = BespokeTransformation.from_mapping(load_mapping())
     cost_only = engine.transform(provider, sections=["cost"])
