@@ -20,6 +20,10 @@ Subcommands:
   engine selection + parameters (``--engine auto|bespoke|linkml-map``,
   ``--sections``, ``--no-currency-cv``) against an answers JSON dump
   (FEAT-015 / CF2-012-T03-S04; outer env only).
+* ``transform-eval`` — headless evaluation harness: run the spec(s) (plus
+  the bundled bespoke baseline for a single linkml-map spec) over a source
+  and report the parity matrix + wall-clock timings (FEAT-015 /
+  CF2-012-T03-S05; outer env only).
 * ``seed-project``  — ensure the shared seed project exists on the instance
   (idempotent, located by title; ``testing/rdmo/seed_project.py`` via
   ``rdmo_questionary_tui.seed``).
@@ -52,6 +56,7 @@ from .doi_plan import DEFAULT_DOI
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
 from .seed import DEFAULT_TITLE, DEFAULT_XML, seed_project, seed_payload
 from .transform_registry import default_roots, discover
+from .transformation_eval import EvalSource, default_cases, evaluate, render_report
 from .transformation_run import (
     EngineParams,
     SpecNotFoundError,
@@ -336,6 +341,31 @@ def cmd_transform_run(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_transform_eval(args: argparse.Namespace) -> int:
+    """Headless evaluation harness (FEAT-015 / CF2-012-T03-S05): run the
+    given spec(s) — plus the bundled bespoke baseline when a single
+    linkml-map spec is given — over the source, print the parity matrix +
+    timings (human table, or JSON with --json)."""
+    data = json.loads(Path(args.source).read_text(encoding="utf-8"))
+    rows = data["answers"] if isinstance(data, dict) else data
+    try:
+        cases = default_cases(
+            args.spec, engine=args.engine,
+            sections=args.sections.split(",") if args.sections else None,
+            apply_currency_cv=not args.no_currency_cv)
+        report = evaluate(cases, [EvalSource(label=args.source_label,
+                                             rows=rows)],
+                          repeats=args.repeats)
+    except Exception as exc:  # loud: the TransformationError taxonomy
+        print(f"ERROR: {exc}")
+        return EXIT_ERROR
+    if args.json:
+        print(report.to_json())
+    else:
+        print(render_report(report))
+    return EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rdmo-questionary-tui",
@@ -435,6 +465,38 @@ def build_parser() -> argparse.ArgumentParser:
         help="registry root for key resolution (repeatable; only needed "
         "when SPEC is a registry key)")
     p_transform_run.set_defaults(func=cmd_transform_run)
+
+    p_transform_eval = sub.add_parser(
+        "transform-eval",
+        help="Headless evaluation harness: parity matrix + timings across "
+        "engines/parameters (FEAT-015 / CF2-012-T03-S05). Outer env only; "
+        "no RDMO instance needed.")
+    p_transform_eval.add_argument(
+        "spec", nargs="+",
+        help="spec file path(s)/registry key(s) to evaluate; with a single "
+        "linkml-map spec the bundled bespoke mapping is added as baseline")
+    p_transform_eval.add_argument(
+        "--source", required=True,
+        help="answers JSON dump (ground-truth format: {answers: [...]})")
+    p_transform_eval.add_argument(
+        "--engine", choices=["auto", "bespoke", "linkml-map"], default="auto")
+    p_transform_eval.add_argument(
+        "--sections", default=None,
+        help="comma-separated section subset (default: all producible)")
+    p_transform_eval.add_argument(
+        "--no-currency-cv", action="store_true",
+        help="run the linkml engine WITHOUT the driver-side ISO 4217 CV "
+        "filter (the comparison still normalises CV-equivalently)")
+    p_transform_eval.add_argument(
+        "--repeats", type=int, default=3,
+        help="timing repetitions per case (default: 3; min/mean reported)")
+    p_transform_eval.add_argument(
+        "--source-label", default="seed",
+        help="label for the source in the report (default: seed)")
+    p_transform_eval.add_argument(
+        "--json", action="store_true",
+        help="machine-readable JSON report instead of the human table")
+    p_transform_eval.set_defaults(func=cmd_transform_eval)
 
     p_seed = sub.add_parser(
         "seed-project",
