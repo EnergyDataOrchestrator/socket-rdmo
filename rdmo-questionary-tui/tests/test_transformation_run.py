@@ -9,7 +9,6 @@ live RDMO, no Django.
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 
 import pytest
@@ -17,13 +16,6 @@ import pytest
 PKG_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = PKG_ROOT.parents[2]
 
-# FakeExport (the canonical bespoke provider mock) lives in the exporter's
-# tests — reuse it (same drift guard as the S03 test module).
-EXPORTER_TESTS = REPO_ROOT / "components" / "socket-rdmo" / "madmp-exporter" / "tests"
-if str(EXPORTER_TESTS) not in sys.path:
-    sys.path.insert(0, str(EXPORTER_TESTS))
-
-from fakes import FakeExport  # noqa: E402
 import rdmo_madmp_exporter.transformation as exporter_transformation  # noqa: E402
 from rdmo_madmp_exporter.transformation import (  # noqa: E402
     BespokeTransformation,

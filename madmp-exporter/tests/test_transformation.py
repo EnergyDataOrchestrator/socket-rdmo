@@ -137,5 +137,6 @@ def test_sections_metadata_superset_of_render(provider):
 
 
 def test_is_abstract():
+    # deliberate instantiation of the ABC to prove it raises TypeError
     with pytest.raises(TypeError):
-        Transformation()  # abstract base cannot be instantiated
+        Transformation()  # type: ignore[abstract]  # abstract base cannot be instantiated

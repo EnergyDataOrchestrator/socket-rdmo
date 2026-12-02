@@ -126,8 +126,6 @@ def discover(roots: list[Path] | None = None) -> DiscoveryResult:
     like a spec but does not validate becomes a loud :class:`SpecError`.
     Unreadable/unparsable files are skipped *with* an error record as well.
     """
-    import yaml
-
     result = DiscoveryResult()
     roots = roots if roots is not None else default_roots()
     seen: set[Path] = set()

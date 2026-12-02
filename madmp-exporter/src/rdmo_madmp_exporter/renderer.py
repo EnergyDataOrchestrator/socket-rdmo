@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import uuid
 from collections import defaultdict
+from typing import Any
 
 
 class MaDMPRenderer:
@@ -146,6 +147,7 @@ class MaDMPRenderer:
 
     def resolve_identifier(self, spec: dict | None, set_index: int = 0):
         """Resolve an `{identifier, type, fallback_identifier}` spec."""
+        spec = spec or {}
         identifier = self.resolve(spec.get("identifier"), set_index=set_index)
         if identifier:
             return {
@@ -167,7 +169,7 @@ class MaDMPRenderer:
 
     def get_dmp(self) -> dict:
         mapping = self.mapping.get("dmp", {})
-        dmp = defaultdict(list)
+        dmp: dict[str, Any] = defaultdict(list)
 
         # dmp/title
         title_spec = mapping.get("title", {})
@@ -181,7 +183,7 @@ class MaDMPRenderer:
         for key in ("created", "modified"):
             timestamp = self.resolve(mapping.get(key))
             if timestamp:
-                dmp[key] = timestamp.isoformat()
+                dmp[key] = timestamp.isoformat()  # type: ignore[union-attr]
 
         # dmp/contact
         contact_spec = mapping.get("contact")
@@ -325,7 +327,7 @@ class MaDMPRenderer:
         if funder_id:
             funder["funder_id"] = funder_id
 
-        funding = {"funder": funder}
+        funding: dict[str, Any] = {"funder": funder}
         grants = [grant for grant in (self.resolve_identifier(grant_spec)
                                       for grant_spec in spec.get("grant_id", []))
                   if grant]
@@ -369,7 +371,7 @@ class MaDMPRenderer:
         """Render one dmp/dataset entry for an element of the dataset set."""
         fields = self.mapping.get("dataset", {}).get("fields", {})
         set_index = dataset.set_index
-        dmp_dataset = defaultdict(list)
+        dmp_dataset: dict[str, Any] = defaultdict(list)
 
         # dmp/dataset/data_quality_assurance
         data_quality_assurance = self.resolve(fields.get("data_quality_assurance"), set_index)

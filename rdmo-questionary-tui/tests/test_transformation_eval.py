@@ -92,7 +92,9 @@ def test_parity_deviation_detail_when_engines_differ(answers, tmp_path):
     leaf reads a non-existent attribute: the bespoke side emits its
     fallback for that row while the linkml side keeps the real value."""
     import yaml
-    mapping = yaml.safe_load(BESPOKE_MAP.read_text(encoding="utf-8"))
+    loaded = yaml.safe_load(BESPOKE_MAP.read_text(encoding="utf-8"))
+    assert isinstance(loaded, dict)
+    mapping = loaded
     mapping["dmp"]["cost"][0]["attribute"] = "project/costs/not/answered"
     tweaked = tmp_path / "madmp-export.mapping.yaml"
     tweaked.write_text(yaml.safe_dump(mapping), encoding="utf-8")

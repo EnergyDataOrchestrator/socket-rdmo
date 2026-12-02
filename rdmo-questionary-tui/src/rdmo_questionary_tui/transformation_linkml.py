@@ -49,7 +49,7 @@ from rdmo_madmp_exporter.transformation import (
     register_engine,
 )
 
-from .transform_registry import TransformSpec, discover
+from .transform_registry import discover
 
 __all__ = [
     "LinkmlMapTransformation",
@@ -158,7 +158,11 @@ class LinkmlMapTransformation(Transformation):
 
     def __init__(self, spec_path: Path):
         self.spec_path = spec_path
-        self._doc = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
+        loaded = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
+        if not isinstance(loaded, dict):
+            raise TransformationError(
+                f"linkml-map spec is not a mapping: {spec_path}")
+        self._doc = loaded
         self._transformer: ObjectTransformer | None = None
 
     # -- construction --------------------------------------------------
@@ -213,8 +217,8 @@ class LinkmlMapTransformation(Transformation):
             "source must be an answer-rows list or a provider exposing "
             ".answers (the linkml-map engine binds the AnswerRow contract)")
 
-    def transform(self, source, sections: list[str] | None = None) -> dict:
-        rows = self._as_rows(source)
+    def transform(self, provider, sections: list[str] | None = None) -> dict:
+        rows = self._as_rows(provider)
         tr = self._object_transformer()
         derivable = {SECTION_CAPABILITIES[name]
                      for name in self._doc.get("class_derivations", {})
@@ -239,7 +243,7 @@ class LinkmlMapTransformation(Transformation):
         if unsupported:
             # explicit, reported fallback to the bespoke engine (engine #1)
             bespoke = BespokeTransformation.from_bundled()
-            fallback_source = (source if hasattr(source, "get_text")
+            fallback_source = (provider if hasattr(provider, "get_text")
                                else RowsExport(rows))
             fallback = bespoke.transform(fallback_source, sections=unsupported)
             document.update(fallback)

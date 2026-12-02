@@ -39,7 +39,6 @@ from rdmo_madmp_exporter.transformation import TransformationError
 
 from .transformation_run import (
     EngineParams,
-    SpecNotFoundError,
     currency_codes,
     resolve_engine,
     resolve_spec,

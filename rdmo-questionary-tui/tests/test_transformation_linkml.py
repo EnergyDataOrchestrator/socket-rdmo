@@ -28,7 +28,7 @@ EXPORTER_TESTS = REPO_ROOT / "components" / "socket-rdmo" / "madmp-exporter" / "
 if str(EXPORTER_TESTS) not in sys.path:
     sys.path.insert(0, str(EXPORTER_TESTS))
 
-from fakes import FakeExport  # noqa: E402
+from fakes import FakeExport  # type: ignore[import-not-found]  # noqa: E402
 from rdmo_madmp_exporter.transformation import (  # noqa: E402
     BespokeTransformation,
     TransformationError,
