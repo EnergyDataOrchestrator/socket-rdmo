@@ -1,0 +1,186 @@
+"""EDO transformation registry — linkml-map-first discovery (FEAT-015 / CF2-012).
+
+EDO's paradigm: every transformation is **fully described by a linkml-map
+TransformationSpecification**; the executing engines are generic drivers.  The
+specifications live in a canonical, discoverable tree and are recognised by
+convention — a new transformation is "installed" by dropping a folder, with no
+code change.
+
+Canonical layout (see ``transformations/README.md`` in the repo root)::
+
+    transformations/
+      README.md                        # the convention (this file's twin)
+      <source>__to__<target>/
+        map.linkml-map.yaml            # THE specification — all mapping logic
+        README.md                      # provenance: cards, engine, verification
+
+Legacy flat specs (``*.linkml-map.yaml`` directly inside a root, e.g. the
+``trafos/`` folder of the feasibility study) are recognised too, so the
+registry can list them until they migrate (CF2-012-T01-S03).
+
+:func:`discover` never swallows problems: a malformed spec produces a
+:class:`SpecError` record in the result (file + reason), so a broken mapping
+fails loudly in every TUI instead of silently disappearing.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+#: the one file name that marks a transformation folder
+MAP_FILENAME = "map.linkml-map.yaml"
+
+#: legacy flat spec pattern (directly inside a root, no folder)
+FLAT_PATTERN = "*.linkml-map.yaml"
+
+#: environment variable extending the default roots (``os.pathsep``-separated)
+ROOTS_ENV_VAR = "EDO_TRANSFORMATIONS_ROOTS"
+
+
+@dataclass(frozen=True)
+class TransformSpec:
+    """One recognised linkml-map transformation specification."""
+
+    #: absolute path of the map file
+    path: Path
+    #: the spec's own ``id`` URI
+    id: str
+    #: human title (``title`` key; falls back to the folder/file name)
+    title: str
+    #: ``source_schema`` as declared in the spec (path or URI)
+    source_schema: str
+    #: ``target_schema`` as declared in the spec (path or URI)
+    target_schema: str
+    #: number of class derivations (the actual mapping logic units)
+    class_count: int
+
+    @property
+    def key(self) -> str:
+        """Short display key: the folder name, or the file stem for flat specs."""
+        if self.path.name == MAP_FILENAME:
+            return self.path.parent.name
+        stem = self.path.stem
+        return stem[:-len(".linkml-map")] if stem.endswith(".linkml-map") else stem
+
+
+@dataclass(frozen=True)
+class SpecError:
+    """A recognised-but-broken specification file — never silently dropped."""
+
+    path: Path
+    reason: str
+
+
+@dataclass
+class DiscoveryResult:
+    """Everything :func:`discover` found in the given roots."""
+
+    specs: list[TransformSpec] = field(default_factory=list)
+    errors: list[SpecError] = field(default_factory=list)
+
+    def render(self) -> str:
+        """Human-readable listing (CLI ``transforms`` output)."""
+        lines = []
+        for spec in sorted(self.specs, key=lambda s: s.key):
+            lines.append(
+                f"- {spec.key:<38} {spec.source_schema} -> {spec.target_schema}"
+                f"  ({spec.class_count} classes)")
+            lines.append(f"    {spec.id}")
+            lines.append(f"    {spec.title}")
+            lines.append(f"    {spec.path}")
+        for error in sorted(self.errors, key=lambda e: str(e.path)):
+            lines.append(f"- ERROR {error.path}")
+            lines.append(f"    {error.reason}")
+        if not lines:
+            lines.append("no transformation specifications found "
+                         f"(roots scanned: see --root; set {ROOTS_ENV_VAR} "
+                         "to add more)")
+        return "\n".join(lines)
+
+
+def default_roots() -> list[Path]:
+    """The roots scanned when none are given explicitly.
+
+    ``EDO_TRANSFORMATIONS_ROOTS`` (``os.pathsep``-separated) extends the
+    canonical ``transformations/`` folder next to the working directory.
+    """
+    roots = [Path("transformations")]
+    extra = os.environ.get(ROOTS_ENV_VAR, "")
+    for part in extra.split(os.pathsep):
+        if part.strip():
+            roots.append(Path(part.strip()))
+    return roots
+
+
+def discover(roots: list[Path] | None = None) -> DiscoveryResult:
+    """Scan ``roots`` for linkml-map transformation specifications.
+
+    Recognised by convention, in this order:
+
+    1. ``<root>/**/map.linkml-map.yaml`` — the canonical per-folder spec
+    2. ``<root>/*.linkml-map.yaml`` — legacy flat specs (trafos-style)
+
+    Valid specs become :class:`TransformSpec` records; anything that looks
+    like a spec but does not validate becomes a loud :class:`SpecError`.
+    Unreadable/unparsable files are skipped *with* an error record as well.
+    """
+    import yaml
+
+    result = DiscoveryResult()
+    roots = roots if roots is not None else default_roots()
+    seen: set[Path] = set()
+
+    for root in roots:
+        if not root.is_dir():
+            result.errors.append(SpecError(
+                path=root, reason="declared root does not exist (or is not a directory)"))
+            continue
+        candidates = sorted(root.rglob(MAP_FILENAME)) + sorted(root.glob(FLAT_PATTERN))
+        for path in candidates:
+            resolved = path.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            _load_spec(path, result)
+    return result
+
+
+def _load_spec(path: Path, result: DiscoveryResult) -> None:
+    """Parse one candidate map file into ``result`` (spec or loud error)."""
+    import yaml
+
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        result.errors.append(SpecError(path=path, reason=f"unreadable: {exc}"))
+        return
+    if not isinstance(data, dict):
+        result.errors.append(SpecError(path=path, reason="spec must be a YAML mapping"))
+        return
+
+    missing = [key for key in ("id", "source_schema", "target_schema",
+                               "class_derivations") if key not in data]
+    if missing:
+        result.errors.append(SpecError(
+            path=path,
+            reason="missing required key(s): " + ", ".join(missing)
+            + " — a linkml-map TransformationSpecification declares id, "
+              "source_schema, target_schema and class_derivations"))
+        return
+    derivations = data["class_derivations"]
+    if not isinstance(derivations, dict) or not derivations:
+        result.errors.append(SpecError(
+            path=path, reason="class_derivations must be a non-empty mapping — "
+            "a spec without derivations maps nothing"))
+        return
+
+    result.specs.append(TransformSpec(
+        path=path,
+        id=str(data["id"]),
+        title=str(data.get("title") or path.stem),
+        source_schema=str(data["source_schema"]),
+        target_schema=str(data["target_schema"]),
+        class_count=len(derivations),
+    ))
