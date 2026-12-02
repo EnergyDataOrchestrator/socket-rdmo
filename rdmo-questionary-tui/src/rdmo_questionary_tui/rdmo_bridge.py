@@ -108,6 +108,7 @@ class FakeRdmoConnection(RdmoConnection):
     def __init__(self, stdout: str = ""):
         self.calls: list[str] = []
         self.stdout = stdout
+        self.rdmo_app: Path | None = None
 
     def run_python(self, script: str) -> subprocess.CompletedProcess:
         self.calls.append(script)

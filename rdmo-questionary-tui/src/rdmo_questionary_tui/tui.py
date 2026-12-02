@@ -14,6 +14,9 @@ Key bindings:
 ``p``       preview the selected variant
 ``d``       DOI drop-in screen — add a project from a DOI (FEAT-013)
 ``t``       transformation registry — discovered linkml-map specs (FEAT-015)
+``s``       seed the shared test project (idempotent, by title)
+``x``       exporter management — install/de-register detected
+            ``*-exporter`` plugins
 ``f5``      refresh installed state
 ``q``       quit  (:class:`~textual.binding.Binding`)
 """
@@ -42,7 +45,7 @@ from textual.widgets import (
     Static,
 )
 
-from . import orm_ops, preview
+from . import exporters, orm_ops, preview
 from .creation import create_project
 from .doi_plan import DEFAULT_DOI
 from .dropin import DropinResult, run_feasibility
@@ -127,7 +130,7 @@ def _question_md(q: dict) -> str:
 # confirmation dialog for destructive remove
 # --------------------------------------------------------------------------- #
 class ConfirmScreen(ModalScreen[bool]):
-    """Ask before deleting a variant from RDMO."""
+    """Ask before a destructive action (message-driven, reusable)."""
 
     BINDINGS = [
         Binding("y", "confirm(True)", "Yes"),
@@ -135,14 +138,14 @@ class ConfirmScreen(ModalScreen[bool]):
         Binding("escape", "confirm(False)", "No", show=False),
     ]
 
-    def __init__(self, variant: QuestionaryVariant, **kwargs):
+    def __init__(self, message: str, **kwargs):
         super().__init__(**kwargs)
-        self.variant = variant
+        self.message = message
 
     def compose(self) -> ComposeResult:
         yield Container(
-            Label(f"Remove '{self.variant.label}' from RDMO?", id="confirm-label"),
-            Button("Yes — remove", variant="error", id="yes"),
+            Label(self.message, id="confirm-label"),
+            Button("Yes", variant="error", id="yes"),
             Button("Cancel", variant="primary", id="no"),
             id="confirm-dialog",
         )
@@ -152,6 +155,126 @@ class ConfirmScreen(ModalScreen[bool]):
 
     def action_confirm(self, value: bool) -> None:
         self.dismiss(value)
+
+
+# --------------------------------------------------------------------------- #
+# exporter management screen (FEAT-011 slice — auto-detected *-exporter)
+# --------------------------------------------------------------------------- #
+class ExportersScreen(Screen):
+    """List the detected ``*-exporter`` packages and (de)register them.
+
+    Install state is read from the instance's config files — the screen never
+    relies on the running instance's database state.  Install runs the uv
+    editable install + settings/urls wiring in a thread (blocking subprocess);
+    remove asks for confirmation first.
+    """
+
+    BINDINGS = [
+        Binding("escape", "app.pop_screen", "Back"),
+        Binding("q", "app.pop_screen", "Back"),
+        Binding("enter", "install_selected", "Install"),
+        Binding("r", "remove_selected", "Remove"),
+        Binding("f5", "scan", "Refresh"),
+    ]
+
+    def __init__(self, rdmo_app: Path, dry_run: bool = False, **kwargs):
+        super().__init__(**kwargs)
+        self.rdmo_app = rdmo_app
+        self.dry_run = dry_run
+        self._busy = False
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        yield Container(
+            Static(id="exporters-status"),
+            DataTable(id="exporters-table", zebra_stripes=True),
+            id="exporters-body",
+        )
+        yield Footer()
+
+    def on_mount(self) -> None:
+        self.query_one("#exporters-table", DataTable).add_columns(
+            "Exporter", "Package", "Installed")
+        self.refresh_rows()
+
+    def _selected_key(self) -> str | None:
+        table = self.query_one("#exporters-table", DataTable)
+        coord = table.cursor_coordinate
+        if not table.is_valid_coordinate(coord):
+            return None
+        row_key = table.coordinate_to_cell_key(coord).row_key
+        return table.get_row(row_key)[1] if row_key is not None else None
+
+    def refresh_rows(self) -> None:
+        table = self.query_one("#exporters-table", DataTable)
+        table.clear()
+        specs = exporters.discover_exporters()
+        if not specs:
+            self.query_one("#exporters-status", Static).update(
+                "no *-exporter packages detected under "
+                + str(exporters.EXPORTER_ROOT))
+            return
+        for spec in specs:
+            installed = ("?" if self.dry_run
+                         else "yes" if exporters.is_installed(spec, self.rdmo_app)
+                         else "—")
+            table.add_row(spec.key, spec.package, installed, key=spec.key)
+        self.query_one("#exporters-status", Static).update(
+            "Enter: install · r: remove · F5: refresh · escape: back "
+            "(instance: " + str(self.rdmo_app) + ")")
+
+    def action_scan(self) -> None:
+        self.refresh_rows()
+
+    async def action_install_selected(self) -> None:
+        key = self._selected_key()
+        if not key or self._busy:
+            return
+        spec = exporters.get_exporter(key)
+        if self.dry_run:
+            self.notify(f"[dry-run] would install {spec.key}")
+            return
+        self._busy = True
+        self.query_one("#exporters-status", Static).update(
+            f"Installing {spec.key} (uv editable install + wiring) …")
+        try:
+            summary = await asyncio.to_thread(
+                exporters.install_exporter, spec, self.rdmo_app)
+        except Exception as exc:  # noqa: BLE001 — surface any failure in the UI
+            self.notify(f"Install failed: {exc}", severity="error")
+        else:
+            self.notify(summary, title=f"Installed {spec.key}",
+                        severity="information")
+        finally:
+            self._busy = False
+            self.refresh_rows()
+
+    def action_remove_selected(self) -> None:
+        key = self._selected_key()
+        if not key or self._busy:
+            return
+        spec = exporters.get_exporter(key)
+        if self.dry_run:
+            self.notify(f"[dry-run] would remove {spec.key}")
+            return
+        screen = ConfirmScreen(
+            f"De-register exporter '{spec.key}' from the RDMO instance?\n"
+            "(the package stays installed in the env)")
+        self.app.push_screen(
+            screen,
+            lambda confirmed: self._on_confirm_remove(spec, bool(confirmed)),
+        )
+
+    def _on_confirm_remove(self, spec, confirmed: bool) -> None:
+        if not confirmed:
+            return
+        try:
+            summary = exporters.remove_exporter(spec, self.rdmo_app)
+        except (RuntimeError, OSError) as exc:
+            self.notify(f"Remove failed: {exc}", severity="error")
+            return
+        self.notify(summary, title=f"Removed {spec.key}", severity="warning")
+        self.refresh_rows()
 
 
 # --------------------------------------------------------------------------- #
@@ -364,6 +487,12 @@ class QuestionaryApp(App):
         #report-scroll { height: 1fr; border: round $primary; padding: 0 1; }
         #create { margin-top: 1; }
     }
+    ExportersScreen {
+        #exporters-body { padding: 1; }
+        #exporters-status { height: 3; color: $text-muted; }
+        #exporters-table { height: 1fr; }
+        DataTable { border: round $primary; }
+    }
     """
     BINDINGS = [
         Binding("enter", "add_selected", "Add"),
@@ -371,6 +500,8 @@ class QuestionaryApp(App):
         Binding("p", "preview_selected", "Preview"),
         Binding("d", "dropin", "Drop-in DOI"),
         Binding("t", "transforms", "Transforms"),
+        Binding("s", "seed", "Seed project"),
+        Binding("x", "exporters", "Exporters"),
         Binding("f5", "scan", "Refresh"),
         Binding("q", "quit", "Quit"),
     ]
@@ -442,7 +573,7 @@ class QuestionaryApp(App):
             )
         self.query_one("#status", Static).update(
             "Enter: add · r: remove · p: preview · d: drop-in DOI · "
-            "t: transforms · F5: refresh · q: quit "
+            "t: transforms · s: seed · x: exporters · F5: refresh · q: quit "
             "(instance: " + str(getattr(self.conn, "rdmo_app", "dry-run")) + ")"
         )
 
@@ -479,10 +610,11 @@ class QuestionaryApp(App):
         # not a pass-through argument, and a truthy value makes push_screen
         # demand a worker and raise NoActiveWorker here. The dismissed screen
         # object survives the pop, so reading ``screen.variant`` here is safe.
-        screen = ConfirmScreen(get_variant(key))
+        screen = ConfirmScreen(
+            f"Remove '{get_variant(key).label}' from RDMO?")
         self.push_screen(
             screen,
-            lambda confirmed: self._on_confirm_remove(screen.variant, bool(confirmed)),
+            lambda confirmed: self._on_confirm_remove(get_variant(key), bool(confirmed)),
         )
 
     def _on_confirm_remove(self, variant: QuestionaryVariant, confirmed: bool) -> None:
@@ -499,6 +631,28 @@ class QuestionaryApp(App):
         roots = self.transform_roots if self.transform_roots is not None \
             else default_roots()
         self.push_screen(TransformsScreen(discover(roots), roots))
+
+    def _do_seed(self) -> None:
+        """Ensure the shared seed project exists (idempotent, by title)."""
+        if self.dry_run:
+            self.notify("[dry-run] would seed the shared test project")
+            return
+        from .seed import seed_project
+
+        try:
+            result = seed_project(self.conn)
+        except (RuntimeError, OSError, ValueError) as exc:
+            self.notify(f"Seed failed: {exc}", severity="error")
+            return
+        self.notify(result.render(), severity="information")
+
+    def action_seed(self) -> None:
+        self._do_seed()
+
+    def action_exporters(self) -> None:
+        """Open the exporter management screen."""
+        rdmo_app = getattr(self.conn, "rdmo_app", None) or Path("?")
+        self.push_screen(ExportersScreen(rdmo_app, dry_run=self.dry_run))
 
     def action_dropin(self) -> None:
         """Open the DOI drop-in screen over the installed catalogs."""

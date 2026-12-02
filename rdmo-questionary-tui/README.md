@@ -34,6 +34,29 @@ project codename — the labels below are what a datasteward sees:
 The import order is fixed (`attributes → options → sections → catalog`) and
 must stay intact — RDMO resolves references while importing.
 
+## Exporter plugins
+
+The TUI/CLI manages the RDMO **export plugins** that live next door: every
+`*-exporter` folder under `components/socket-rdmo/` (src layout, with a
+`pyproject.toml`) is auto-detected — currently `madmp-exporter`.  How an
+exporter registers itself in RDMO is declared in its `pyproject.toml`:
+
+```toml
+[tool.edo-exporter]
+plugin_key    = "madmp"                                # PROJECT_EXPORTS key
+label         = "maDMP Export Plugin"
+plugin_class  = "rdmo_madmp_exporter.rdmo.MaDMPExport"
+url_prefix    = "madmp"                                # api/v1/<prefix>/
+```
+
+`install` does an editable `uv pip install` into the instance env, appends a
+marked `PROJECT_EXPORTS += …` block to `config/settings/local.py`, wires the
+`api/v1/<prefix>/` include into `config/urls.py` and verifies the plugin
+inside the instance; `remove` de-registers exactly those lines (the package
+stays in the env).  Both are idempotent and derive the install state from the
+config files — never from the running instance's database.  A running RDMO
+server needs a reload/restart after either action.
+
 ## Two-environment architecture
 
 The only environment with Django + the RDMO models is the **RDMO instance env**
@@ -71,6 +94,10 @@ rdmo-questionary-tui tui
 #   Enter  add selected variant
 #   r      remove selected variant (confirm dialog)
 #   p      preview selected variant
+#   d      drop a DOI into an installed catalog
+#   s      seed the shared test project (idempotent, by title)
+#   x      exporter management — install/de-register detected
+#          *-exporter plugins
 #   F5     refresh installed state
 #   q      quit
 
@@ -79,6 +106,14 @@ rdmo-questionary-tui --rdmo-app infrastructure/Servers/rdmo-app list
 rdmo-questionary-tui preview oep           # render structure from XML
 rdmo-questionary-tui add oep               # import into RDMO
 rdmo-questionary-tui remove dublin-core    # scoped delete from RDMO
+rdmo-questionary-tui seed-project          # ensure the shared seed project
+                                           # exists (idempotent, by title)
+
+# manage the detected *-exporter plugins (madmp-exporter, and any future
+# components/socket-rdmo/*-exporter with a [tool.edo-exporter] table):
+rdmo-questionary-tui exporters list
+rdmo-questionary-tui exporters install madmp-exporter
+rdmo-questionary-tui exporters remove madmp-exporter
 
 # inspect without executing:
 rdmo-questionary-tui --dry-run add oep

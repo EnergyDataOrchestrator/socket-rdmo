@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from conftest import GROUND_TRUTH
 from rdmo_madmp_exporter.mapping import MappingError, load_mapping, validate_mapping
 
 TESTS = Path(__file__).resolve().parent
@@ -44,8 +45,8 @@ def test_validation_requires_dataset_set():
 
 
 def test_ground_truth_fixture_is_parseable():
-    """The canned project-#4 answers used by the mock tests are valid."""
+    """The canned project-#14 answers used by the mock tests are valid."""
     data = json.loads(
-        (TESTS / "data" / "bnetza-measurement-02-answers.json").read_text(encoding="utf-8"))
-    assert data["project_id"] == 4
-    assert len(data["answers"]) > 40
+        GROUND_TRUTH.read_text(encoding="utf-8"))
+    assert data["project_id"] == 14
+    assert len(data["answers"]) >= 30
