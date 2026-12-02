@@ -14,6 +14,7 @@ keywords = ["rdmo", "questionary", "textual", "tui", "edo", "regimo", "datastewa
 dependencies = [
     "textual>=0.80",
     "PyYAML>=6.0",  # doi_mapping.yaml per catalog (CF1-015-T05)
+    "rdmo-madmp-exporter",  # Transformation ABC (CF2-012-T03-S02) — the linkml-map interpreter subclasses it
 ]
 
 [project.optional-dependencies]
