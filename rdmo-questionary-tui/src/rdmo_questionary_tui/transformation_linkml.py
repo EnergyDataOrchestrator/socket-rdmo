@@ -50,11 +50,13 @@ from rdmo_madmp_exporter.transformation import (
 )
 
 from .transform_registry import discover
+from .transformation_madmp import assemble_document, project_info_from
 
 __all__ = [
     "LinkmlMapTransformation",
     "RowsExport",
     "SECTION_CAPABILITIES",
+    "SECTION_DERIVATIONS",
 ]
 
 
@@ -63,9 +65,37 @@ class SectionNotDerivableError(TransformationError):
 
 
 #: Class-derivation name -> maDMP document section this engine can produce.
-#: Extended as more sections migrate (CF2-013-T01-S01, on demand).
+#: Kept for the one-derivation-per-section case; full-document assembly is
+#: driven by SECTION_DERIVATIONS (CF2-013-T01-S02).
 SECTION_CAPABILITIES: dict[str, str] = {
     "Cost": "cost",
+}
+
+#: maDMP section -> the class derivations (or driver concerns) that produce
+#: it (CF2-013-T01-S02).  An empty list marks a DRIVER-only section
+#: (``dmp_id`` is minted by the driver, uuid5 over ``rdmo:project:{pk}`` —
+#: no derivation by design, documented in transformation_madmp).
+#: ``certified_with`` is deliberately derivation-free (yesno widget, empty
+#: CV, never emitted; gap register #12/#25).
+SECTION_DERIVATIONS: dict[str, list[str]] = {
+    "title": ["DmpHeader"],
+    "created": ["DmpHeader"],
+    "modified": ["DmpHeader"],
+    "contact": ["Contact"],
+    "contributor": ["PreservationContributor", "MetadataContributor"],
+    "cost": ["Cost"],
+    "dmp_id": [],
+    "funding": ["FunderName", "FunderId"],
+    "language": ["DmpLanguage"],
+    "project": ["ProjectMeta", "ProjectSchedule"],
+    "dataset": [
+        "DatasetDescription", "DatasetQa", "DatasetTitle",
+        "DatasetIdentifier", "DataAccess", "DistributionFormat",
+        "PidSystem", "LicenseRef", "LicenseStartDate", "DatasetIssued",
+        "Keyword", "DatasetLanguage", "PersonalData", "SensitiveData",
+        "PreservationStatement", "SecurityAndPrivacy", "DatasetType",
+        "AccessUrl", "Host", "MetadataStandard",
+    ],
 }
 
 
@@ -184,11 +214,18 @@ class LinkmlMapTransformation(Transformation):
         return cls(source.resolve())
 
     def sections(self) -> list[str]:
-        derivable = {SECTION_CAPABILITIES[name]
-                     for name in self._doc.get("class_derivations", {})
-                     if name in SECTION_CAPABILITIES}
-        # the bespoke fallback covers every bespoke section
-        return sorted(derivable | set(BespokeTransformation.from_bundled().sections()))
+        # full-document capability: every bespoke section is derivable now
+        # (CF2-013-T01-S02); the bespoke fallback remains for sections the
+        # map does not cover (loud attribution via transform_report)
+        return sorted(set(self.derivable_sections())
+                      | set(BespokeTransformation.from_bundled().sections()))
+
+    def derivable_sections(self, doc: dict | None = None) -> set[str]:
+        """Sections producible from THIS spec's class derivations (plus the
+        driver-only sections that need no derivation)."""
+        derivations = set((doc or self._doc).get("class_derivations", {}))
+        return {section for section, names in SECTION_DERIVATIONS.items()
+                if not names or derivations & set(names)}
 
     # -- engine plumbing -------------------------------------------------
 
@@ -219,27 +256,21 @@ class LinkmlMapTransformation(Transformation):
 
     def transform(self, provider, sections: list[str] | None = None) -> dict:
         rows = self._as_rows(provider)
-        tr = self._object_transformer()
-        derivable = {SECTION_CAPABILITIES[name]
-                     for name in self._doc.get("class_derivations", {})
-                     if name in SECTION_CAPABILITIES}
+        derivable = self.derivable_sections()
         requested = sections if sections is not None else sorted(derivable)
         unsupported = [s for s in requested if s not in derivable]
 
-        document: dict[str, Any] = {}
-        # derivable sections: map every row through the ObjectTransformer
-        for row in rows:
-            obj = tr.map_object(self._row_dict(row), source_type="AnswerRow")
-            if obj.get("value") is None or obj.get("title") is None:
-                continue  # unanswered or not a cost row: driver-side filter
-                # (S01 engine note; bespoke never calls get_cost for
-                # non-cost attributes, so title=None is the equivalent skip)
-            for section in requested:
-                if section not in derivable:
-                    continue
-                # one target object per row; sections aggregate the objects
-                document.setdefault(section, []).append(
-                    {k: v for k, v in obj.items() if v is not None})
+        # full-document assembly: every row mapped through the derivations,
+        # the driver assembles the maDMP wire form (transformation_madmp)
+        info = project_info_from(provider)
+        derivations = {name: cd for name, cd in
+                       ((getattr(c, "name", None), c) for c in
+                        self._object_transformer().specification.class_derivations
+                        or []) if name}
+        document = assemble_document(self._object_transformer(), derivations,
+                                     rows, info, BespokeTransformation.from_bundled().mapping)
+        document = {key: value for key, value in document.items()
+                    if key in requested}
         if unsupported:
             # explicit, reported fallback to the bespoke engine (engine #1)
             bespoke = BespokeTransformation.from_bundled()
@@ -249,25 +280,10 @@ class LinkmlMapTransformation(Transformation):
             document.update(fallback)
         return document
 
-    @staticmethod
-    def _row_dict(row) -> dict:
-        return {
-            "attribute": row["attribute"],
-            "set_prefix": row.get("set_prefix"),
-            "set_index": row.get("set_index"),
-            "collection_index": row.get("collection_index"),
-            "text": row.get("text"),
-            "value": row.get("value"),
-            "unit": row.get("unit"),
-            "option": row.get("option"),
-        }
-
     def transform_report(self, source, sections: list[str] | None = None) -> dict:
         """``transform`` plus per-section engine attribution (S04 input)."""
         document = self.transform(source, sections=sections)
-        derivable = {SECTION_CAPABILITIES[name]
-                     for name in self._doc.get("class_derivations", {})
-                     if name in SECTION_CAPABILITIES}
+        derivable = self.derivable_sections()
         engines = {s: ("linkml-map" if s in derivable else "bespoke (fallback)")
                    for s in document}
         return {"engine": self.engine, "sections": engines, "document": document}

@@ -170,7 +170,7 @@ def test_run_report_metadata(answers):
                                      sections=["cost", "title"]))
     assert report["engine"] == "linkml-map"
     assert report["sections"]["cost"] == "linkml-map"
-    assert report["sections"]["title"] == "bespoke (fallback)"
+    assert report["sections"]["title"] == "linkml-map"  # DmpHeader (S02)
     assert report["params"]["apply_currency_cv"] is True
     assert report["params"]["sections"] == ["cost", "title"]
 

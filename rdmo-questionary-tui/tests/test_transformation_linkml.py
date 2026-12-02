@@ -84,10 +84,14 @@ def test_from_file_dispatches_linkml_map(cost_engine):
     assert cost_engine.engine == "linkml-map"
 
 
-def test_sections_declare_cost_and_bespoke_fallback(cost_engine):
+def test_sections_declare_full_bespoke_coverage(cost_engine):
+    """CF2-013-T01-S02: every bespoke section is derivable from the map —
+    the linkml-map engine needs NO bespoke fallback for this spec."""
     sections = cost_engine.sections()
-    assert "cost" in sections  # linkml-map derivation (SECTION_CAPABILITIES)
-    assert "title" in sections  # covered by the explicit bespoke fallback
+    assert set(sections) == set(BespokeTransformation.from_bundled().sections())
+    assert cost_engine.derivable_sections() == set(
+        BespokeTransformation.from_bundled().sections())
+    assert "cost" in sections and "title" in sections and "dataset" in sections
 
 
 # ----------------------------------------------------------------------
@@ -172,14 +176,23 @@ def test_transform_report_attribution(answers, cost_engine):
     report = cost_engine.transform_report(answers, sections=["cost", "title"])
     assert report["engine"] == "linkml-map"
     assert report["sections"]["cost"] == "linkml-map"
-    assert report["sections"]["title"] == "bespoke (fallback)"
-    # same project object on both sides: the fallback wraps the rows list in
+    assert report["sections"]["title"] == "linkml-map"  # DmpHeader (S02)
+    # same project object on both sides: the render wraps the rows list in
     # RowsExport (its _FakeProject), so the reference render must use it too
     rows_provider = RowsExport(answers)
     bespoke_title = from_file(BESPOKE_MAP).transform(
         FakeExport(answers, project=rows_provider.project),
         sections=["title"])["title"]
     assert report["document"]["title"] == bespoke_title
+
+
+def test_transform_report_fallback_attribution(answers, cost_engine,
+                                                monkeypatch):
+    """A section the spec cannot derive is attributed to the bespoke
+    fallback (the explicit, never-silent fallback path)."""
+    monkeypatch.setattr(cost_engine, "derivable_sections", lambda: {"cost"})
+    report = cost_engine.transform_report(answers, sections=["title"])
+    assert report["sections"]["title"] == "bespoke (fallback)"
 
 
 def test_fallback_wraps_rows_only_source(answers, cost_engine):
@@ -208,3 +221,119 @@ def test_from_spec_rejects_missing_and_schema(tmp_path):
 def test_source_contract_is_loud(cost_engine):
     with pytest.raises(TransformationError):
         cost_engine.transform("not an answer source", sections=["cost"])
+
+
+# ----------------------------------------------------------------------
+# full-document parity (CF2-013-T01-S02)
+# ----------------------------------------------------------------------
+
+
+def _row(attribute, text=None, value=None, option=None, set_index=0,
+         collection_index=0):
+    return {"attribute": attribute, "set_prefix": "", "set_index": set_index,
+            "collection_index": collection_index, "text": text,
+            "value": value, "unit": None, "option": option}
+
+
+#: every dataset field the seed leaves unanswered, answered synthetically
+#: (same enrichment as schema/transformations/.../verify_dataset_fields.py)
+SYNTHETIC_ROWS = [
+    _row("project/dataset/quality_assurance",
+         "- automated plausibility checks\n- manual spot checks"),
+    _row("project/dataset/dataset_identifier", "10.5445/IR/1000162908"),
+    _row("project/dataset/pids/system", None, option="pid_types/123"),
+    _row("project/dataset/data_publication_date", "2023-03-13"),
+    _row("project/research_question/keywords", "photovoltaics"),
+    _row("project/research_question/keywords", "active power", set_index=0,
+         collection_index=1),
+    _row("project/dataset/language", None, option="lang_options/de"),
+    _row("project/dataset/sensitive_data/personal_data_yesno/yesno", "0"),
+    _row("project/dataset/sensitive_data/personal_data/bdsg_3_9", "1"),
+    _row("project/dataset/preservation/purpose", None,
+         value="Long-term archiving at KIT", collection_index=0),
+    _row("project/dataset/preservation/purpose", None,
+         value="Reuse by third parties", collection_index=1),
+    _row("project/dataset/preservation/access_authentication",
+         "Credentials required"),
+    _row("project/dataset/type", "Experimental data"),
+    _row("project/dataset/metadata/standards", "DataCite",
+         collection_index=0),
+    _row("project/dataset/metadata/standards", "ISO 8601",
+         collection_index=1),
+]
+
+
+def _flatten_bespoke_license(doc: dict) -> None:
+    """The EDO subset flattens the bespoke nested ``license`` list into
+    ``license_ref`` / ``license_start_date`` on the distribution (documented
+    wire-form difference) — normalise the bespoke side IN PLACE before
+    comparing."""
+    for dataset in doc.get("dataset", []):
+        for distribution in dataset.get("distribution", []):
+            license = distribution.pop("license", None)
+            if license:
+                first = (license or [{}])[0]
+                distribution["license_ref"] = first.get("license_ref")
+                distribution["license_start_date"] = first.get("start_date")
+
+
+def _norm(doc: dict) -> dict:
+    """JSON round-trip (dates → ISO strings) so both engines' documents are
+    comparable structurally."""
+    return json.loads(json.dumps(doc, default=str))
+
+
+def _parity(bespoke_doc: dict, linkml_doc: dict) -> list[str]:
+    problems = []
+    bespoke, linkml = _norm(bespoke_doc), _norm(linkml_doc)
+    _flatten_bespoke_license(bespoke)
+    # cost ORDER is engine-dependent (bespoke follows the mapping spec
+    # order, linkml follows row order) — compare by title, as the cost
+    # parity tests do
+    bespoke["cost"] = sorted(bespoke.get("cost", []),
+                             key=lambda c: c["title"])
+    linkml["cost"] = sorted(linkml.get("cost", []),
+                            key=lambda c: c["title"])
+    for key in sorted(set(bespoke) | set(linkml)):
+        b, l = bespoke.get(key), linkml.get(key)
+        if b != l:
+            problems.append(f"{key}: bespoke!={b!r} linkml!={l!r}")
+    return problems
+
+
+def _engines(answers: list[dict]):
+    """Both engines over the SAME source: the linkml engine binds the rows
+    (RowsExport's _FakeProject), the bespoke render uses the SAME project
+    object so templates/created/modified/dmp_id are comparable."""
+    rows_provider = RowsExport(answers)
+    bespoke = from_file(BESPOKE_MAP).transform(
+        FakeExport(answers, project=rows_provider.project))
+    linkml = LinkmlMapTransformation.from_spec(COST_MAP).transform(answers)
+    return bespoke, linkml
+
+
+def test_full_document_parity_enriched(answers, cost_engine):
+    """The linkml engine (derivation assembly) must reproduce the FULL
+    bespoke get_dmp document on the enriched seed."""
+    rows = answers + SYNTHETIC_ROWS
+    bespoke, linkml = _engines(rows)
+    problems = _parity(bespoke, linkml)
+    assert not problems, "\n" + "\n".join(problems)
+
+
+def test_full_document_parity_seed_only(answers, cost_engine):
+    """Seed-only regression: ground truth alone, no synthetic help."""
+    bespoke, linkml = _engines(answers)
+    problems = _parity(bespoke, linkml)
+    assert not problems, "\n" + "\n".join(problems)
+
+
+def test_full_document_structural_checks(answers, cost_engine):
+    """The assembled document conforms to the maDMP lightmodel shape
+    (structural_checks from the exporter's validation.py)."""
+    from rdmo_madmp_exporter.validation import structural_checks
+    rows = answers + SYNTHETIC_ROWS
+    _, linkml = _engines(rows)
+    checks = structural_checks({"dmp": linkml})
+    failed = [c for c in checks if not c["ok"]]
+    assert not failed, f"structural checks failed: {failed}"
