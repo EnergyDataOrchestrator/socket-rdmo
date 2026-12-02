@@ -23,6 +23,9 @@ import datetime as dt
 from collections import defaultdict
 from dataclasses import dataclass, field
 
+from rdmo_madmp_exporter.mapping import load_mapping
+from rdmo_madmp_exporter.renderer import MaDMPRenderer
+
 
 @dataclass
 class FakeOption:
@@ -136,3 +139,24 @@ class FakeExport:
         for value in self._values.get(attribute, []):
             elements.append(FakeSetElement(set_index=value.set_index, text=value.text))
         return elements
+
+
+class FakeTraceExport:
+    """Just enough surface for ``trace_matrix``: .project + resolve/resolve_option.
+
+    Like the real adapter (`MaDMPExportMixin`), resolve/resolve_option delegate
+    to a `MaDMPRenderer` over the FakeExport provider — this is what makes the
+    named option maps (e.g. `license_ref_options`) resolve identically to the
+    live run.
+    """
+
+    def __init__(self, answers, project=None):
+        self.project = project or FakeProject()
+        self.provider = FakeExport(answers, project=project)
+        self._renderer = MaDMPRenderer(load_mapping(), self.provider)
+
+    def resolve(self, spec, set_index=0):
+        return self._renderer.resolve(spec, set_index=set_index)
+
+    def resolve_option(self, spec, set_index=0):
+        return self._renderer.resolve_option(spec, set_index=set_index)

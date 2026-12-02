@@ -21,7 +21,7 @@ from rdmo_madmp_exporter.traceability import (
     summarize_rows,
     trace_matrix,
 )
-from fakes import FakeExport
+from fakes import FakeExport, FakeTraceExport
 
 TESTS = Path(__file__).resolve().parent
 
@@ -74,27 +74,6 @@ def catalog(answers):
                           option=FakeOption(uri_path=row.get("option"))))
     known_paths = {row["attribute"] for row in answers}
     return FakeCatalog(known_paths, values_by_path)
-
-
-class FakeTraceExport:
-    """Just enough surface for trace_matrix: .project + resolve/resolve_option.
-
-    Like the real adapter (`MaDMPExportMixin`), resolve/resolve_option delegate
-    to a `MaDMPRenderer` over the FakeExport provider — this is what makes the
-    named option maps (e.g. `license_ref_options`) resolve identically to the
-    live run.
-    """
-
-    def __init__(self, answers):
-        self.project = object()
-        self.provider = FakeExport(answers)
-        self._renderer = MaDMPRenderer(load_mapping(), self.provider)
-
-    def resolve(self, spec, set_index=0):
-        return self._renderer.resolve(spec, set_index=set_index)
-
-    def resolve_option(self, spec, set_index=0):
-        return self._renderer.resolve_option(spec, set_index=set_index)
 
 
 # ---------------------------------------------------------------------------
@@ -215,3 +194,50 @@ def test_export_gaps_skips_exported_and_empty_answers(answers, dmp, catalog):
     ]}
     gaps = export_gaps(dmp, ground_truth, rows)
     assert gaps == []
+
+
+# ---------------------------------------------------------------------------
+# render_report
+# ---------------------------------------------------------------------------
+
+def test_render_report_contains_all_sections(answers, dmp, catalog):
+    from rdmo_madmp_exporter.traceability import render_report
+    from rdmo_madmp_exporter.validation import structural_checks
+
+    export = FakeTraceExport(answers)
+    mapping = load_mapping()
+    rows = trace_matrix(export, dmp, mapping,
+                        attribute_exists=catalog.attribute_exists,
+                        answered_values=catalog.answered_values)
+    option_map_keys = {
+        key
+        for option_map in mapping.get("options", {}).values()
+        if isinstance(option_map, dict)
+        for key in option_map
+    }
+    gaps = export_gaps(dmp, {"answers": answers}, rows, option_map_keys)
+
+    report = render_report(
+        run_stamp="2026-12-02T00:00:00+00:00", project_id=14,
+        project_title="Measurement_02", rows=rows, gaps=gaps,
+        checks=structural_checks({"dmp": dmp}), ui_identity="IDENTICAL")
+
+    assert report.startswith("# maDMP export validation report — project 14")
+    assert "## Summary" in report
+    assert "## Traceability matrix" in report
+    assert "## Answered but not exported" in report
+    assert "## Structural checks" in report
+    assert "UI export vs. offline render: IDENTICAL" in report
+    assert f"answered-but-not-exported values: {len(gaps)}" in report
+    # every trace row appears as a table row with its status
+    for r in rows[:5]:
+        assert f"`{r['mapping_location']}`" in report
+        assert f"**{r['status']}**" in report
+    # table integrity: one matrix row per trace row, one gap row per gap
+    matrix_rows = [line for line in report.splitlines()
+                   if line.startswith("| `dmp/") or line.startswith("| `dataset/")
+                   or line.startswith("| `mapping/")]
+    assert len(matrix_rows) >= len(rows)
+    gap_rows = [line for line in report.splitlines()
+                if line.startswith("| `project/")]
+    assert len(gap_rows) == len(gaps)

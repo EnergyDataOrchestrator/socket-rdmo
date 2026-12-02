@@ -10,6 +10,9 @@ part of the test suite instead of as a standalone script:
 - :func:`export_gaps` lists answered values that did *not* make it into the
   export (candidate mapping gaps, the walkthrough "Group 6" input).
 - :func:`summarize_rows` aggregates the row statuses.
+- :func:`render_report` renders the whole validation run as the markdown
+  ``validation-report.md`` (summary, traceability matrix, candidate gaps,
+  structural checks) — the artifact writer of the former standalone validator.
 
 The RDMO model access is injected via two small callables so the logic is
 testable without an RDMO installation (see `tests/test_traceability.py`);
@@ -125,7 +128,7 @@ def trace_matrix(export, dmp, mapping,
         else:
             present = bool(resolved is not None and
                            (isinstance(resolved, (int, float)) or str(resolved)) and
-                           (json.dumps(resolved, ensure_ascii=False).strip('"') in dmp_text
+                           (json.dumps(resolved, ensure_ascii=False, default=str).strip('"') in dmp_text
                             or str(resolved) in dmp_text))
 
         status = "OK"
@@ -304,3 +307,87 @@ def summarize_rows(rows):
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
     return counts
+
+
+def _display(value):
+    """Render a resolved value for a markdown table cell (single line)."""
+    if value is None:
+        return "None"
+    if isinstance(value, bool):
+        return "yes" if value else "no"
+    return str(value).replace("\n", " ").replace("|", "\\|")
+
+
+def render_report(*, run_stamp, project_id, project_title, rows, gaps, checks,
+                  ui_identity=None, note=None):
+    """Render a validation run as the ``validation-report.md`` markdown.
+
+    ``rows`` / ``gaps`` come from :func:`trace_matrix` / :func:`export_gaps`,
+    ``checks`` is the raw check list of ``validation.structural_checks``.
+    ``ui_identity`` optionally notes the UI-export comparison
+    (``"IDENTICAL"`` / ``"DIFFERENT"`` / ``"not compared"``); ``note`` adds
+    a provenance remark to the summary (e.g. archived-answers provenance).
+    """
+    lines = [
+        f"# maDMP export validation report — project {project_id} \"{project_title}\"",
+        "",
+        f"*Run:* {run_stamp} · *plugin:* deployed `rdmo_madmp.exports.MaDMPExport`"
+        " · *mapping:* `src/rdmo_madmp_exporter/data/madmp-export.mapping.yaml`",
+        "",
+        "## Summary",
+        "",
+        f"- mapping-spec rows: {len(rows)}",
+    ]
+    for status, count in sorted(summarize_rows(rows).items()):
+        lines.append(f"- `{status}`: {count}")
+    lines += [
+        f"- answered-but-not-exported values: {len(gaps)}",
+        f"- structural checks: {sum(1 for c in checks if c['ok'])}/{len(checks)} passed",
+        f"- UI export vs. offline render: {ui_identity or 'not compared'}",
+    ]
+    if note:
+        lines.append(f"- provenance: {note}")
+    lines += [
+        "## Traceability matrix (mapping spec -> RDMO -> maDMP)",
+        "",
+        "| location | rdmo path | in catalog | answered | resolved | in output | status |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        lines.append(
+            f"| `{r['mapping_location']}` | `{r['rdmo_path']}`"
+            f" | {r['in_catalog']} | {r['answered']}"
+            f" | `{_display(r['resolved'])}` | {r['in_output']} | **{r['status']}** |"
+        )
+    lines += [
+        "",
+        "## Answered but not exported (candidate gaps)",
+        "",
+        "| attribute | set_index | text | note |",
+        "|---|---|---|---|",
+    ]
+    for g in sorted(gaps, key=lambda g: (g["attribute"], g.get("set_index", 0))):
+        lines.append(
+            f"| `{g['attribute']}` | {g.get('set_index', 0)}"
+            f" | {_display(g['text'])} | {_display(g.get('note', ''))} |"
+        )
+    lines += [
+        "",
+        "## Structural checks (madmp-lightmodel conformance)",
+        "",
+        "| check | ok | detail |",
+        "|---|---|---|",
+    ]
+    for c in checks:
+        lines.append(
+            f"| {c['check']} | {'yes' if c['ok'] else 'NO'}"
+            f" | {_display(c.get('detail', ''))} |"
+        )
+    lines += [
+        "",
+        "Note: the plugin emits the full RDA maDMP shape (contributor, cost,"
+        " project, …); `madmp-lightmodel.yaml` is the EDO target subset, so"
+        " unknown top-level keys are expected and not flagged here.",
+        "",
+    ]
+    return "\n".join(lines)
