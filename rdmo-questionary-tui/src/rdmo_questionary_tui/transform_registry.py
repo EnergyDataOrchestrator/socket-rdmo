@@ -6,9 +6,9 @@ specifications live in a canonical, discoverable tree and are recognised by
 convention — a new transformation is "installed" by dropping a folder, with no
 code change.
 
-Canonical layout (see ``transformations/README.md`` in the repo root)::
+Canonical layout (see ``schema/transformations/README.md`` in the repo root)::
 
-    transformations/
+    schema/transformations/
       README.md                        # the convention (this file's twin)
       <source>__to__<target>/
         map.linkml-map.yaml            # THE specification — all mapping logic
@@ -103,14 +103,22 @@ class DiscoveryResult:
 def default_roots() -> list[Path]:
     """The roots scanned when none are given explicitly.
 
-    ``EDO_TRANSFORMATIONS_ROOTS`` (``os.pathsep``-separated) extends the
-    canonical ``transformations/`` folder next to the working directory.
+    The canonical tree is ``schema/transformations/`` (next to the working
+    directory); ``EDO_TRANSFORMATIONS_ROOTS`` (``os.pathsep``-separated)
+    extends it, and a legacy ``transformations/`` folder is scanned only if
+    it actually exists — a nonexistent default root must not be declared.
     """
-    roots = [Path("transformations")]
+    roots = [Path("schema/transformations")]
     extra = os.environ.get(ROOTS_ENV_VAR, "")
     for part in extra.split(os.pathsep):
-        if part.strip():
-            roots.append(Path(part.strip()))
+        if not part.strip():
+            continue
+        candidate = Path(part.strip())
+        if candidate not in roots:
+            roots.append(candidate)
+    legacy = Path("transformations")
+    if legacy.is_dir() and legacy not in roots:
+        roots.append(legacy)
     return roots
 
 
@@ -145,6 +153,24 @@ def discover(roots: list[Path] | None = None) -> DiscoveryResult:
     return result
 
 
+def required_key_errors(data: object) -> list[str]:
+    """The linkml-map required-key contract, shared by discovery and the
+    edit screen's save validation (CF2-013-T02-S02) — empty list = valid."""
+    if not isinstance(data, dict):
+        return ["spec must be a YAML mapping"]
+    missing = [key for key in ("id", "source_schema", "target_schema",
+                               "class_derivations") if key not in data]
+    if missing:
+        return (["missing required key(s): " + ", ".join(missing)
+                 + " — a linkml-map TransformationSpecification declares id, "
+                   "source_schema, target_schema and class_derivations"])
+    derivations = data["class_derivations"]
+    if not isinstance(derivations, dict) or not derivations:
+        return ["class_derivations must be a non-empty mapping — "
+                "a spec without derivations maps nothing"]
+    return []
+
+
 def _load_spec(path: Path, result: DiscoveryResult) -> None:
     """Parse one candidate map file into ``result`` (spec or loud error)."""
     import yaml
@@ -154,24 +180,11 @@ def _load_spec(path: Path, result: DiscoveryResult) -> None:
     except (OSError, yaml.YAMLError) as exc:
         result.errors.append(SpecError(path=path, reason=f"unreadable: {exc}"))
         return
-    if not isinstance(data, dict):
-        result.errors.append(SpecError(path=path, reason="spec must be a YAML mapping"))
+    errors = required_key_errors(data)
+    if errors:
+        result.errors.append(SpecError(path=path, reason="; ".join(errors)))
         return
-
-    missing = [key for key in ("id", "source_schema", "target_schema",
-                               "class_derivations") if key not in data]
-    if missing:
-        result.errors.append(SpecError(
-            path=path,
-            reason="missing required key(s): " + ", ".join(missing)
-            + " — a linkml-map TransformationSpecification declares id, "
-              "source_schema, target_schema and class_derivations"))
-        return
-    derivations = data["class_derivations"]
-    if not isinstance(derivations, dict) or not derivations:
-        result.errors.append(SpecError(
-            path=path, reason="class_derivations must be a non-empty mapping — "
-            "a spec without derivations maps nothing"))
+    if not isinstance(data, dict):  # narrows for the checker; required_key_errors guarantees it
         return
 
     result.specs.append(TransformSpec(
@@ -180,5 +193,5 @@ def _load_spec(path: Path, result: DiscoveryResult) -> None:
         title=str(data.get("title") or path.stem),
         source_schema=str(data["source_schema"]),
         target_schema=str(data["target_schema"]),
-        class_count=len(derivations),
+        class_count=len(data["class_derivations"]),
     ))

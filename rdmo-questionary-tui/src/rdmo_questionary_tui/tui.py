@@ -32,6 +32,8 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import VerticalScroll, Container, Vertical
 from textual.screen import ModalScreen, Screen
+from textual.css.query import NoMatches
+from textual.widgets.option_list import Option
 from textual.widgets import (
     Button,
     DataTable,
@@ -39,10 +41,14 @@ from textual.widgets import (
     Header,
     Input,
     Label,
+    ListItem,
+    ListView,
     Markdown,
+    OptionList,
     RadioButton,
     RadioSet,
     Static,
+    TextArea,
 )
 
 from . import exporters, orm_ops, preview
@@ -51,6 +57,15 @@ from .doi_plan import DEFAULT_DOI
 from .dropin import DropinResult, run_feasibility
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
 from .transform_registry import DiscoveryResult, default_roots, discover
+from .transform_scaffold import (
+    SchemaDiscovery,
+    SchemaInfo,
+    ScaffoldError,
+    default_schema_dirs,
+    discover_schemas,
+    scaffold_transformation,
+    validate_spec,
+)
 from .variants import all_variants, QuestionaryVariant, get_variant
 
 
@@ -283,45 +298,234 @@ class ExportersScreen(Screen):
 class TransformsScreen(Screen):
     """Registry view: the linkml-map transformations the system recognises.
 
-    Read-only exposure of the canonical transformation tree (FEAT-015):
-    valid specs and — loudly — every broken one (``SpecError``), so a bad
-    mapping is visible instead of silently missing.
+    Selectable exposure of the canonical transformation tree (FEAT-015):
+    valid specs and — loudly — every broken one (``SpecError``). The
+    highlighted spec can be opened in the editor (``e``, CF2-013-T02-S02);
+    ``g`` scaffolds a new draft from a schema pair (CF2-013-T02-S01).
     """
 
-    BINDINGS = [Binding("escape", "dismiss_screen", "Back")]
+    BINDINGS = [
+        Binding("escape", "dismiss_screen", "Back"),
+        Binding("g", "generate", "Generate draft"),
+        Binding("e", "edit", "Edit spec"),
+    ]
 
-    def __init__(self, result: DiscoveryResult, roots: list[Path], **kwargs):
+    def __init__(self, result: DiscoveryResult, roots: list[Path],
+                 schemas: "SchemaDiscovery | None" = None,
+                 schema_dirs: list[Path] | None = None, **kwargs):
         super().__init__(**kwargs)
         self.result = result
         self.roots = roots
+        self.schemas = schemas
+        self.schema_dirs = schema_dirs
 
     def compose(self) -> ComposeResult:
-        yield Header(show_clock=True)
-        yield VerticalScroll(id="transforms-body")
-        yield Footer()
-
-    def on_mount(self) -> None:
-        body = self.query_one("#transforms-body", VerticalScroll)
-        body.mount(Label("[b]Transformation registry[/b] — linkml-map specs "
-                         "(escape to go back)"))
-        for root in self.roots:
-            body.mount(Label(f"root: {root}"))
-        body.mount(Label(""))
-        if not self.result.specs and not self.result.errors:
-            body.mount(Label("no transformation specifications found — "
-                             "drop a folder with map.linkml-map.yaml into a "
-                             "root (see transformations/README.md)"))
+        items: list[ListItem] = []
         for spec in sorted(self.result.specs, key=lambda s: s.key):
-            body.mount(Label(
+            items.append(ListItem(Label(
                 f"[b]{spec.key}[/b]  ({spec.class_count} classes)\n"
                 f"  {spec.source_schema} -> {spec.target_schema}\n"
                 f"  {spec.title}\n"
                 f"  {spec.id}\n"
-                f"  [dim]{spec.path}[/dim]"))
+                f"  [dim]{spec.path}[/dim]"), name=str(spec.path)))
         for error in sorted(self.result.errors, key=lambda e: str(e.path)):
-            body.mount(Label(
+            items.append(ListItem(Label(
                 f"[b red]ERROR[/b red] {error.path}\n"
-                f"  {error.reason}"))
+                f"  {error.reason}"), name=str(error.path)))
+        yield Header(show_clock=True)
+        with Vertical(id="transforms-body"):
+            yield Label("[b]Transformation registry[/b] — linkml-map specs "
+                        "(g = generate draft, e = edit highlighted, "
+                        "escape to go back)")
+            for root in self.roots:
+                yield Label(f"root: {root}")
+            if not items:
+                yield Label("no transformation specifications found — "
+                            "drop a folder with map.linkml-map.yaml into a "
+                            "root (see schema/transformations/README.md), or "
+                            "press g to scaffold a draft")
+            yield ListView(*items, id="spec-list")
+        yield Footer()
+
+    def _selected_spec_path(self) -> Path | None:
+        """The path of the highlighted registry entry (spec or error)."""
+        try:
+            list_view = self.query_one("#spec-list", ListView)
+        except NoMatches:
+            return None
+        item = list_view.highlighted_child
+        if item is None or item.name is None:
+            return None
+        return Path(item.name)
+
+    def action_dismiss_screen(self) -> None:
+        self.dismiss()
+
+    def action_generate(self) -> None:
+        self.app.push_screen(TransformGenerateScreen(
+            schemas=self.schemas, schema_dirs=self.schema_dirs,
+            roots=self.roots))
+
+    def action_edit(self) -> None:
+        path = self._selected_spec_path()
+        if path is None:
+            self.notify("Nothing highlighted — move the cursor over a spec.",
+                        severity="warning")
+            return
+        self.app.push_screen(TransformEditScreen(path))
+
+
+class TransformGenerateScreen(Screen):
+    """Scaffold a draft transformation from a schema pair (T02-S01).
+
+    Pick source + target from the discovered LinkML schemas, generate a
+    ``<source>__to__<target>/`` folder with a starter ``map.linkml-map.yaml``
+    + provenance README in the chosen root — immediately discoverable.
+    """
+
+    BINDINGS = [Binding("escape", "dismiss_screen", "Back")]
+
+    def __init__(self, schemas: "SchemaDiscovery | None" = None,
+                 schema_dirs: list[Path] | None = None,
+                 roots: list[Path] | None = None, **kwargs):
+        super().__init__(**kwargs)
+        self.discovery = schemas or SchemaDiscovery()
+        self.schema_dirs = schema_dirs
+        self.roots = roots or default_roots()
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        with Vertical(id="generate-body"):
+            yield Label("[b]Generate transformation draft[/b] — pick source "
+                        "and target schema, then Generate")
+            yield Label("[b]Source schema[/b]")
+            yield OptionList(*self._schema_options(), id="source-list")
+            yield Label("[b]Target schema[/b]")
+            yield OptionList(*self._schema_options(), id="target-list")
+            yield Button("Generate draft", id="generate-btn", variant="primary")
+            yield Label(id="generate-status")
+        yield Footer()
+
+    def _schema_options(self) -> list[Option]:
+        options = [Option(f"{s.label}  —  {s.path}") for s in self.discovery.schemas]
+        if not options:
+            options = [Option("(no schemas discovered)", disabled=True)]
+        return options
+
+    def on_mount(self) -> None:
+        status = self.query_one("#generate-status", Label)
+        if self.discovery.errors:
+            status.update("[b red]schema discovery errors:[/b red]\n  "
+                          + "\n  ".join(f"{e.path}: {e.reason}"
+                                        for e in self.discovery.errors))
+        elif not self.discovery.schemas:
+            status.update("[b red]no LinkML schemas discovered[/b red] — "
+                          "check the schema dirs (EDO_SCHEMA_DIRS)")
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id != "generate-btn":
+            return
+        self._generate()
+
+    def _selected(self, list_id: str) -> SchemaInfo | None:
+        try:
+            option_list = self.query_one(f"#{list_id}", OptionList)
+        except NoMatches:
+            return None
+        index = option_list.highlighted
+        if index is None or not self.discovery.schemas:
+            return None
+        return self.discovery.schemas[index]
+
+    def _generate(self) -> None:
+        status = self.query_one("#generate-status", Label)
+        source = self._selected("source-list")
+        target = self._selected("target-list")
+        if source is None or target is None:
+            status.update("[b red]pick BOTH a source and a target schema "
+                          "first[/b red]")
+            return
+        root = self.roots[0] if self.roots else Path("transformations")
+        try:
+            result = scaffold_transformation(source, target, root)
+        except ScaffoldError as exc:
+            status.update(f"[b red]scaffold failed:[/b red] {exc}")
+            return
+        status.update(f"[b green]{result.render()}[/b green] — press escape, "
+                      "then re-open the registry (t) to see it listed")
+
+    def action_dismiss_screen(self) -> None:
+        self.dismiss()
+
+
+class TransformEditScreen(Screen):
+    """Open + edit a spec with grammar-aware validation on save (T02-S02).
+
+    ``ctrl+s`` validates BEFORE writing: an invalid spec never lands on
+    disk — the loud ``SpecError``-style report names file + reason.
+    """
+
+    BINDINGS = [
+        Binding("escape", "dismiss_screen", "Back"),
+        Binding("ctrl+s", "save", "Save (validated)"),
+    ]
+
+    def __init__(self, path: Path, **kwargs):
+        super().__init__(**kwargs)
+        self.path = Path(path)
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        with Vertical(id="edit-body"):
+            yield Label(f"[b]Edit spec[/b] — {self.path} "
+                        "(ctrl+s = validate + save, escape = back)")
+            yield TextArea.code_editor(id="spec-editor")
+            yield Label(id="edit-status")
+        yield Footer()
+
+    def on_mount(self) -> None:
+        editor = self.query_one("#spec-editor", TextArea)
+        try:
+            editor.text = self.path.read_text(encoding="utf-8")
+        except OSError as exc:
+            self.query_one("#edit-status", Label).update(
+                f"[b red]cannot read {self.path}: {exc}[/b red]")
+            return
+        # upfront kind + validity so the steward knows the baseline state
+        validation = validate_spec(self.path)
+        status = self.query_one("#edit-status", Label)
+        status.update("[green]" + validation.render().replace("\n", "\n  ")
+                      + "[/green]" if validation.ok else
+                      "[b red]" + validation.render().replace("\n", "\n  ")
+                      + "[/b red]")
+
+    def action_save(self) -> None:
+        editor = self.query_one("#spec-editor", TextArea)
+        status = self.query_one("#edit-status", Label)
+        # Write the new content, then re-validate AT THE REAL PATH: the
+        # linkml-map engine re-discovers the spec by folder convention and
+        # resolves its schema paths relative to the spec's location, so a
+        # tmp copy cannot be validated. Single-writer screen: on failure the
+        # previous content is restored, so an invalid spec never survives.
+        try:
+            previous = self.path.read_text(encoding="utf-8")
+        except OSError:
+            previous = None
+        try:
+            self.path.write_text(editor.text, encoding="utf-8")
+        except OSError as exc:
+            status.update(f"[b red]write failed: {exc}[/b red]")
+            return
+        validation = validate_spec(self.path)
+        if not validation.ok:
+            if previous is not None:
+                self.path.write_text(previous, encoding="utf-8")
+            status.update("[b red]SAVE REJECTED (previous content restored) — "
+                          + validation.render().replace("\n", "\n  ")
+                          + "[/b red]")
+            return
+        status.update("[b green]saved + validated: "
+                      f"{validation.render()}[/b green]")
 
     def action_dismiss_screen(self) -> None:
         self.dismiss()
@@ -627,10 +831,13 @@ class QuestionaryApp(App):
             self.push_screen(PreviewScreen(get_variant(key)))
 
     def action_transforms(self) -> None:
-        """Open the transformation registry view (FEAT-015)."""
+        """Open the transformation registry view (FEAT-015, CF2-013-T02)."""
         roots = self.transform_roots if self.transform_roots is not None \
             else default_roots()
-        self.push_screen(TransformsScreen(discover(roots), roots))
+        schema_dirs = default_schema_dirs()
+        self.push_screen(TransformsScreen(
+            discover(roots), roots,
+            schemas=discover_schemas(schema_dirs), schema_dirs=schema_dirs))
 
     def _do_seed(self) -> None:
         """Ensure the shared seed project exists (idempotent, by title)."""

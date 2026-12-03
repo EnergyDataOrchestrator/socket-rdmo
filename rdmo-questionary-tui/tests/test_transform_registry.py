@@ -115,7 +115,7 @@ def test_render_lists_specs_and_errors(tmp_path: Path) -> None:
 def test_default_roots_env_extension(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("EDO_TRANSFORMATIONS_ROOTS", raising=False)
     roots = default_roots()
-    assert roots == [Path("transformations")]
+    assert roots == [Path("schema/transformations")]
 
     monkeypatch.setenv("EDO_TRANSFORMATIONS_ROOTS",
                        f"/tmp/a{':' if True else ''}/tmp/b")
