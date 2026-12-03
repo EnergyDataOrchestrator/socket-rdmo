@@ -56,6 +56,7 @@ from .doi_plan import DEFAULT_DOI
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
 from .seed import DEFAULT_TITLE, DEFAULT_XML, seed_project, seed_payload
 from .transform_registry import default_roots, discover
+from .roundtrip_crate import execute_roundtrip, verify_crate, write_crate
 from .transformation_eval import EvalSource, default_cases, evaluate, render_report
 from .transformation_run import (
     EngineParams,
@@ -366,6 +367,41 @@ def cmd_transform_eval(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_roundtrip_crate(args: argparse.Namespace) -> int:
+    """Emit a round-trip RO-Crate (FEAT-018 / CF2-014-T01): run the round
+    trip (resolved spec + bundled bespoke baseline) over the seed and write
+    the self-sufficient crate under --dest (crate home default)."""
+    try:
+        record = execute_roundtrip(
+            args.spec, args.seed,
+            EngineParams(engine="auto",
+                         sections=args.sections.split(",") if args.sections else None,
+                         apply_currency_cv=not args.no_currency_cv))
+        crate = write_crate(record, args.dest)
+    except Exception as exc:  # loud: TransformationError taxonomy + CrateError
+        print(f"ERROR: {exc}")
+        return EXIT_ERROR
+    print(f"crate: {crate}")
+    parity = record["evidence"]["parity"]
+    print(f"parity: {parity['verdict']} "
+          f"({parity['deviation_count']} deviation(s))")
+    for engine, checks in record["evidence"]["structural"].items():
+        print(f"structural {engine}: {checks['passed']}/{checks['total']} passed")
+    return EXIT_OK
+
+
+def cmd_crate_verify(args: argparse.Namespace) -> int:
+    """Re-execute a recorded round trip from the crate alone and print the
+    loud verdict (FEAT-018 / CF2-014-T02-S01). Exit 0 = REPRODUCIBLE."""
+    try:
+        result = verify_crate(args.crate)
+    except Exception as exc:  # loud: CrateError taxonomy
+        print(f"ERROR: {exc}")
+        return EXIT_ERROR
+    print(result.render())
+    return EXIT_OK if result.ok else EXIT_ERROR
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rdmo-questionary-tui",
@@ -497,6 +533,40 @@ def build_parser() -> argparse.ArgumentParser:
         "--json", action="store_true",
         help="machine-readable JSON report instead of the human table")
     p_transform_eval.set_defaults(func=cmd_transform_eval)
+
+    p_roundtrip_crate = sub.add_parser(
+        "roundtrip-crate",
+        help="Emit a round-trip RO-Crate: run the round trip over a seed and "
+        "write the self-sufficient crate (FEAT-018 / CF2-014-T01). Outer env "
+        "only; no RDMO instance needed.")
+    p_roundtrip_crate.add_argument(
+        "spec",
+        help="transformation spec (path or registry key) for the linkml-map "
+        "engine; the bundled bespoke mapping runs as the baseline")
+    p_roundtrip_crate.add_argument(
+        "--seed", type=Path, required=True,
+        help="seed answers JSON ({\"answers\": [...]})")
+    p_roundtrip_crate.add_argument(
+        "--dest", type=Path,
+        default=Path("projecting_spaces/EDO/Artefacts/09_ROCrates"),
+        help="crate home (default: the vault's 09_ROCrates)")
+    p_roundtrip_crate.add_argument(
+        "--sections", default=None,
+        help="comma-separated section subset (default: all)")
+    p_roundtrip_crate.add_argument(
+        "--no-currency-cv", action="store_true",
+        help="keep RAW linkml currency codes (skip the driver-side CV filter)")
+    p_roundtrip_crate.set_defaults(func=cmd_roundtrip_crate)
+
+    p_crate_verify = sub.add_parser(
+        "crate-verify",
+        help="Re-execute a recorded round trip from the crate alone; loud "
+        "REPRODUCIBLE / NOT REPRODUCIBLE verdict (FEAT-018 / CF2-014-T02-S01). "
+        "Exit 0 = reproducible.")
+    p_crate_verify.add_argument(
+        "crate", type=Path,
+        help="crate folder (self-sufficient: repo state is never consulted)")
+    p_crate_verify.set_defaults(func=cmd_crate_verify)
 
     p_seed = sub.add_parser(
         "seed-project",

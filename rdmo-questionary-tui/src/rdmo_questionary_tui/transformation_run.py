@@ -53,7 +53,6 @@ from rdmo_madmp_exporter.transformation import (
 
 from .transform_registry import discover
 from .transformation_linkml import (
-    SECTION_CAPABILITIES,
     LinkmlMapTransformation,
     RowsExport,
 )
@@ -201,11 +200,7 @@ def _section_engines(engine: Transformation, document: dict) -> dict:
     derivable sections of the linkml-map engine come from its capability
     map, everything else (its explicit bespoke fallback) says so."""
     if isinstance(engine, LinkmlMapTransformation):
-        derivable = {
-            SECTION_CAPABILITIES[name]
-            for name in engine._doc.get("class_derivations", {})
-            if name in SECTION_CAPABILITIES
-        }
+        derivable = engine.derivable_sections()
         return {section: ("linkml-map" if section in derivable
                           else "bespoke (fallback)")
                 for section in document}
