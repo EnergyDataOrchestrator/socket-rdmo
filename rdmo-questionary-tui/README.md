@@ -16,6 +16,11 @@ It lets a datasteward:
 - **remove** a questionary from RDMO (scoped delete, never touches unrelated
   data).
 
+## Documentation
+
+Diátaxis-strukturierte Dokumentation (auf Deutsch): **[`docs/index.md`](docs/index.md)** —
+Tutorial „Erste Schritte“, CLI-Referenz, Architektur-Erklärung.
+
 ## Questionaries
 
 Each variant is **self-contained** in its own folder under
