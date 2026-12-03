@@ -14,6 +14,7 @@ Key bindings:
 ``p``       preview the selected variant
 ``d``       DOI drop-in screen — add a project from a DOI (FEAT-013)
 ``t``       transformation registry — discovered linkml-map specs (FEAT-015)
+``c``       round-trip crate browser — verify recorded round trips (FEAT-018)
 ``s``       seed the shared test project (idempotent, by title)
 ``x``       exporter management — install/de-register detected
             ``*-exporter`` plugins
@@ -56,6 +57,7 @@ from .creation import create_project
 from .doi_plan import DEFAULT_DOI
 from .dropin import DropinResult, run_feasibility
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
+from .roundtrip_crate import VerifyResult, discover_crates, read_crate, verify_crate
 from .transform_registry import DiscoveryResult, default_roots, discover
 from .transform_scaffold import (
     SchemaDiscovery,
@@ -373,6 +375,133 @@ class TransformsScreen(Screen):
                         severity="warning")
             return
         self.app.push_screen(TransformEditScreen(path))
+
+
+# --------------------------------------------------------------------------- #
+# round-trip crate browser (FEAT-018 / CF2-014-T02-S02)
+# --------------------------------------------------------------------------- #
+class CrateBrowserScreen(Screen):
+    """Round-trip RO-Crate browser: list, evidence pane, guided re-run.
+
+    Lists the crates under the crate home (``09_ROCrates/``), shows the
+    recorded evidence of the highlighted crate (structural checks, parity
+    verdict, recipe) and re-runs the recorded round trip from the crate
+    alone (``v``) for the loud REPRODUCIBLE / NOT REPRODUCIBLE verdict
+    ([[CF2-014-T02-S01]]). The verifier is injectable for headless tests —
+    the same pattern as the connection injection in the questionary view.
+    """
+
+    BINDINGS = [
+        Binding("escape", "dismiss_screen", "Back"),
+        Binding("v", "verify", "Verify (re-run)"),
+    ]
+
+    def __init__(self, crate_home: Path,
+                 verifier=None, **kwargs):
+        super().__init__(**kwargs)
+        self.crate_home = crate_home
+        self._verifier = verifier or verify_crate
+        self._last_result: VerifyResult | None = None
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        with Vertical(id="crate-body"):
+            yield Label("[b]Round-trip crates[/b] — "
+                        "(v = verify highlighted crate, escape to go back)")
+            yield Label(f"crate home: {self.crate_home}")
+            yield ListView(*self._crate_items(), id="crate-list")
+            with VerticalScroll(id="crate-evidence"):
+                yield Label("", id="crate-evidence-text")
+            yield Label("", id="crate-status")
+        yield Footer()
+
+    def _crate_items(self) -> list[ListItem]:
+        items: list[ListItem] = []
+        for crate in discover_crates(self.crate_home):
+            try:
+                recipe = read_crate(crate).recipe
+                summary = (f"{recipe['transformation']['key']} · "
+                           f"{recipe['created_utc']} · "
+                           f"{', '.join(recipe['engines'])}")
+            except Exception as exc:  # loud: a broken crate stays visible
+                summary = f"[b red]ERROR[/b red] {exc}"
+            items.append(ListItem(
+                Label(f"[b]{crate.name}[/b]\n  {summary}\n  [dim]{crate}[/dim]"),
+                name=str(crate)))
+        return items
+
+    def on_mount(self) -> None:
+        if not discover_crates(self.crate_home):
+            self.query_one("#crate-status", Label).update(
+                "no crates found — emit one with "
+                "'rdmo-questionary-tui roundtrip-crate <spec> --seed <seed>'")
+        else:
+            self._show_evidence()
+
+    def on_list_view_highlighted(self, event: ListView.Highlighted) -> None:
+        self._show_evidence()
+
+    def _selected_crate(self) -> Path | None:
+        try:
+            list_view = self.query_one("#crate-list", ListView)
+        except NoMatches:
+            return None
+        item = list_view.highlighted_child
+        if item is None or item.name is None:
+            return None
+        return Path(item.name)
+
+    def _show_evidence(self, extra: str | None = None) -> None:
+        pane = self.query_one("#crate-evidence-text", Label)
+        crate = self._selected_crate()
+        if crate is None:
+            pane.update("no crate highlighted")
+            return
+        try:
+            data = read_crate(crate)
+        except Exception as exc:
+            pane.update(f"[b red]ERROR[/b red] {exc}")
+            return
+        recipe = data.recipe
+        parity = data.recorded_evidence["parity"]
+        structural = data.recorded_evidence["structural"]
+        lines = [
+            f"[b]{crate.name}[/b]  (recorded {recipe['created_utc']})",
+            f"transformation: {recipe['transformation']['key']}",
+            f"engines: {', '.join(recipe['engines'])}"
+            f" · tools: {', '.join(f'{k} {v}' for k, v in recipe['tool_versions'].items())}",
+            "structural: " + " · ".join(
+                f"{engine} {checks['passed']}/{checks['total']}"
+                for engine, checks in structural.items()),
+            f"parity: [b]{parity['verdict']}[/b] "
+            f"({parity['deviation_count']} deviation(s))",
+        ]
+        if extra:
+            lines.append("")
+            lines.append(extra)
+        pane.update("\n".join(lines))
+
+    def action_dismiss_screen(self) -> None:
+        self.dismiss()
+
+    def action_verify(self) -> None:
+        crate = self._selected_crate()
+        if crate is None:
+            self.notify("Nothing highlighted — move the cursor over a crate.",
+                        severity="warning")
+            return
+        self.query_one("#crate-status", Label).update(
+            f"verifying {crate.name} … (re-running the recorded round trip "
+            "from the crate alone)")
+        try:
+            result = self._verifier(crate)
+        except Exception as exc:  # loud: CrateError taxonomy
+            self.query_one("#crate-status", Label).update(
+                f"[b red]ERROR[/b red] {exc}")
+            return
+        self._last_result = result
+        self.query_one("#crate-status", Label).update(result.render())
+        self._show_evidence()
 
 
 class TransformGenerateScreen(Screen):
@@ -704,6 +833,7 @@ class QuestionaryApp(App):
         Binding("p", "preview_selected", "Preview"),
         Binding("d", "dropin", "Drop-in DOI"),
         Binding("t", "transforms", "Transforms"),
+        Binding("c", "crates", "Crates"),
         Binding("s", "seed", "Seed project"),
         Binding("x", "exporters", "Exporters"),
         Binding("f5", "scan", "Refresh"),
@@ -711,10 +841,12 @@ class QuestionaryApp(App):
     ]
 
     def __init__(self, rdmo_app: Path | None = None, dry_run: bool = False,
-                 transform_roots: list[Path] | None = None, **kwargs):
+                 transform_roots: list[Path] | None = None,
+                 crate_home: Path | None = None, **kwargs):
         super().__init__(**kwargs)
         self.dry_run = dry_run
         self.transform_roots = transform_roots
+        self.crate_home = crate_home
         self._installed_state: dict[str, bool] = {}
         self.conn: RdmoConnection
         if dry_run:
@@ -777,7 +909,7 @@ class QuestionaryApp(App):
             )
         self.query_one("#status", Static).update(
             "Enter: add · r: remove · p: preview · d: drop-in DOI · "
-            "t: transforms · s: seed · x: exporters · F5: refresh · q: quit "
+            "t: transforms · c: crates · s: seed · x: exporters · F5: refresh · q: quit "
             "(instance: " + str(getattr(self.conn, "rdmo_app", "dry-run")) + ")"
         )
 
@@ -838,6 +970,11 @@ class QuestionaryApp(App):
         self.push_screen(TransformsScreen(
             discover(roots), roots,
             schemas=discover_schemas(schema_dirs), schema_dirs=schema_dirs))
+
+    def action_crates(self) -> None:
+        """Open the round-trip crate browser (FEAT-018, CF2-014-T02-S02)."""
+        home = self.crate_home or Path("projecting_spaces/EDO/Artefacts/09_ROCrates")
+        self.push_screen(CrateBrowserScreen(home))
 
     def _do_seed(self) -> None:
         """Ensure the shared seed project exists (idempotent, by title)."""
