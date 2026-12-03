@@ -3,6 +3,27 @@
 All notable changes to `socket-rdmo` are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/); versioning: SemVer.
 
+## [0.4.0] - 2026-12-03
+
+R2 Admin & Export (REL-004): the transformation abstraction matures and the TUI becomes a full authoring and round-trip workbench.
+
+### Added
+- Transformation abstraction ([[CF2-012]]): abstract base plus the bespoke interpreter engine and the `LinkmlMapTransformation` (linkml-map) engine; packaged mapping fallback via `BespokeTransformation.from_bundled` (PR #5).
+- Runtime engine selection and parametrisation — `transform-run` — and the headless evaluation harness — `transform-eval` ([[CF2-012]]-T03) (PR #5).
+- Transformation registry with TUI and CLI exposure ([[FEAT-015]] / [[CF2-012]]-T01/T02) (PR #5).
+- Full-document linkml adapter: generate and edit screens for transformations, with RO-Crate packaging of the mapping artefacts (PR #7).
+- Round-trip RO-Crates ([[CF2-014]]): `execute_roundtrip` / `write_crate` / `read_crate` / `verify_crate` with the `roundtrip-crate` and `crate-verify` CLI commands, plus the `CrateBrowserScreen` in the TUI (app key `c`, verify `v`) (PR #7).
+
+### Changed
+- Type hygiene — pyright errors resolved with no behaviour change (PR #5).
+
+## [0.2.1] - 2026-12-02
+
+CF1-009 maDMP Restabbildung: gap-register decisions T01–T04 (tagged `v0.2.1`, PR #6).
+
+### Changed
+- maDMP Restabbildung aligned with the gap-register decisions T01–T04 ([[CF1-009]]).
+
 ## [0.2.0] - 2026-12-02
 
 R1 Foundation (REL-003): the questionary toolchain plus the DOI drop-in.
