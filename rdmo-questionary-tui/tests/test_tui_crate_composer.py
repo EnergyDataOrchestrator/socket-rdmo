@@ -18,7 +18,7 @@ from rdmo_questionary_tui.tui import RoundtripComposerScreen
 
 try:
     import textual  # noqa: F401
-    from textual.widgets import Button, Input, Label, ListView, RadioSet, TextArea
+    from textual.widgets import Input, Label, ListView, RadioSet, TextArea
 except ImportError:  # pragma: no cover - safety net for unusual runner setups
     pytest.skip("textual not importable; TUI tests skipped", allow_module_level=True)
 
@@ -78,7 +78,7 @@ def _single_screen_app(screen):
 
 @pytest.fixture
 def composer_screen(tmp_path: Path) -> RoundtripComposerScreen:
-    from rdmo_questionary_tui.transform_registry import discover, default_roots
+    from rdmo_questionary_tui.transform_registry import discover
 
     seed_dir = tmp_path / "seeds"
     seed_dir.mkdir()
@@ -105,7 +105,7 @@ def test_composer_lists_choices_and_previews(composer_screen: RoundtripComposerS
             seed_list = composer_screen.query_one("#rt-seed-list", ListView)
             assert len(spec_list.children) >= 1
             assert len(seed_list.children) == 1
-            preview = composer_screen.query_one("#rt-preview-text", Label).content
+            preview = str(composer_screen.query_one("#rt-preview-text", Label).content)
             assert "answers__to__madmp" in preview
             assert "composer-seed.json" in preview
 

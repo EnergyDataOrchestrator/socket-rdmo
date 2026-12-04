@@ -295,9 +295,9 @@ def _parity(bespoke_doc: dict, linkml_doc: dict) -> list[str]:
     linkml["cost"] = sorted(linkml.get("cost", []),
                             key=lambda c: c["title"])
     for key in sorted(set(bespoke) | set(linkml)):
-        b, l = bespoke.get(key), linkml.get(key)
-        if b != l:
-            problems.append(f"{key}: bespoke!={b!r} linkml!={l!r}")
+        b, lk = bespoke.get(key), linkml.get(key)
+        if b != lk:
+            problems.append(f"{key}: bespoke!={b!r} linkml!={lk!r}")
     return problems
 
 

@@ -28,7 +28,7 @@ def _write_map(root: Path, folder: str, data: dict, name: str = MAP_FILENAME) ->
     folder_path = root / folder
     folder_path.mkdir(parents=True, exist_ok=True)
     path = folder_path / name
-    path.write_text(yaml.safe_dump(data), encoding="utf-8")
+    path.write_text(str(yaml.safe_dump(data)), encoding="utf-8")
     return path
 
 
@@ -49,7 +49,7 @@ def test_discovers_canonical_folder_spec(tmp_path: Path) -> None:
 
 def test_discovers_legacy_flat_spec(tmp_path: Path) -> None:
     path = tmp_path / "dmp-to-internal.linkml-map.yaml"
-    path.write_text(yaml.safe_dump(VALID_MAP), encoding="utf-8")
+    path.write_text(str(yaml.safe_dump(VALID_MAP)), encoding="utf-8")
     result = discover([tmp_path])
 
     assert not result.errors

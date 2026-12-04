@@ -89,7 +89,7 @@ def test_crate_browser_lists_crates_and_shows_evidence(tmp_path: Path) -> None:
             list_view = screen.query_one("#crate-list", ListView)
             assert len(list_view.children) == 1
             # evidence pane shows the recorded verdict + structural state
-            pane = screen.query_one("#crate-evidence-text", Label).content
+            pane = str(screen.query_one("#crate-evidence-text", Label).content)
             assert "answers__to__madmp" in pane
             assert "IDENTICAL" in pane
             assert "37/37" in pane
@@ -116,7 +116,7 @@ def test_crate_browser_guided_rerun_shows_loud_verdict(tmp_path: Path) -> None:
             await pilot.press("v")
             await pilot.pause()
             assert calls == [crate]
-            status = screen.query_one("#crate-status", Label).content
+            status = str(screen.query_one("#crate-status", Label).content)
             assert "REPRODUCIBLE" in status
 
     asyncio.run(scenario())
@@ -134,7 +134,7 @@ def test_crate_browser_flags_broken_crate_loudly(tmp_path: Path) -> None:
             # the broken crate stays VISIBLE (not dropped) and the pane is loud
             list_view = screen.query_one("#crate-list", ListView)
             assert len(list_view.children) == 1
-            pane = screen.query_one("#crate-evidence-text", Label).content
+            pane = str(screen.query_one("#crate-evidence-text", Label).content)
             assert "ERROR" in pane
             assert "hash mismatch" in pane
 
@@ -148,7 +148,7 @@ def test_crate_browser_empty_home_is_loud(tmp_path: Path) -> None:
     async def scenario() -> None:
         async with app.run_test(size=(120, 60)) as pilot:
             await pilot.pause()
-            status = screen.query_one("#crate-status", Label).content
+            status = str(screen.query_one("#crate-status", Label).content)
             assert "no crates found" in status
 
     asyncio.run(scenario())

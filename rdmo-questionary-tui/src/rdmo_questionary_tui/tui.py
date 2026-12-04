@@ -732,7 +732,6 @@ class RoundtripComposerScreen(Screen):
             return
         destination = self._destination()
         currency_cv = self._apply_currency_cv()
-        status = self.query_one("#rt-status", TextArea)
         button = self.query_one("#rt-run", Button)
         button.disabled = True
         self._status_text(
