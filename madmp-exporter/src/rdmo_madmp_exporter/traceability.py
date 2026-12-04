@@ -452,7 +452,7 @@ def render_report(*, run_stamp, project_id, project_title, rows, gaps, checks,
         )
     lines += [
         "",
-        "## Structural checks (madmp-lightmodel conformance)",
+        "## Structural checks (madmp-edo conformance)",
         "",
         "| check | ok | detail |",
         "|---|---|---|",
@@ -465,7 +465,7 @@ def render_report(*, run_stamp, project_id, project_title, rows, gaps, checks,
     lines += [
         "",
         "Note: the plugin emits the full RDA maDMP shape (contributor, cost,"
-        " project, …); `madmp-lightmodel.yaml` is the EDO target subset, so"
+        " project, …); `madmp-edo.yaml` is the EDO target subset, so"
         " unknown top-level keys are expected and not flagged here.",
         "",
     ]

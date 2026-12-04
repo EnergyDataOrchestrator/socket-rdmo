@@ -3,6 +3,12 @@
 All notable changes to `socket-rdmo` are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/); versioning: SemVer.
 
+## [Unreleased]
+
+### Changed
+- **BREAKING (layout):** component directory `rdmo-questionary-tui` renamed to `rdmo-questionary`; distribution renamed to `rdmo-questionary`. Command convention: one distribution = one component = one command — the primary command is now `rdmo-questionary`, the TUI is the `tui` subcommand. The legacy `rdmo-questionary-tui` console command remains as a deprecated alias until the next release.
+- DDD Phase 1 language alignment: exporter documentation and the Dublin-Core mapping notes now reference the canonical `madmp-edo.yaml` subset (`schema/ontology/Models/`) instead of `madmp-lightmodel.yaml`; the bus `schema_id` is `madmp-edo` (declared in regimo-core).
+
 ## [0.4.2] - 2026-12-04
 
 REL-004 patch cut `v0.4.2`: the round-trip RO-Crate workbench gets a composer, and schema discovery becomes CWD-independent.

@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rdmo-questionary"
+version = "0.1.0"
+description = "Textual terminal UI + transformation CLI for the EDO questionaries (OEP / KIT / Dublin-Core) on a running RDMO — FEAT-010 Datasteward tool (card CF1-014)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "EDO/Regimo — ot2661 (KIT)" }]
+keywords = ["rdmo", "questionary", "textual", "tui", "edo", "regimo", "datasteward"]
+dependencies = [
+    "textual>=0.80",
+    "PyYAML>=6.0",  # doi_mapping.yaml per catalog (CF1-015-T05)
+    "rdmo-madmp-exporter",  # Transformation ABC (CF2-012-T03-S02) — the linkml-map interpreter subclasses it
+    "regimo-core>=0.3.0",  # Socket framework + pub/sub registry (Phase 2, WP2)
+]
+
+[tool.uv.sources]
+regimo-core = { workspace = true }
+
+[project.optional-dependencies]
+test = ["pytest>=7.0"]
+
+[project.scripts]
+# One distribution = one component = one command; the TUI is a subcommand
+# (``rdmo-questionary tui``). The legacy ``rdmo-questionary-tui`` name is kept
+# as a deprecated alias until the next release.
+rdmo-questionary = "rdmo_questionary.cli:main"
+rdmo-questionary-tui = "rdmo_questionary.cli:main"
+
+[project.urls]
+Card = "https://w3id.org/edo/cards/CF1-014"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "live: tests that run against a real RDMO instance (auto-skipped when none is configured)",
+]

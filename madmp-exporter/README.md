@@ -50,7 +50,7 @@ contract as a mock, so the rendering logic is fully testable without RDMO.
 ```
 madmp-exporter/
 ├── pyproject.toml             # [tool.edo-exporter] table → detected by the
-│                              #   rdmo-questionary-tui exporter manager
+│                              #   rdmo-questionary exporter manager
 ├── README.md
 ├── docs/
 │   └── catalog-gaps.md        # promoted gap register (CF1-008 walkthrough)
@@ -107,18 +107,18 @@ construction.
 ## Installation & RDMO integration
 
 The plugin is installed into the dev RDMO instance by the **exporter manager**
-of `rdmo-questionary-tui` (same repo, sibling package), which auto-detects any
+of `rdmo-questionary` (same repo, sibling package), which auto-detects any
 `*-exporter` folder under `components/socket-rdmo/` and reads its
 `[tool.edo-exporter]` pyproject table (this package carries the reference
 implementation of that table). Run from the repo root:
 
 ```bash
-rdmo-questionary-tui exporters list                 # show detected exporters + install state
-rdmo-questionary-tui exporters install madmp-exporter
-rdmo-questionary-tui exporters remove madmp-exporter
+rdmo-questionary exporters list                 # show detected exporters + install state
+rdmo-questionary exporters install madmp-exporter
+rdmo-questionary exporters remove madmp-exporter
 ```
 
-In the interactive TUI (`rdmo-questionary-tui tui`), the same actions are on
+In the interactive TUI (`rdmo-questionary tui`), the same actions are on
 the `x` (Exporters) screen. The manager is **idempotent** and does everything
 the integration needs:
 
@@ -127,7 +127,7 @@ the integration needs:
    components/socket-rdmo/madmp-exporter` (the env is uv-managed and has no
    pip; editable, so edits in this repo take effect after a server reload),
 2. appends the plugin registration to `config/settings/local.py` under a
-   `# --- managed by rdmo-questionary-tui ---` marker — each entry a
+   `# --- managed by rdmo-questionary ---` marker — each entry a
    `(key, label, class)` 3-tuple:
 
    ```python
