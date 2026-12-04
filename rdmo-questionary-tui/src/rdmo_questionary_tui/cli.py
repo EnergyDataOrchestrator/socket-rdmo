@@ -400,6 +400,15 @@ def cmd_crate_verify(args: argparse.Namespace) -> int:
         print(f"ERROR: {exc}")
         return EXIT_ERROR
     print(result.render())
+    # Persist the verdict as crate provenance (Phase 3): the transformation
+    # board folds it into the transformation's verify history.
+    verification_path = Path(args.crate) / "provenance" / "verification.json"
+    verification_path.write_text(json.dumps({
+        "verdict": result.verdict,
+        "crate": Path(args.crate).name,
+        "reasons": result.reasons,
+        "deviation_count": len(result.deviations),
+    }, indent=2) + "\n")
     return EXIT_OK if result.ok else EXIT_ERROR
 
 

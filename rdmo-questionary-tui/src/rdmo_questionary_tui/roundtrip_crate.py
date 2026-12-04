@@ -651,3 +651,52 @@ def discover_crates(crate_home: Path) -> list[Path]:
         return []
     return sorted(p for p in home.iterdir()
                   if p.is_dir() and (p / "provenance" / "recipe.json").is_file())
+
+
+def transformation_board(crate_home: Path) -> list[dict]:
+    """The verify state of every transformation in ``crate_home`` (Phase 3).
+
+    Folds the crate tree into :class:`regimo_core.domain.Transformation`
+    aggregates — one per transformation key, newest crate last, each crate
+    recorded as provenance and crate re-execution (when the crate has been
+    verified before) folded into the last entry. Returns plain dicts (the
+    aggregates' ``to_dict``) for the TUI/CLI to render.
+
+    Crates that fail to read (corrupted, modified) are skipped silently here
+    — the board is a status overview; :func:`read_crate` is the loud path.
+    """
+    from regimo_core.domain import Transformation
+
+    board: dict[str, Transformation] = {}
+    for crate in discover_crates(crate_home):
+        try:
+            recipe = json.loads(
+                (crate / "provenance" / "recipe.json").read_text())
+            # the parity verdict lives in the crate's evidence, not the recipe
+            parity = json.loads(
+                (crate / "data" / "evidence" / "parity.json").read_text())
+        except (OSError, json.JSONDecodeError):
+            continue
+        key = (recipe.get("transformation") or {}).get("key", "")
+        if not key:
+            continue
+        agg = board.setdefault(key, Transformation(
+            key=key,
+            source=(recipe.get("transformation") or {}).get("source", ""),
+            target=(recipe.get("transformation") or {}).get("target", ""),
+            spec_ref=(recipe.get("engines", {}).get("linkml-map", {})
+                      or {}).get("spec_file", ""),
+        ))
+        try:
+            record = dict(recipe)
+            record.setdefault("evidence", {})["parity"] = parity
+            agg.record_roundtrip(record, crate=crate.name)
+            verified = (crate / "provenance" / "verification.json").is_file()
+            if verified:
+                verdict = json.loads(
+                    (crate / "provenance" / "verification.json").read_text())
+                agg.record_reexecution(
+                    verdict.get("verdict") == "REPRODUCIBLE")
+        except Exception:  # a bad crate must not break the board
+            continue
+    return [agg.to_dict() for agg in board.values()]
