@@ -6,7 +6,7 @@ needed) — they assert structural facts about the parsed OEP questionary.
 
 from __future__ import annotations
 
-from rdmo_questionary_tui import preview, variants
+from rdmo_questionary import preview, variants
 
 XML = variants.OEP.xml_dir
 

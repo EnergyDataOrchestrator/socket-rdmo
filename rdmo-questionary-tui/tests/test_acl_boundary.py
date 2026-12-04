@@ -4,9 +4,9 @@ Phase 2 of the DDD refactoring (Context Map §5): the outer env (TUI, root
 workspace) must never import ``django`` or the RDMO models directly. The
 audit (2026-12-04, card REF-002) found the boundary intact:
 
-* ``rdmo_questionary_tui.orm_ops`` carries the Django/RDMO code ONLY inside
+* ``rdmo_questionary.orm_ops`` carries the Django/RDMO code ONLY inside
   string payload bodies (``_*_BODY``) — executed in the RDMO instance env
-  through :mod:`rdmo_questionary_tui.rdmo_bridge`, never importable here.
+  through :mod:`rdmo_questionary.rdmo_bridge`, never importable here.
 * ``rdmo_madmp_exporter`` is the in-RDMO Django app; the modules the TUI
   imports (``__init__``, ``transformation``, ``mapping``, ``renderer``,
   ``validation``) are Django-free at import time.
@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pytest
 
-import rdmo_questionary_tui
+import rdmo_questionary
 import rdmo_madmp_exporter
 
 #: top-level module names that may only appear in inner-env payloads
@@ -57,8 +57,8 @@ def _package_files(package, names) -> list[Path]:
 
 
 @pytest.mark.parametrize("path", _package_files(
-    rdmo_questionary_tui,
-    [p.stem for p in sorted((Path(rdmo_questionary_tui.__file__).parent)
+    rdmo_questionary,
+    [p.stem for p in sorted((Path(rdmo_questionary.__file__).parent)
                             .glob("*.py"))]))
 def test_tui_package_is_django_free(path: Path) -> None:
     """No module of the TUI package imports django/rdmo as code.

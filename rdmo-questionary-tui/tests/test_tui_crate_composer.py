@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from rdmo_questionary_tui.roundtrip_crate import (
+from rdmo_questionary.roundtrip_crate import (
     SeedInfo,
     discover_seeds,
 )
-from rdmo_questionary_tui.tui import RoundtripComposerScreen
+from rdmo_questionary.tui import RoundtripComposerScreen
 
 try:
     import textual  # noqa: F401
@@ -46,7 +46,7 @@ def test_discover_seeds_only_lists_valid_answer_seeds(tmp_path: Path) -> None:
 
 
 def test_discover_seeds_env_dirs(monkeypatch, tmp_path: Path) -> None:
-    from rdmo_questionary_tui.roundtrip_crate import SEED_DIRS_ENV_VAR
+    from rdmo_questionary.roundtrip_crate import SEED_DIRS_ENV_VAR
 
     seed = tmp_path / "s.json"
     seed.write_text(json.dumps({"answers": []}))
@@ -56,7 +56,7 @@ def test_discover_seeds_env_dirs(monkeypatch, tmp_path: Path) -> None:
 
 
 def test_default_seed_dirs_include_testing() -> None:
-    from rdmo_questionary_tui.roundtrip_crate import default_seed_dirs
+    from rdmo_questionary.roundtrip_crate import default_seed_dirs
 
     dirs = default_seed_dirs()
     assert any(d.name == "testing" for d in dirs)
@@ -78,7 +78,7 @@ def _single_screen_app(screen):
 
 @pytest.fixture
 def composer_screen(tmp_path: Path) -> RoundtripComposerScreen:
-    from rdmo_questionary_tui.transform_registry import discover
+    from rdmo_questionary.transform_registry import discover
 
     seed_dir = tmp_path / "seeds"
     seed_dir.mkdir()

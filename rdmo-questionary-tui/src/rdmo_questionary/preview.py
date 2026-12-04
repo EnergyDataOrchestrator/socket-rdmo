@@ -234,7 +234,7 @@ def preview_variant(xml_dir: Path, catalog_uris: tuple[str, ...]) -> list[dict[s
     """Render a variant's catalog(s) as JSON-serialisable dicts.
 
     ``catalog_uris`` come from a
-    :class:`~rdmo_questionary_tui.variants.QuestionaryVariant`; the referenced
+    :class:`~rdmo_questionary.variants.QuestionaryVariant`; the referenced
     catalog element in the XML then pulls in its sections (rendered recursively).
     """
     index = build_index(xml_dir)

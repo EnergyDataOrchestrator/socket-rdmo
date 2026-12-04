@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from rdmo_questionary_tui.roundtrip_crate import PROFILE_ID, VerifyResult
-from rdmo_questionary_tui.tui import CrateBrowserScreen
+from rdmo_questionary.roundtrip_crate import PROFILE_ID, VerifyResult
+from rdmo_questionary.tui import CrateBrowserScreen
 
 try:
     import textual  # noqa: F401

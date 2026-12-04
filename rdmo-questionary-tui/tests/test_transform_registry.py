@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from rdmo_questionary_tui.transform_registry import (
+from rdmo_questionary.transform_registry import (
     MAP_FILENAME,
     discover,
     default_roots,

@@ -13,7 +13,7 @@ Subcommands:
 * ``preview <variant>`` — render the variant's structure from source XML.
 * ``add-project [doi]`` — drop a DOI into a catalog: feasibility evaluation,
   verdict and — unless ``--dry-run`` — project creation (values, owner,
-  XML export via ``rdmo_questionary_tui.creation``).
+  XML export via ``rdmo_questionary.creation``).
 * ``transforms``    — list the linkml-map transformation specifications the
   registry discovers in the declared roots (FEAT-015, read-only).
 * ``transform-run`` — execute one spec (path or registry key) under explicit
@@ -26,11 +26,11 @@ Subcommands:
   CF2-012-T03-S05; outer env only).
 * ``seed-project``  — ensure the shared seed project exists on the instance
   (idempotent, located by title; ``testing/rdmo/seed_project.py`` via
-  ``rdmo_questionary_tui.seed``).
+  ``rdmo_questionary.seed``).
 * ``exporters list/install/remove`` — manage the ``*-exporter`` plugins
   detected under ``components/socket-rdmo/`` (install = uv editable install
   + settings/urls wiring; remove = de-registration) via
-  ``rdmo_questionary_tui.exporters``.
+  ``rdmo_questionary.exporters``.
 * ``tui``          — launch the interactive Textual terminal UI.
 """
 

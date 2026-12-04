@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from rdmo_questionary_tui import variants
+from rdmo_questionary import variants
 
 
 def test_all_variants_expected_keys():

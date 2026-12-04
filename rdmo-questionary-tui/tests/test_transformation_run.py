@@ -23,11 +23,11 @@ from rdmo_madmp_exporter.transformation import (  # noqa: E402
     TransformationError,
 )
 
-from rdmo_questionary_tui import cli  # noqa: E402
-from rdmo_questionary_tui.transformation_linkml import (  # noqa: E402
+from rdmo_questionary import cli  # noqa: E402
+from rdmo_questionary.transformation_linkml import (  # noqa: E402
     LinkmlMapTransformation,
 )
-from rdmo_questionary_tui.transformation_run import (  # noqa: E402
+from rdmo_questionary.transformation_run import (  # noqa: E402
     EngineParams,
     EngineSpecMismatchError,
     SpecNotFoundError,

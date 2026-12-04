@@ -10,8 +10,8 @@ import subprocess
 
 import pytest
 
-from rdmo_questionary_tui import rdmo_bridge, orm_ops
-from rdmo_questionary_tui.variants import OEP
+from rdmo_questionary import rdmo_bridge, orm_ops
+from rdmo_questionary.variants import OEP
 
 
 def test_fake_connection_records_calls_and_returns_stdout():

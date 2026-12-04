@@ -10,13 +10,13 @@ from pathlib import Path
 import pytest
 import yaml
 
-from rdmo_questionary_tui.transform_registry import DiscoveryResult, discover
-from rdmo_questionary_tui.transform_scaffold import (
+from rdmo_questionary.transform_registry import DiscoveryResult, discover
+from rdmo_questionary.transform_scaffold import (
     SchemaDiscovery,
     SchemaInfo,
     discover_schemas,
 )
-from rdmo_questionary_tui.tui import (
+from rdmo_questionary.tui import (
     TransformEditScreen,
     TransformGenerateScreen,
     TransformsScreen,

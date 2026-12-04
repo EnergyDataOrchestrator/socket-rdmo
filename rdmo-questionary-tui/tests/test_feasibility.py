@@ -11,8 +11,8 @@ import json
 
 import pytest
 
-from rdmo_questionary_tui import orm_ops
-from rdmo_questionary_tui.doi_plan import (
+from rdmo_questionary import orm_ops
+from rdmo_questionary.doi_plan import (
     KIND_OPTION,
     KIND_TEXT,
     EDO_DOMAIN_PREFIX,
@@ -22,14 +22,14 @@ from rdmo_questionary_tui.doi_plan import (
     map_plan,
     serialize_entries,
 )
-from rdmo_questionary_tui.feasibility import (
+from rdmo_questionary.feasibility import (
     FeasibilityReport,
     EntryEvaluation,
     evaluate,
     report_from_stdout,
 )
-from rdmo_questionary_tui.variants import KIT, OEP, ZENODO
-from rdmo_questionary_tui.rdmo_bridge import FakeRdmoConnection
+from rdmo_questionary.variants import KIT, OEP, ZENODO
+from rdmo_questionary.rdmo_bridge import FakeRdmoConnection
 
 from pathlib import Path
 

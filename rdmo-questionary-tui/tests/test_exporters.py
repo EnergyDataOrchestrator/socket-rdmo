@@ -1,6 +1,6 @@
 """Unit tests for the exporter manager (FEAT-011 slice).
 
-Covers :mod:`rdmo_questionary_tui.exporters` — discovery (incl. the real
+Covers :mod:`rdmo_questionary.exporters` — discovery (incl. the real
 madmp-exporter metadata), install-state reading from config files (never from
 a running instance), idempotent patching/unpatching of ``local.py`` /
 ``urls.py``, the uv package install and the CLI surface.  No live RDMO.
@@ -13,9 +13,9 @@ from pathlib import Path
 
 import pytest
 
-from rdmo_questionary_tui import cli, exporters
-from rdmo_questionary_tui.dropin import EXIT_OK
-from rdmo_questionary_tui.rdmo_bridge import FakeRdmoConnection
+from rdmo_questionary import cli, exporters
+from rdmo_questionary.dropin import EXIT_OK
+from rdmo_questionary.rdmo_bridge import FakeRdmoConnection
 
 LOCAL_PY = """# local settings
 DEBUG = True

@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from rdmo_questionary_tui.roundtrip_crate import (
+from rdmo_questionary.roundtrip_crate import (
     PROFILE_ID,
     CrateError,
     execute_roundtrip,

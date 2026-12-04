@@ -11,7 +11,7 @@ pattern already used in the repo:
   ``django.setup()`` and executes the ORM operation, printing structured
   results back to stdout.
 
-The exact child payloads live in :mod:`rdmo_questionary_tui.orm_ops`.
+The exact child payloads live in :mod:`rdmo_questionary.orm_ops`.
 :class:`HostRdmoConnection` talks to a real local instance;
 :class:`FakeRdmoConnection` is dependency-injected per-call for unit tests
 (no live RDMO needed) — this is what makes the module testable (CF1-014-T04-S01).
@@ -38,7 +38,7 @@ def default_rdmo_app() -> Path:
     if env:
         return Path(env)
 
-    # components/socket-rdmo/rdmo-questionary-tui/src/rdmo_questionary_tui
+    # components/socket-rdmo/rdmo-questionary-tui/src/rdmo_questionary
     # → walk up to the enclosing repo root (sibling of components/).
     repo_root = Path(__file__).resolve().parents[5]
     candidates = [

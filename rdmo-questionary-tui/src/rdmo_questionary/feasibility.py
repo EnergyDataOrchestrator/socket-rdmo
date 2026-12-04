@@ -26,7 +26,7 @@ the card's example thresholds — see the card's activity log):
     completeness at project creation and the fields stay editable in the UI.
 
 The evaluation is read-only: the ORM-side resolution runs as the
-:func:`rdmo_questionary_tui.orm_ops.feasibility_script` payload; this module
+:func:`rdmo_questionary.orm_ops.feasibility_script` payload; this module
 parses the ``RESULT`` JSON and derives the verdict.
 """
 
@@ -148,7 +148,7 @@ class FeasibilityReport:
 def evaluate(conn: RdmoConnection, variant, mapped_entries) -> FeasibilityReport:
     """Run the feasibility payload and derive the verdict.
 
-    ``mapped_entries`` are :class:`~rdmo_questionary_tui.doi_plan.MappedEntry`
+    ``mapped_entries`` are :class:`~rdmo_questionary.doi_plan.MappedEntry`
     objects (as produced by :func:`doi_plan.map_plan`).
     """
     from . import orm_ops

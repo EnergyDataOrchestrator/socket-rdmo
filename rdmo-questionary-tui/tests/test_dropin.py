@@ -1,6 +1,6 @@
 """Unit tests for the DOI drop-in UX surfaces (FEAT-013 / CF1-015-T03).
 
-Covers :mod:`rdmo_questionary_tui.dropin` (orchestration + installed-catalog
+Covers :mod:`rdmo_questionary.dropin` (orchestration + installed-catalog
 resolution) and the CLI ``add-project`` command (exit codes 0 / 2 / 1).  No
 live RDMO: the ORM half runs through :class:`FakeRdmoConnection` with canned
 ``RESULT`` payloads, the DataCite fetch is replaced by the cached fixture.
@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from rdmo_questionary_tui import cli, dropin
-from rdmo_questionary_tui.dropin import (
+from rdmo_questionary import cli, dropin
+from rdmo_questionary.dropin import (
     EXIT_ERROR,
     EXIT_NOT_FEASIBLE,
     EXIT_OK,
@@ -23,9 +23,9 @@ from rdmo_questionary_tui.dropin import (
     resolve_catalog,
     run_feasibility,
 )
-from rdmo_questionary_tui.doi_plan import EDO_DOMAIN_PREFIX
-from rdmo_questionary_tui.rdmo_bridge import FakeRdmoConnection
-from rdmo_questionary_tui.variants import OEP, ZENODO, all_variants
+from rdmo_questionary.doi_plan import EDO_DOMAIN_PREFIX
+from rdmo_questionary.rdmo_bridge import FakeRdmoConnection
+from rdmo_questionary.variants import OEP, ZENODO, all_variants
 
 FIXTURE = Path(__file__).parent / "fixtures" / "datacite-10.5445-ir-1000162908.json"
 

@@ -37,8 +37,8 @@ from rdmo_madmp_exporter.transformation import (  # noqa: E402
 )
 
 # importing registers the "linkml-map" engine into the shared registry
-import rdmo_questionary_tui.transformation_linkml  # noqa: E402,F401
-from rdmo_questionary_tui.transformation_linkml import (  # noqa: E402
+import rdmo_questionary.transformation_linkml  # noqa: E402,F401
+from rdmo_questionary.transformation_linkml import (  # noqa: E402
     LinkmlMapTransformation,
     RowsExport,
 )

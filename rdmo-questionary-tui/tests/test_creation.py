@@ -1,6 +1,6 @@
 """Unit tests for the DOI drop-in project creation (FEAT-013 / CF1-015-T04).
 
-Covers :mod:`rdmo_questionary_tui.creation` (entry assembly, payload, RESULT
+Covers :mod:`rdmo_questionary.creation` (entry assembly, payload, RESULT
 parsing, orchestration), the ``orm_ops.creation_script`` payload and the CLI
 ``add-project`` write path.  No live RDMO: everything runs through
 :class:`FakeRdmoConnection` variants with canned ``RESULT`` payloads.
@@ -14,9 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from rdmo_questionary_tui import cli, dropin
-from rdmo_questionary_tui import orm_ops
-from rdmo_questionary_tui.creation import (
+from rdmo_questionary import cli, dropin
+from rdmo_questionary import orm_ops
+from rdmo_questionary.creation import (
     CreationResult,
     create_project,
     creation_entries,
@@ -24,10 +24,10 @@ from rdmo_questionary_tui.creation import (
     default_xml_out,
     parse_creation,
 )
-from rdmo_questionary_tui.doi_plan import EDO_DOMAIN_PREFIX, MappedEntry, PlanEntry
-from rdmo_questionary_tui.dropin import DropinResult, EXIT_ERROR, EXIT_OK
-from rdmo_questionary_tui.rdmo_bridge import FakeRdmoConnection
-from rdmo_questionary_tui.variants import OEP
+from rdmo_questionary.doi_plan import EDO_DOMAIN_PREFIX, MappedEntry, PlanEntry
+from rdmo_questionary.dropin import DropinResult, EXIT_ERROR, EXIT_OK
+from rdmo_questionary.rdmo_bridge import FakeRdmoConnection
+from rdmo_questionary.variants import OEP
 
 CATALOG = "https://kit.edu/terms/questions/catalog/pigeon"
 
@@ -82,7 +82,7 @@ def embedded_payload(script: str) -> dict:
 
 
 def make_result(mapped_entries, eval_entries, meta=None) -> DropinResult:
-    from rdmo_questionary_tui.feasibility import report_from_stdout
+    from rdmo_questionary.feasibility import report_from_stdout
 
     report = report_from_stdout(OEP, feasibility_stdout(eval_entries))
     return DropinResult(
@@ -348,6 +348,6 @@ def test_cli_add_project_infeasible_never_creates(fake_conn, fetch_patched):
 
 def test_creation_module_never_imports_django():
     """The outer half must stay Django-free (bridge pattern)."""
-    import rdmo_questionary_tui.creation as module
+    import rdmo_questionary.creation as module
 
     assert "django" not in Path(module.__file__).read_text(encoding="utf-8")

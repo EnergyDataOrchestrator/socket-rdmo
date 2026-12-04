@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from rdmo_questionary_tui.transform_scaffold import (
+from rdmo_questionary.transform_scaffold import (
     SchemaInfo,
     ScaffoldError,
     default_schema_dirs,
@@ -125,7 +125,7 @@ def test_scaffold_creates_discoverable_folder(
     assert derivations["Dmp"]["populated_from"] == "Answer"  # first source class
 
     # immediately discoverable by the registry (acceptance #3)
-    from rdmo_questionary_tui.transform_registry import discover
+    from rdmo_questionary.transform_registry import discover
     result2 = discover([root])
     assert not result2.errors
     assert [s.key for s in result2.specs] == ["answers-source-schema__to__madmp-schema"]

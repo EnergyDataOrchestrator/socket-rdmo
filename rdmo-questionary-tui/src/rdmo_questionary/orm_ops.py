@@ -1,14 +1,14 @@
 """Rediscovered stdlib-only ORM payloads run inside the RDMO instance env.
 
 Each function returns the **source text** of a script handed to
-:meth:`rdmo_questionary_tui.rdmo_bridge.RdmoConnection.run_python`.  The
+:meth:`rdmo_questionary.rdmo_bridge.RdmoConnection.run_python`.  The
 script is executed by the instance env python with ``DJANGO_SETTINGS_MODULE``
 already set (see the bridge), so it only needs to call ``django.setup()`` and
 then work with the ORM.  They intentionally use no third-party imports beyond
 Django/rdmo — the instance env is the runtime.
 
 Payload functions are pure: they take a
-:class:`~rdmo_questionary_tui.variants.QuestionaryVariant` and return script
+:class:`~rdmo_questionary.variants.QuestionaryVariant` and return script
 text, so they can be unit-tested without a live instance.
 """
 
@@ -322,7 +322,7 @@ print('RESULT', json.dumps(out, sort_keys=True))
 def feasibility_script(variant: QuestionaryVariant, entries: list[dict]) -> str:
     """Resolve the mapped DOI plan entries against ``variant``'s catalog.
 
-    ``entries`` are the serialized :class:`~rdmo_questionary_tui.doi_plan.
+    ``entries`` are the serialized :class:`~rdmo_questionary.doi_plan.
     MappedEntry` dicts (see :func:`doi_plan.serialize_entries`).  The payload
     is read-only: it never writes to the instance.
     """
@@ -493,7 +493,7 @@ def creation_script(payload: dict) -> str:
     """Build the creation payload for an already-feasible drop-in plan.
 
     ``payload`` is the JSON-able dict built by
-    :func:`rdmo_questionary_tui.creation.creation_payload` (catalog URI,
+    :func:`rdmo_questionary.creation.creation_payload` (catalog URI,
     owner, title/description, force flag, XML output path and the writable
     entries with their resolved question/option URIs).
     """

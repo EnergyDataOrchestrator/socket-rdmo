@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from rdmo_questionary_tui.cli import main
+from rdmo_questionary.cli import main
 
 VALID_MAP = {
     "id": "https://w3id.org/edo/trafos/test-to-target",

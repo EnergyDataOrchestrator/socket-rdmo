@@ -1,9 +1,9 @@
 """Project creation for the DOI drop-in (FEAT-013 / CF1-015-T04).
 
 The write half of the drop-in: turns an already-**feasible**
-:class:`~rdmo_questionary_tui.dropin.DropinResult` into a real RDMO project
+:class:`~rdmo_questionary.dropin.DropinResult` into a real RDMO project
 on the selected catalog.  The heavy lifting runs as the
-:func:`rdmo_questionary_tui.orm_ops.creation_script` payload inside the
+:func:`rdmo_questionary.orm_ops.creation_script` payload inside the
 instance env (transaction, owner membership, values with the interview's set
 semantics, XML export); this module only assembles the payload from the
 feasibility verdict and parses the ``RESULT`` line back.

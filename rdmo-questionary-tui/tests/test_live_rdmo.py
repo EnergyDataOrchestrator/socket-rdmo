@@ -16,9 +16,9 @@ from __future__ import annotations
 import pytest
 
 from conftest import RDMO_APP
-from rdmo_questionary_tui import orm_ops
-from rdmo_questionary_tui.rdmo_bridge import HostRdmoConnection, run_in_host
-from rdmo_questionary_tui.variants import all_variants
+from rdmo_questionary import orm_ops
+from rdmo_questionary.rdmo_bridge import HostRdmoConnection, run_in_host
+from rdmo_questionary.variants import all_variants
 
 pytestmark = pytest.mark.live
 
@@ -70,9 +70,9 @@ def test_live_variant_scoped_roundtrip(tmp_path, conn):
     import shutil
     import subprocess
 
-    from rdmo_questionary_tui import orm_ops
-    from rdmo_questionary_tui.rdmo_bridge import instance_python
-    from rdmo_questionary_tui.variants import KIT, OEP
+    from rdmo_questionary import orm_ops
+    from rdmo_questionary.rdmo_bridge import instance_python
+    from rdmo_questionary.variants import KIT, OEP
 
     if not (RDMO_APP / "db.sqlite3").exists():
         pytest.skip("live instance has no db.sqlite3 to copy")

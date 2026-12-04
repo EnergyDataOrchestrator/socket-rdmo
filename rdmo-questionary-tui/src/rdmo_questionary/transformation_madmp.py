@@ -4,7 +4,7 @@ CF2-013-T01-S02.  Generalises the driver assembly proven by the
 ``schema/transformations/answers__to__madmp`` harnesses (S01:
 ``verify_dmp_header.py``, ``verify_persons.py``, ``verify_funding.py``,
 ``verify_dataset_fields.py``) into engine code: the linkml-map
-:class:`~rdmo_questionary_tui.transformation_linkml.LinkmlMapTransformation`
+:class:`~rdmo_questionary.transformation_linkml.LinkmlMapTransformation`
 maps every answer row through its class derivations, and THIS module
 assembles the resulting row objects into the maDMP document (the bespoke
 ``MaDMPRenderer.get_dmp`` wire form).

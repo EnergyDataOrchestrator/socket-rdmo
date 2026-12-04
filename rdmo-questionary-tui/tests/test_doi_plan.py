@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from rdmo_questionary_tui.doi_plan import (
+from rdmo_questionary.doi_plan import (
     DATASET_SET,
     KIND_BOOLEAN,
     KIND_OPTION,
@@ -28,7 +28,7 @@ from rdmo_questionary_tui.doi_plan import (
     fetch_doi_metadata,
     map_plan,
 )
-from rdmo_questionary_tui.variants import DUBLIN_CORE, KIT, OEP, ZENODO, all_variants
+from rdmo_questionary.variants import DUBLIN_CORE, KIT, OEP, ZENODO, all_variants
 
 FIXTURE = Path(__file__).parent / "fixtures" / "datacite-10.5445-ir-1000162908.json"
 

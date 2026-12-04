@@ -25,8 +25,8 @@ from rdmo_madmp_exporter.transformation import (  # noqa: E402
     TransformationError,
 )
 
-from rdmo_questionary_tui import cli  # noqa: E402
-from rdmo_questionary_tui.transformation_eval import (  # noqa: E402
+from rdmo_questionary import cli  # noqa: E402
+from rdmo_questionary.transformation_eval import (  # noqa: E402
     EvalCase,
     EvalSource,
     EvalError,

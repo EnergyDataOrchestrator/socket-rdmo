@@ -5,7 +5,7 @@ and the DOI drop-in against.  The canonical seed lives in the shared test-data
 folder (``testing/rdmo/seed_project.py`` + ``testing/rdmo/project-measurement-02/``)
 and is imported by the madmp-exporter live tests too — this module is the
 thin outer half that drives it through the two-env bridge
-(:mod:`rdmo_questionary_tui.rdmo_bridge`): it builds a stdlib-only payload
+(:mod:`rdmo_questionary.rdmo_bridge`): it builds a stdlib-only payload
 that ``exec_module``s the runner with the instance env python and parses the
 ``EXISTS`` / ``IMPORTED`` line back.
 

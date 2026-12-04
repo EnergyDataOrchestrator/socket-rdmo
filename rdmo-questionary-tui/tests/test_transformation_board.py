@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from rdmo_questionary_tui.roundtrip_crate import transformation_board
+from rdmo_questionary.roundtrip_crate import transformation_board
 
 
 @pytest.fixture

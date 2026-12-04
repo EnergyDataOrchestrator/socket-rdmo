@@ -983,7 +983,7 @@ class DropinScreen(Screen):
     feasibility, review the report and create the project.
 
     The create button is only enabled for a FEASIBLE verdict; pressing it
-    runs :func:`rdmo_questionary_tui.creation.create_project` in a worker
+    runs :func:`rdmo_questionary.creation.create_project` in a worker
     (CF1-015-T04) — a duplicate title there is reported as an error with the
     CLI ``--force`` hint, the TUI never silently overwrites.
     """

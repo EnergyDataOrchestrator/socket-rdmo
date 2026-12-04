@@ -15,15 +15,15 @@ from pathlib import Path
 
 import pytest
 
-from rdmo_questionary_tui import dropin
-from rdmo_questionary_tui.rdmo_bridge import FakeRdmoConnection
-from rdmo_questionary_tui.tui import (
+from rdmo_questionary import dropin
+from rdmo_questionary.rdmo_bridge import FakeRdmoConnection
+from rdmo_questionary.tui import (
     ConfirmScreen,
     DropinScreen,
     PreviewScreen,
     QuestionaryApp,
 )
-from rdmo_questionary_tui.variants import OEP, all_variants, get_variant
+from rdmo_questionary.variants import OEP, all_variants, get_variant
 
 try:
     import textual  # noqa: F401
@@ -162,7 +162,7 @@ def test_dropin_binding_opens_screen_with_all_variants_in_dry_run() -> None:
 
 
 def _report_from(variant, stdout: str):
-    from rdmo_questionary_tui.feasibility import report_from_stdout
+    from rdmo_questionary.feasibility import report_from_stdout
 
     return report_from_stdout(variant, stdout)
 

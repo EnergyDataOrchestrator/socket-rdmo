@@ -1,6 +1,6 @@
 """Unit tests for the seed-project entry points (FEAT-013 slice / CF1-015).
 
-Covers :mod:`rdmo_questionary_tui.seed` (payload, parsing, orchestration) and
+Covers :mod:`rdmo_questionary.seed` (payload, parsing, orchestration) and
 the CLI ``seed-project`` command.  No live RDMO: everything runs through
 :class:`FakeRdmoConnection` with canned runner output.
 """
@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from rdmo_questionary_tui import cli
-from rdmo_questionary_tui.dropin import EXIT_ERROR, EXIT_OK
-from rdmo_questionary_tui.rdmo_bridge import FakeRdmoConnection
-from rdmo_questionary_tui.seed import (
+from rdmo_questionary import cli
+from rdmo_questionary.dropin import EXIT_ERROR, EXIT_OK
+from rdmo_questionary.rdmo_bridge import FakeRdmoConnection
+from rdmo_questionary.seed import (
     DEFAULT_TITLE,
     RUNNER,
     SeedResult,
@@ -114,7 +114,7 @@ def test_cli_seed_project_error_exits_one(fake_conn, monkeypatch, capsys):
     def failing(conn, **kwargs):
         raise RuntimeError("boom")
 
-    from rdmo_questionary_tui import seed as seed_mod
+    from rdmo_questionary import seed as seed_mod
 
     monkeypatch.setattr(seed_mod, "seed_project", failing)
     monkeypatch.setattr(cli, "seed_project", failing)
@@ -127,7 +127,7 @@ def test_seed_module_never_imports_django():
     """The outer half must stay Django-free (bridge pattern)."""
     from pathlib import Path
 
-    import rdmo_questionary_tui.seed as module
+    import rdmo_questionary.seed as module
 
     text = Path(module.__file__).read_text(encoding="utf-8")
     assert "django" not in text

@@ -13,7 +13,7 @@ questionary's attribute paths.
   flow: ``"text" | "boolean" ("1"/"0") | "option" (option_text) |
   "option+text" (option_text, additional text) | "skip"``.
 * :func:`map_plan` — the **per-variant mapping table** ([[CF1-015-T01-S02]]):
-  resolves each intent against a :class:`~rdmo_questionary_tui.variants.
+  resolves each intent against a :class:`~rdmo_questionary.variants.
   QuestionaryVariant`'s attribute paths / option texts.  Intents a variant
   cannot express come back marked ``"unmapped"`` (never silently dropped) —
   they surface in the feasibility report (CF1-015-T02).

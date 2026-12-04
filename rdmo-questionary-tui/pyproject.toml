@@ -25,7 +25,7 @@ regimo-core = { workspace = true }
 test = ["pytest>=7.0"]
 
 [project.scripts]
-rdmo-questionary-tui = "rdmo_questionary_tui.cli:main"
+rdmo-questionary-tui = "rdmo_questionary.cli:main"
 
 [project.urls]
 Card = "https://w3id.org/edo/cards/CF1-014"

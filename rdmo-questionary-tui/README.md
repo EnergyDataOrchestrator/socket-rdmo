@@ -74,7 +74,7 @@ that split (see `rdmo_bridge.py`):
    `DJANGO_SETTINGS_MODULE=config.settings`, does `django.setup()` and executes
    the ORM operation.
 
-The exact payloads live in `rdmo_questionary_tui/orm_ops.py`.  For tests the
+The exact payloads live in `rdmo_questionary/orm_ops.py`.  For tests the
 bridge is dependency-injected with `FakeRdmoConnection` so no live RDMO is
 needed.  Where the instance lives is resolved from the repo layout, overridable
 via `EDO_RDMO_APP` or `--rdmo-app`.

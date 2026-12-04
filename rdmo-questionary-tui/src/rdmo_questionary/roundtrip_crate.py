@@ -87,10 +87,10 @@ def _sha256(path: Path) -> str:
 
 def _tool_versions() -> dict[str, str]:
     import rdmo_madmp_exporter
-    import rdmo_questionary_tui
+    import rdmo_questionary
     return {
         "rdmo-madmp-exporter": getattr(rdmo_madmp_exporter, "__version__", "unknown"),
-        "rdmo-questionary-tui": getattr(rdmo_questionary_tui, "__version__", "unknown"),
+        "rdmo-questionary-tui": getattr(rdmo_questionary, "__version__", "unknown"),
     }
 
 

@@ -2,7 +2,7 @@
 CF1-015-T05).
 
 The DOI→catalog serialisation is declarative: every variant folder carries its
-own mapping file, loaded by :func:`rdmo_questionary_tui.doi_plan.
+own mapping file, loaded by :func:`rdmo_questionary.doi_plan.
 load_doi_mapping`.  These tests guard the files themselves (existence, format,
 full intent coverage) and prove the ``map_plan`` behaviour is unchanged by the
 move from hardcoded tables to files.
@@ -12,11 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from rdmo_questionary_tui.doi_plan import (
+from rdmo_questionary.doi_plan import (
     build_value_plan, extract_metadata, load_doi_mapping, map_plan)
-from rdmo_questionary_tui.variants import all_variants, get_variant
+from rdmo_questionary.variants import all_variants, get_variant
 
-from rdmo_questionary_tui.variants import QuestionaryVariant
+from rdmo_questionary.variants import QuestionaryVariant
 
 FIXTURE = Path(__file__).parent / "fixtures" / "datacite-10.5445-ir-1000162908.json"
 
@@ -120,7 +120,7 @@ def test_unknown_intent_key_raises(tmp_path, monkeypatch):
 
 def _patch_base_dir(monkeypatch, directory: Path) -> None:
     """Point the variants' base dir at ``directory`` for this test only."""
-    import rdmo_questionary_tui.variants as variants_mod
+    import rdmo_questionary.variants as variants_mod
 
     monkeypatch.setattr(variants_mod, "_VARIANTS_BASE_DIR", directory)
 

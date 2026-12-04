@@ -2,7 +2,7 @@
 
 Read-only feasibility phase (fetch DataCite record → build the intent plan →
 map it to the selected catalog → evaluate against the live instance) plus the
-write phase (project creation via :mod:`rdmo_questionary_tui.creation`,
+write phase (project creation via :mod:`rdmo_questionary.creation`,
 CF1-015-T04): both UX surfaces (`cli.add-project`, `tui.DropinScreen`) call
 into this module.
 

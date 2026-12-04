@@ -29,7 +29,7 @@ de-registration, nothing else depends on the lines).  A running RDMO server
 needs a reload/restart to pick up settings/urls changes either way.
 
 File patching happens in the **outer** env (plain text edits, no Django) —
-only the verification runs through the :mod:`rdmo_questionary_tui.rdmo_bridge`.
+only the verification runs through the :mod:`rdmo_questionary.rdmo_bridge`.
 Install state is derived from the config files, never from the running
 instance's database — the tool must not rely on any live-instance state.
 """
