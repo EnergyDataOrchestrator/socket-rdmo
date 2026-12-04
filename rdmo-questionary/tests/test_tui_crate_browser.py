@@ -53,7 +53,7 @@ def _write_crate(home: Path, name: str, *, parity_verdict: str = "IDENTICAL",
                                            "apply_currency_cv": True}}},
         "manifest": [{"name": "seed", "path": "data/inputs/seed.json",
                       "sha256": sha}],
-        "tool_versions": {"rdmo-questionary-tui": "test"},
+        "tool_versions": {"rdmo-questionary": "test"},
         "command": "test",
     }))
     (crate / "data/evidence/structural.json").write_text(json.dumps(

@@ -90,7 +90,7 @@ def _tool_versions() -> dict[str, str]:
     import rdmo_questionary
     return {
         "rdmo-madmp-exporter": getattr(rdmo_madmp_exporter, "__version__", "unknown"),
-        "rdmo-questionary-tui": getattr(rdmo_questionary, "__version__", "unknown"),
+        "rdmo-questionary": getattr(rdmo_questionary, "__version__", "unknown"),
     }
 
 
@@ -253,7 +253,7 @@ def execute_roundtrip(spec: str | Path, seed: Path,
         "outputs": outputs,
         "evidence": evidence,
         "tool_versions": _tool_versions(),
-        "command": "rdmo-questionary-tui roundtrip-crate",
+        "command": "rdmo-questionary roundtrip-crate",
     }
 
 

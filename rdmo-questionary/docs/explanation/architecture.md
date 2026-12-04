@@ -1,4 +1,4 @@
-# Architektur — wie rdmo-questionary-tui aufgebaut ist und warum
+# Architektur — wie rdmo-questionary aufgebaut ist und warum
 
 Dieses Dokument erklärt die **Entscheidungen** hinter dem Paket: die
 Zwei-Umgebungs-Brücke, die Registry-Konvention, das Prinzip der lauten Fehler

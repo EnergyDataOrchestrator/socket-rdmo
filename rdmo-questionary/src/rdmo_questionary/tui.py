@@ -448,7 +448,7 @@ class CrateBrowserScreen(Screen):
         if not discover_crates(self.crate_home):
             self.query_one("#crate-status", Label).update(
                 "no crates found - press n to compose one in the TUI, or "
-                "use 'rdmo-questionary-tui roundtrip-crate <spec> --seed <seed>'")
+                "use 'rdmo-questionary roundtrip-crate <spec> --seed <seed>'")
         else:
             self._show_evidence()
 

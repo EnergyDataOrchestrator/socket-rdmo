@@ -414,7 +414,7 @@ def cmd_crate_verify(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="rdmo-questionary-tui",
+        prog="rdmo-questionary",
         description="Manage the EDO questionaries (OEP / KIT / Dublin-Core) "
         "on a running RDMO — FEAT-010.",
     )

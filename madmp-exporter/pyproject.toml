@@ -21,8 +21,8 @@ test = ["pytest>=7.0"]
 [project.urls]
 Card = "https://w3id.org/edo/cards/CF1-004"
 
-# Exporter metadata consumed by the rdmo-questionary-tui exporter manager
-# (components/socket-rdmo/rdmo-questionary-tui/src/rdmo_questionary_tui/exporters.py):
+# Exporter metadata consumed by the rdmo-questionary exporter manager
+# (components/socket-rdmo/rdmo-questionary/src/rdmo_questionary_tui/exporters.py):
 # every *-exporter package in components/socket-rdmo is auto-detected; this
 # table tells the TUI how to register it in a running RDMO instance.
 [tool.edo-exporter]

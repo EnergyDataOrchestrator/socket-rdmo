@@ -38,7 +38,7 @@ def default_rdmo_app() -> Path:
     if env:
         return Path(env)
 
-    # components/socket-rdmo/rdmo-questionary-tui/src/rdmo_questionary
+    # components/socket-rdmo/rdmo-questionary/src/rdmo_questionary
     # → walk up to the enclosing repo root (sibling of components/).
     repo_root = Path(__file__).resolve().parents[5]
     candidates = [

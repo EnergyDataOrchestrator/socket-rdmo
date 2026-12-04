@@ -1,4 +1,4 @@
-# rdmo-questionary-tui — Dokumentation
+# rdmo-questionary — Dokumentation
 
 Dieses Paket ist das Werkzeug der Daten-Kuratierung im EDO-Projekt: ein
 [Textual](https://textual.textualize.io/)-Terminal-UI **und** eine CLI zum
@@ -19,9 +19,9 @@ vier Dokumenttypen für vier Lesabsichten:
 
 ```sh
 # aus dem Repo-Wurzelverzeichnis, im äußeren Environment:
-rdmo-questionary-tui tui          # interaktive TUI
-rdmo-questionary-tui --help       # alle Befehle
-rdmo-questionary-tui list         # Varianten + Installationsstatus
+rdmo-questionary tui          # interaktive TUI
+rdmo-questionary --help       # alle Befehle
+rdmo-questionary list         # Varianten + Installationsstatus
 ```
 
 ## Aktueller Stand dieser Dokumentation

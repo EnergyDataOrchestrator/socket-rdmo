@@ -29,7 +29,7 @@ from .feasibility import FeasibilityReport, evaluate
 from .rdmo_bridge import RdmoConnection, run_in_host
 from .variants import QuestionaryVariant, all_variants
 
-#: exit codes for ``rdmo-questionary-tui add-project`` (CF1-015-T03-S01)
+#: exit codes for ``rdmo-questionary add-project`` (CF1-015-T03-S01)
 EXIT_OK = 0
 EXIT_ERROR = 1            # fetch / mapping / instance errors
 EXIT_NOT_FEASIBLE = 2     # evaluation ran, verdict: NOT FEASIBLE
@@ -100,7 +100,7 @@ def resolve_catalog(conn: RdmoConnection, catalog_key: str | None) -> Questionar
     installed = installed_variants(conn)
     if not installed:
         raise RuntimeError(
-            "no installed catalog found — run 'rdmo-questionary-tui add "
+            "no installed catalog found — run 'rdmo-questionary add "
             "<variant>' first or pass --catalog explicitly")
     print(f"No --catalog given — using the first installed catalog: "
           f"{installed[0].key} ({installed[0].label})")

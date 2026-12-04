@@ -1,4 +1,4 @@
-# Tutorial: Erste Schritte mit rdmo-questionary-tui
+# Tutorial: Erste Schritte mit rdmo-questionary
 
 > **Lernziel:** Sie starten die TUI gegen eine laufende RDMO-Instanz, prüfen
 > den Installationsstatus, sehen sich einen Fragebogen **vor** der Installation
@@ -18,7 +18,7 @@ Prüfen Sie zunächst, ob die Instanz gefunden wird:
 
 ```sh
 cd /Users/ot2661/Documents/01_dev/edo-fresh
-rdmo-questionary-tui list
+rdmo-questionary list
 ```
 
 Erwartete Ausgabe (sinngemäß):
@@ -36,7 +36,7 @@ infrastructure/Servers/rdmo-app` mitgeben (Details: [CLI-Referenz](../reference/
 Starten Sie dann die interaktive Oberfläche:
 
 ```sh
-rdmo-questionary-tui tui
+rdmo-questionary tui
 ```
 
 ## Schritt 2 — Die TUI kennenlernen
@@ -102,6 +102,6 @@ fremde Daten. Prüfen Sie in RDMO nach, dass der Katalog weg ist.
   `transform-run`, `transform-eval` — Hintergrund:
   [Architektur](../explanation/architecture.md).
 
-> **Sicher probieren ohne Instanz:** `rdmo-questionary-tui --dry-run …` zeigt
+> **Sicher probieren ohne Instanz:** `rdmo-questionary --dry-run …` zeigt
 > an, was passieren würde, ohne es auszuführen (`tui --dry-run` nutzt eine
 > Fake-Verbindung).

@@ -1,6 +1,6 @@
 """Allow ``python -m rdmo_questionary`` as an alternative entry point.
 
-The packaged console script is ``rdmo-questionary-tui`` (see ``pyproject.toml``
+The packaged console script is ``rdmo-questionary`` (see ``pyproject.toml``
 ``[project.scripts]``); this module mirrors it so the package is also runnable
 without installing the script:
 

@@ -1,9 +1,9 @@
-# CLI-Referenz — `rdmo-questionary-tui`
+# CLI-Referenz — `rdmo-questionary`
 
 Alle Befehle im Überblick. Globale Optionen vor dem Subkommando angeben:
 
 ```sh
-rdmo-questionary-tui [globale Optionen] <befehl> [argumente]
+rdmo-questionary [globale Optionen] <befehl> [argumente]
 ```
 
 ## Globale Optionen
@@ -92,9 +92,9 @@ Die automatisch erkannten `*-exporter`-Plugins verwalten (derzeit
 `madmp-exporter`). `install`/`remove` benötigen den Schlüssel, z. B.:
 
 ```sh
-rdmo-questionary-tui exporters list
-rdmo-questionary-tui exporters install madmp-exporter
-rdmo-questionary-tui exporters remove madmp-exporter
+rdmo-questionary exporters list
+rdmo-questionary exporters install madmp-exporter
+rdmo-questionary exporters remove madmp-exporter
 ```
 
 Beide Aktionen sind idempotent und leiten den Zustand aus den

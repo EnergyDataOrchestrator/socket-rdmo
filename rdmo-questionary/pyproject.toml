@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rdmo-questionary-tui"
+name = "rdmo-questionary"
 version = "0.1.0"
-description = "Textual terminal UI to add/remove/preview the EDO questionaries (OEP / KIT / Dublin-Core) on a running RDMO — FEAT-010 Datasteward tool (card CF1-014)"
+description = "Textual terminal UI + transformation CLI for the EDO questionaries (OEP / KIT / Dublin-Core) on a running RDMO — FEAT-010 Datasteward tool (card CF1-014)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -25,6 +25,10 @@ regimo-core = { workspace = true }
 test = ["pytest>=7.0"]
 
 [project.scripts]
+# One distribution = one component = one command; the TUI is a subcommand
+# (``rdmo-questionary tui``). The legacy ``rdmo-questionary-tui`` name is kept
+# as a deprecated alias until the next release.
+rdmo-questionary = "rdmo_questionary.cli:main"
 rdmo-questionary-tui = "rdmo_questionary.cli:main"
 
 [project.urls]

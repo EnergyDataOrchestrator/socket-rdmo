@@ -1,4 +1,4 @@
-# rdmo-questionary-tui
+# rdmo-questionary
 
 **FEAT-010 — Support the Datasteward Adapting RDMO** (epic CF1, user story
 CF1-014).  A [Textual](https://textual.textualize.io/) terminal UI + CLI for
@@ -81,7 +81,7 @@ via `EDO_RDMO_APP` or `--rdmo-app`.
 
 ## Install
 
-From the package directory (`components/socket-rdmo/rdmo-questionary-tui`):
+From the package directory (`components/socket-rdmo/rdmo-questionary`):
 
 ```sh
 uv venv --python 3.12 .venv
@@ -89,13 +89,13 @@ uv pip install --python .venv/bin/python -e ".[test]"
 source .venv/bin/activate
 ```
 
-This installs the `rdmo-questionary-tui` console command.
+This installs the `rdmo-questionary` console command.
 
 ## Usage
 
 ```sh
 # ---- interactive TUI -----------------------------------------------
-rdmo-questionary-tui tui
+rdmo-questionary tui
 #   Enter  add selected variant
 #   r      remove selected variant (confirm dialog)
 #   p      preview selected variant
@@ -107,21 +107,21 @@ rdmo-questionary-tui tui
 #   q      quit
 
 # ---- one-shot CLI ---------------------------------------------------
-rdmo-questionary-tui --rdmo-app infrastructure/Servers/rdmo-app list
-rdmo-questionary-tui preview oep           # render structure from XML
-rdmo-questionary-tui add oep               # import into RDMO
-rdmo-questionary-tui remove dublin-core    # scoped delete from RDMO
-rdmo-questionary-tui seed-project          # ensure the shared seed project
+rdmo-questionary --rdmo-app infrastructure/Servers/rdmo-app list
+rdmo-questionary preview oep           # render structure from XML
+rdmo-questionary add oep               # import into RDMO
+rdmo-questionary remove dublin-core    # scoped delete from RDMO
+rdmo-questionary seed-project          # ensure the shared seed project
                                            # exists (idempotent, by title)
 
 # manage the detected *-exporter plugins (madmp-exporter, and any future
 # components/socket-rdmo/*-exporter with a [tool.edo-exporter] table):
-rdmo-questionary-tui exporters list
-rdmo-questionary-tui exporters install madmp-exporter
-rdmo-questionary-tui exporters remove madmp-exporter
+rdmo-questionary exporters list
+rdmo-questionary exporters install madmp-exporter
+rdmo-questionary exporters remove madmp-exporter
 
 # inspect without executing:
-rdmo-questionary-tui --dry-run add oep
+rdmo-questionary --dry-run add oep
 ```
 
 ## Tests

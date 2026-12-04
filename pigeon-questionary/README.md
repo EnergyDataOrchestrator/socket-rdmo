@@ -1,8 +1,8 @@
 # EDO Questionary Variants (internal codename: Pigeon)
 
 This component holds the EDO questionary variants that can be installed into a
-running RDMO instance — via the `rdmo-questionary-tui` package
-(`../rdmo-questionary-tui`) or `edo-infra install-pigeon-questionary`.
+running RDMO instance — via the `rdmo-questionary` package
+(`../rdmo-questionary`) or `edo-infra install-pigeon-questionary`.
 
 > **Naming note:** “Pigeon” is the internal project codename. Everything a user
 > sees (catalog titles, TUI/CLI labels, documentation) uses the plain variant
@@ -156,4 +156,4 @@ Notes:
 ## Manual workflow (add/update on an instance)
 
 See `workflow_add_update.md` for the manual import/verification sequence —
-normally you use `rdmo-questionary-tui add <variant>` instead.
+normally you use `rdmo-questionary add <variant>` instead.

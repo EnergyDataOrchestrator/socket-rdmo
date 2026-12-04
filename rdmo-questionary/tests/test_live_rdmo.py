@@ -8,7 +8,7 @@ instance env's Python:
     infrastructure/Servers/rdmo-app/env/bin/python \\
         -m pytest tests/test_live_rdmo.py -m live
 
-(i.e. run from inside the rdmo-questionary-tui package dir.)
+(i.e. run from inside the rdmo-questionary package dir.)
 """
 
 from __future__ import annotations
