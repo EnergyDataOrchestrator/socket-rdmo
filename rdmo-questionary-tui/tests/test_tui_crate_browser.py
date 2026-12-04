@@ -63,7 +63,7 @@ def _write_crate(home: Path, name: str, *, parity_verdict: str = "IDENTICAL",
         {"verdict": parity_verdict, "deviation_count": 0, "deviations": []}))
     (crate / "data/outputs/linkml-map.json").write_text("{}")
     (crate / "data/outputs/bespoke.json").write_text("{}")
-    (crate / "ro-crate-metadata.jsonld").write_text("{}")
+    (crate / "ro-crate-metadata.json").write_text("{}")
     return crate
 
 

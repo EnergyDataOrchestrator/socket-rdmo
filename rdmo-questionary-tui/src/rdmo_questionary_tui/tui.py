@@ -15,6 +15,7 @@ Key bindings:
 ``d``       DOI drop-in screen — add a project from a DOI (FEAT-013)
 ``t``       transformation registry — discovered linkml-map specs (FEAT-015)
 ``c``       round-trip crate browser — verify recorded round trips (FEAT-018)
+``n``       round-trip crate composer — create a crate by choices (TUI)
 ``s``       seed the shared test project (idempotent, by title)
 ``x``       exporter management — install/de-register detected
             ``*-exporter`` plugins
@@ -57,7 +58,18 @@ from .creation import create_project
 from .doi_plan import DEFAULT_DOI
 from .dropin import DropinResult, run_feasibility
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
-from .roundtrip_crate import VerifyResult, discover_crates, read_crate, verify_crate
+from .roundtrip_crate import (
+    SEED_DIRS_ENV_VAR,
+    SeedInfo,
+    VerifyResult,
+    discover_crates,
+    discover_seeds,
+    execute_roundtrip,
+    read_crate,
+    verify_crate,
+    write_crate,
+)
+from .transformation_run import EngineParams
 from .transform_registry import DiscoveryResult, default_roots, discover
 from .transform_scaffold import (
     SchemaDiscovery,
@@ -394,6 +406,7 @@ class CrateBrowserScreen(Screen):
     BINDINGS = [
         Binding("escape", "dismiss_screen", "Back"),
         Binding("v", "verify", "Verify (re-run)"),
+        Binding("n", "compose", "New crate"),
     ]
 
     def __init__(self, crate_home: Path,
@@ -406,8 +419,9 @@ class CrateBrowserScreen(Screen):
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
         with Vertical(id="crate-body"):
-            yield Label("[b]Round-trip crates[/b] — "
-                        "(v = verify highlighted crate, escape to go back)")
+            yield Label("[b]Round-trip crates[/b] - "
+                        "(v = verify highlighted crate, n = new crate, "
+                        "escape to go back)")
             yield Label(f"crate home: {self.crate_home}")
             yield ListView(*self._crate_items(), id="crate-list")
             with VerticalScroll(id="crate-evidence"):
@@ -433,8 +447,8 @@ class CrateBrowserScreen(Screen):
     def on_mount(self) -> None:
         if not discover_crates(self.crate_home):
             self.query_one("#crate-status", Label).update(
-                "no crates found — emit one with "
-                "'rdmo-questionary-tui roundtrip-crate <spec> --seed <seed>'")
+                "no crates found - press n to compose one in the TUI, or "
+                "use 'rdmo-questionary-tui roundtrip-crate <spec> --seed <seed>'")
         else:
             self._show_evidence()
 
@@ -484,6 +498,9 @@ class CrateBrowserScreen(Screen):
     def action_dismiss_screen(self) -> None:
         self.dismiss()
 
+    def action_compose(self) -> None:
+        self.app.push_screen(_roundtrip_composer(self.crate_home))
+
     def action_verify(self) -> None:
         crate = self._selected_crate()
         if crate is None:
@@ -502,6 +519,308 @@ class CrateBrowserScreen(Screen):
         self._last_result = result
         self.query_one("#crate-status", Label).update(result.render())
         self._show_evidence()
+
+
+# --------------------------------------------------------------------------- #
+# round-trip crate composer (choices, not questions)
+# --------------------------------------------------------------------------- #
+class RoundtripComposerScreen(Screen):
+    """Compose a round-trip RO-Crate by making choices (FEAT-018 TUI).
+
+    Everything is a selection from pre-discovered options - never free text:
+    pick a transformation from the registry, a seed from the discovered
+    seed files, a destination (vault default or custom) and an engine
+    option, then run. The highlighted selections are previewed live so the
+    user sees what will happen before pressing run.
+    """
+
+    BINDINGS = [
+        Binding("escape", "dismiss_screen", "Back"),
+        Binding("r", "run", "Create crate"),
+        Binding("b", "browse", "Crate browser"),
+        Binding("c", "copy_result", "Copy result"),
+    ]
+
+    DEFAULT_CSS = """
+    RoundtripComposerScreen #rt-status {
+        height: 12;
+        border: round $accent;
+    }
+    """
+
+    def __init__(self, crate_home: Path,
+                 result: DiscoveryResult,
+                 seeds: list[SeedInfo],
+                 roots: list[Path] | None = None, **kwargs):
+        super().__init__(**kwargs)
+        self.crate_home = crate_home
+        self.result = result
+        self.seeds = seeds
+        self.roots = roots or []
+        self.created_crate: Path | None = None
+
+    # -- composition -----------------------------------------------------
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        with Vertical(id="composer-body"):
+            yield Label("[b]Round-trip crate composer[/b] - pick a "
+                        "transformation, a seed and a destination, then "
+                        "create (r)")
+            yield Label("[b]1 - transformation[/b]  (registry entries, "
+                        "broken specs are excluded)")
+            yield ListView(*self._spec_items(), id="rt-spec-list")
+            yield Label("[b]2 - seed[/b]  (discovered answer seeds)")
+            yield ListView(*self._seed_items(), id="rt-seed-list")
+            yield Label("[b]3 - destination[/b]")
+            yield RadioSet(
+                RadioButton(f"vault (default): {self.crate_home}",
+                            value=True),
+                RadioButton("custom path..."),
+                id="rt-dest-set")
+            yield Input(placeholder="crate home directory for the custom "
+                        "destination", id="rt-dest-input", disabled=True)
+            yield Label("[b]4 - engine option[/b]")
+            yield RadioSet(
+                RadioButton("apply maDMP currency CV filter (recommended)",
+                            value=True),
+                RadioButton("keep raw linkml currency codes"),
+                id="rt-cv-set")
+            yield Button("Create round-trip crate", variant="primary",
+                         id="rt-run")
+            with VerticalScroll(id="rt-preview"):
+                yield Label("highlight a transformation and a seed to "
+                            "preview the run", id="rt-preview-text")
+            yield Label("result — click into the box, select with the "
+                        "mouse, ctrl+c copies", id="rt-status-hint")
+            yield TextArea("", read_only=True, show_line_numbers=False,
+                           soft_wrap=True, id="rt-status")
+        yield Footer()
+
+    def _spec_items(self) -> list[ListItem]:
+        items: list[ListItem] = []
+        for spec in sorted(self.result.specs, key=lambda s: s.key):
+            items.append(ListItem(Label(
+                f"[b]{spec.key}[/b]  ({spec.class_count} classes)\n"
+                f"  {spec.title}\n"
+                f"  [dim]{spec.path}[/dim]"), name=str(spec.path)))
+        return items
+
+    def _seed_items(self) -> list[ListItem]:
+        items: list[ListItem] = []
+        for seed in self.seeds:
+            items.append(ListItem(Label(
+                f"[b]{seed.path.name}[/b]  ({seed.answer_count} answers)\n"
+                f"  [dim]{seed.path}[/dim]"), name=str(seed.path)))
+        return items
+
+    # -- live preview -----------------------------------------------------
+
+    def on_mount(self) -> None:
+        if not self._spec_items():
+            self._status_text(
+                "no transformations discovered - check the registry view (t)")
+        elif not self._seed_items():
+            self._status_text(
+                "no seeds found - put a seed JSON ({'answers': [...]}) "
+                f"under one of the seed dirs or set {SEED_DIRS_ENV_VAR}")
+        self._update_preview()
+
+    def _status_text(self, text: str) -> None:
+        """Set the result box content (a read-only TextArea: selectable,
+        c copies the result through the system clipboard)."""
+        self.query_one("#rt-status", TextArea).load_text(text)
+
+    def action_copy_result(self) -> None:
+        """Copy the result box to the system clipboard (selection if any,
+        whole box otherwise). macOS uses pbcopy - Terminals without OSC 52
+        support (Terminal.app) would silently drop app.copy_to_clipboard."""
+        area = self.query_one("#rt-status", TextArea)
+        text = area.selected_text or area.text
+        if not text.strip():
+            self.notify("Nothing to copy — the result box is empty.",
+                        severity="warning")
+            return
+        copied = _system_copy(text)
+        if copied:
+            self.notify("Copied to the system clipboard.",
+                        severity="information")
+        else:
+            self.notify("Copied to the app clipboard (c again to paste "
+                        "within the app).", severity="information")
+            self.app.copy_to_clipboard(text)
+
+    def on_list_view_highlighted(self, event) -> None:
+        self._update_preview()
+
+    def _selected_path(self, list_id: str) -> Path | None:
+        try:
+            list_view = self.query_one(list_id, ListView)
+        except NoMatches:
+            return None
+        item = list_view.highlighted_child
+        if item is None or item.name is None:
+            return None
+        return Path(item.name)
+
+    def _update_preview(self) -> None:
+        pane = self.query_one("#rt-preview-text", Label)
+        lines: list[str] = []
+        spec_path = self._selected_path("#rt-spec-list")
+        seed_path = self._selected_path("#rt-seed-list")
+        if spec_path is not None:
+            match = [s for s in self.result.specs
+                     if s.path.resolve() == spec_path.resolve()]
+            if match:
+                spec = match[0]
+                lines.append(f"[b]transformation[/b] {spec.key}")
+                lines.append(f"  {spec.title}")
+                lines.append(f"  {spec.source_schema} -> {spec.target_schema}")
+                lines.append(f"  [dim]{spec.id}[/dim]")
+        if seed_path is not None:
+            match = [s for s in self.seeds
+                     if s.path.resolve() == seed_path.resolve()]
+            if match:
+                seed = match[0]
+                lines.append(f"[b]seed[/b] {seed.path.name} "
+                             f"({seed.answer_count} answers)")
+                lines.append(f"  [dim]{seed.path}[/dim]")
+        pane.update("\n".join(lines) if lines
+                    else "highlight a transformation and a seed to preview "
+                         "the run")
+
+    # -- choices -> run parameters ----------------------------------------
+
+    def _destination(self) -> Path:
+        try:
+            radio_set = self.query_one("#rt-dest-set", RadioSet)
+        except NoMatches:
+            return self.crate_home
+        if radio_set.pressed_index == 1:
+            text = self.query_one("#rt-dest-input", Input).value.strip()
+            return Path(text) if text else self.crate_home
+        return self.crate_home
+
+    def _apply_currency_cv(self) -> bool:
+        try:
+            return self.query_one("#rt-cv-set", RadioSet).pressed_index == 0
+        except NoMatches:
+            return True
+
+    def on_radio_set_changed(self, event: RadioSet.Changed) -> None:
+        if event.radio_set.id == "rt-dest-set":
+            self.query_one("#rt-dest-input", Input).disabled = \
+                event.index != 1
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "rt-run":
+            self.action_run()
+
+    # -- execution ---------------------------------------------------------
+
+    @work(group="roundtrip-compose")
+    async def action_run(self) -> None:
+        spec_path = self._selected_path("#rt-spec-list")
+        seed_path = self._selected_path("#rt-seed-list")
+        if spec_path is None:
+            self.notify("Choose a transformation first - move the cursor "
+                        "over a registry entry.", severity="warning")
+            return
+        if seed_path is None:
+            self.notify("Choose a seed first - move the cursor over a "
+                        "seed entry.", severity="warning")
+            return
+        destination = self._destination()
+        currency_cv = self._apply_currency_cv()
+        status = self.query_one("#rt-status", TextArea)
+        button = self.query_one("#rt-run", Button)
+        button.disabled = True
+        self._status_text(
+            f"running the round trip ...\n  spec: {spec_path}\n  seed: "
+            f"{seed_path}\n  destination: {destination.resolve()}\n"
+            "  (linkml-map engine + bundled bespoke baseline, both "
+            "engines, structural + parity evidence)")
+        try:
+            record = await asyncio.to_thread(
+                execute_roundtrip, spec_path, seed_path,
+                EngineParams(engine="auto", sections=None,
+                             apply_currency_cv=currency_cv))
+            crate = await asyncio.to_thread(write_crate, record, destination)
+        except Exception as exc:  # loud: CrateError taxonomy
+            self._status_text(f"ERROR: {exc}")
+            button.disabled = False
+            return
+        self.created_crate = crate
+        parity = record["evidence"]["parity"]
+        structural = record["evidence"]["structural"]
+        lines = [
+            "crate written",
+            f"  crate: {crate.resolve()}",
+            f"  zip:   {crate.resolve()}.zip",
+            f"  parity: {parity['verdict']} "
+            f"({parity['deviation_count']} deviation(s))",
+            "  structural: " + " - ".join(
+                f"{engine} {checks['passed']}/{checks['total']}"
+                for engine, checks in structural.items()),
+            "  press b to open the crate browser",
+        ]
+        self._status_text("\n".join(lines))
+        self.notify(f"Crate created: {crate.name}", severity="information")
+
+    def action_dismiss_screen(self) -> None:
+        self.dismiss()
+
+    def action_browse(self) -> None:
+        self.app.push_screen(CrateBrowserScreen(self._destination()))
+
+
+def _crate_home() -> Path:
+    """The vault crate home, CWD-independent: the TUI default
+    (projecting_spaces/EDO/Artefacts/09_ROCrates) is anchored at the
+    monorepo root when the CWD has no such folder, so the written crate
+    always lands in the vault no matter where the TUI was launched."""
+    from .transform_registry import _monorepo_root
+
+    home = Path("projecting_spaces/EDO/Artefacts/09_ROCrates")
+    if not home.is_dir():
+        anchor = _monorepo_root()
+        if anchor is not None:
+            home = anchor / home
+    return home
+
+
+def _system_copy(text: str) -> bool:
+    """Copy ``text`` to the SYSTEM clipboard via the platform tool.
+
+    Returns True on success. macOS: ``pbcopy`` (always works, even in
+    Terminal.app which has no OSC 52 support). Other platforms fall back
+    to ``wl-copy``/``xclip``/``xsel`` when present; callers should fall
+    back to ``app.copy_to_clipboard`` (OSC 52) otherwise.
+    """
+    import shutil as _shutil
+    import subprocess
+
+    for tool, args in (("pbcopy", []), ("wl-copy", []),
+                       ("xclip", ["-selection", "clipboard"]),
+                       ("xsel", ["--clipboard", "--input"])):
+        if _shutil.which(tool):
+            try:
+                subprocess.run([tool, *args], input=text.encode("utf-8"),
+                               check=True,
+                               timeout=5)
+                return True
+            except (OSError, subprocess.SubprocessError):
+                continue
+    return False
+
+
+def _roundtrip_composer(crate_home: Path) -> RoundtripComposerScreen:
+    """Discover transformations + seeds and open the composer screen."""
+    roots = default_roots()
+    return RoundtripComposerScreen(
+        crate_home=crate_home,
+        result=discover(roots), roots=roots,
+        seeds=discover_seeds())
 
 
 class TransformGenerateScreen(Screen):
@@ -834,6 +1153,7 @@ class QuestionaryApp(App):
         Binding("d", "dropin", "Drop-in DOI"),
         Binding("t", "transforms", "Transforms"),
         Binding("c", "crates", "Crates"),
+        Binding("n", "compose_crate", "New crate"),
         Binding("s", "seed", "Seed project"),
         Binding("x", "exporters", "Exporters"),
         Binding("f5", "scan", "Refresh"),
@@ -973,8 +1293,11 @@ class QuestionaryApp(App):
 
     def action_crates(self) -> None:
         """Open the round-trip crate browser (FEAT-018, CF2-014-T02-S02)."""
-        home = self.crate_home or Path("projecting_spaces/EDO/Artefacts/09_ROCrates")
-        self.push_screen(CrateBrowserScreen(home))
+        self.push_screen(CrateBrowserScreen(_crate_home()))
+
+    def action_compose_crate(self) -> None:
+        """Open the round-trip crate composer (choice-driven creation)."""
+        self.push_screen(_roundtrip_composer(_crate_home()))
 
     def _do_seed(self) -> None:
         """Ensure the shared seed project exists (idempotent, by title)."""
