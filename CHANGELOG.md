@@ -3,6 +3,18 @@
 All notable changes to `socket-rdmo` are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/); versioning: SemVer.
 
+## [0.4.2] - 2026-12-04
+
+REL-004 patch cut `v0.4.2`: the round-trip RO-Crate workbench gets a composer, and schema discovery becomes CWD-independent.
+
+### Added
+- Choice-driven round-trip crate composer in the TUI (binding `n`): pick transformation, seed and destination (vault or custom path) by selection, with live preview, run, crate browser (`b`) and a copyable result (`c`, system clipboard with OSC52 fallback).
+- Round-trip crates are zipped next to the crate directory; the CLI reports the zip path.
+
+### Changed
+- Transformation/seed discovery is anchored at the monorepo root (works from any CWD; `EDO_*` env extras preserved).
+- Tests and mapping specs reference the canonical `schema/ontology/Models/madmp-edo.yaml`.
+
 ## [0.4.0] - 2026-12-03
 
 R2 Admin & Export (REL-004): the transformation abstraction matures and the TUI becomes a full authoring and round-trip workbench.
