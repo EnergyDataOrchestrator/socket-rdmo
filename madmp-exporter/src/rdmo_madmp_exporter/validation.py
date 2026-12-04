@@ -2,7 +2,7 @@
 
 These checks mirror the EDO feasibility-study validation (card CF1-004,
 the former standalone walkthrough validator) and encode the shape constraints of the
-maDMP common standard / the EDO `madmp-lightmodel.yaml` subset:
+maDMP common standard / the EDO `madmp-edo.yaml` subset:
 
 * tree root `{"dmp": {...}}` with required, non-empty `title`
 * ISO-8601 `created` / `modified`
@@ -15,7 +15,7 @@ maDMP common standard / the EDO `madmp-lightmodel.yaml` subset:
   `data_access in open|shared|closed|external`
 
 The checks are intentionally *structural*: the plugin emits the full RDA
-maDMP shape (contributor, cost, project, ...), while `madmp-lightmodel.yaml`
+maDMP shape (contributor, cost, project, ...), while `madmp-edo.yaml`
 is the EDO target subset — unknown top-level keys are therefore not flagged.
 """
 
