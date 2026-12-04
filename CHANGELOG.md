@@ -3,11 +3,17 @@
 All notable changes to `socket-rdmo` are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/); versioning: SemVer.
 
-## [Unreleased]
+## [0.4.3] - 2026-12-04
+
+DDD refactoring merge (`refactor/ddd` → `main`, Phases 0–3) + Phase 1 language alignment.
 
 ### Changed
 - **BREAKING (layout):** component directory `rdmo-questionary-tui` renamed to `rdmo-questionary`; distribution renamed to `rdmo-questionary`. Command convention: one distribution = one component = one command — the primary command is now `rdmo-questionary`, the TUI is the `tui` subcommand. The legacy `rdmo-questionary-tui` console command remains as a deprecated alias until the next release.
 - DDD Phase 1 language alignment: exporter documentation and the Dublin-Core mapping notes now reference the canonical `madmp-edo.yaml` subset (`schema/ontology/Models/`) instead of `madmp-lightmodel.yaml`; the bus `schema_id` is `madmp-edo` (declared in regimo-core).
+
+### Added
+- ACL boundary guard (`test_acl_boundary.py`, 27 AST checks) keeping the RDMO Django ORM behind `rdmo_bridge.py`.
+- Transformation board folding round-trip crate evidence into `Transformation` aggregates; crate verification persists `provenance/verification.json`.
 
 ## [0.4.2] - 2026-12-04
 
