@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -48,12 +49,20 @@ __all__ = [
     "VerifyResult",
     "execute_roundtrip",
     "write_crate",
+    "zip_crate",
     "read_crate",
     "verify_crate",
     "discover_crates",
+    "SeedInfo",
+    "default_seed_dirs",
+    "discover_seeds",
 ]
 
-PROFILE_ID = "edo-roundtrip-crate/1.0"
+PROFILE_ID = "https://w3id.org/edo/trafos/roundtrip-crate/1.0"
+
+#: profile values of crates written before the profile became an absolute
+#: URI (accepted by :func:`read_crate` for backwards compatibility)
+_LEGACY_PROFILE_IDS = frozenset({"edo-roundtrip-crate/1.0"})
 
 
 class CrateError(TransformationError):
@@ -83,6 +92,68 @@ def _tool_versions() -> dict[str, str]:
         "rdmo-madmp-exporter": getattr(rdmo_madmp_exporter, "__version__", "unknown"),
         "rdmo-questionary-tui": getattr(rdmo_questionary_tui, "__version__", "unknown"),
     }
+
+
+# ----------------------------------------------------------------------
+# seed discovery (TUI composer input)
+# ----------------------------------------------------------------------
+
+SEED_DIRS_ENV_VAR = "RDMO_QTUI_SEED_DIRS"
+
+
+@dataclass
+class SeedInfo:
+    """One discovered seed file (a JSON with an ``answers`` list)."""
+
+    path: Path
+    answer_count: int
+
+
+def default_seed_dirs() -> list[Path]:
+    """Seed dirs scanned when none are given (env-extensible, same pattern
+    as the schema-dir discovery). If the CWD-relative ``testing/`` does not
+    exist, discovery is anchored at the monorepo root instead (TUI launched
+    from a subdirectory)."""
+    from .transform_registry import _monorepo_root
+
+    dirs = [Path("testing")]
+    extra = os.environ.get(SEED_DIRS_ENV_VAR, "")
+    for part in extra.split(os.pathsep):
+        if part.strip():
+            dirs.append(Path(part.strip()))
+    if not dirs[0].is_dir():
+        anchor = _monorepo_root()
+        if anchor is not None:
+            dirs[0] = anchor / "testing"
+    return dirs
+
+
+def discover_seeds(dirs: list[Path] | None = None) -> list[SeedInfo]:
+    """Find seed files (JSON mappings with an ``answers`` list) under dirs.
+
+    Only structurally valid seeds are returned — the composer presents
+    choices, and an invalid candidate is not a choice. Unreadable or
+    non-seed JSON files are skipped silently (they are not errors here,
+    unlike the schema discovery, which is loud by design).
+    """
+    seeds: list[SeedInfo] = []
+    seen: set[Path] = set()
+    for directory in (dirs if dirs is not None else default_seed_dirs()):
+        if not directory.is_dir():
+            continue
+        for path in sorted(directory.rglob("*.json")):
+            resolved = path.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+                continue
+            rows = data.get("answers") if isinstance(data, dict) else None
+            if isinstance(rows, list):
+                seeds.append(SeedInfo(path=path, answer_count=len(rows)))
+    return seeds
 
 
 def execute_roundtrip(spec: str | Path, seed: Path,
@@ -198,6 +269,22 @@ def _selfcontained_spec(origin: Path) -> str:
         text, flags=re.MULTILINE)
 
 
+def zip_crate(crate: Path) -> Path:
+    """Zip a written crate folder next to itself (``<crate>.zip``).
+
+    The archive keeps the crate folder as its single top-level entry, so
+    unpacking restores the ``<stamp>-<key>`` layout directly.
+    Returns the zip path.
+    """
+    crate = Path(crate)
+    zip_base = crate.parent / crate.name  # make_archive appends '.zip'
+    if zip_base.with_suffix(".zip").exists():
+        zip_base.with_suffix(".zip").unlink()
+    return Path(shutil.make_archive(str(zip_base), "zip",
+                                    root_dir=crate.parent,
+                                    base_dir=crate.name))
+
+
 def write_crate(record: dict, dest_root: Path,
                 stamp: str | None = None) -> Path:
     """Package a round-trip record into a crate folder under ``dest_root``.
@@ -257,21 +344,106 @@ def write_crate(record: dict, dest_root: Path,
     (crate / "provenance" / "recipe.json").write_text(
         json.dumps(recipe, indent=2) + "\n")
 
-    (crate / "ro-crate-metadata.jsonld").write_text(json.dumps({
+    # RO-Crate 1.1 metadata: descriptor + root Data Entity in one @graph.
+    # The 1.1 spec mandates the file name ``ro-crate-metadata.json`` and a
+    # root ``Dataset`` entity (``./``) — external loaders (rocrate, novacrate)
+    # identify the crate root through it.
+    # Every hasPart target must be an entity in the graph, so the crate tree
+    # is walked: directories become ``Dataset`` entities, files ``File``
+    # entities (sha256 + encodingFormat) chained via nested hasPart.
+    (crate / "ro-crate-metadata.json").write_text(json.dumps({
         "@context": "https://w3id.org/ro/crate/1.1/context",
-        "@id": "ro-crate-metadata.jsonld",
-        "about": {"@id": "./"},
-        "conformsTo": [{"@id": "https://w3id.org/ro/crate/1.1"},
-                       {"@id": PROFILE_ID}],
+        "@graph": [
+            {
+                "@id": "ro-crate-metadata.json",
+                "@type": "CreativeWork",
+                "about": {"@id": "./"},
+                "conformsTo": [
+                    {"@id": "https://w3id.org/ro/crate/1.1"},
+                    {"@id": PROFILE_ID},
+                ],
+            },
+            *_crate_entities(crate,
+                             root_name=f"Round-trip crate {key} "
+                                       f"({record['created_utc']})",
+                             root_description=(
+                                 "EDO round-trip RO-Crate: "
+                                 f"{record.get('transformation', {}).get('source', '?')} "
+                                 f"to {record.get('transformation', {}).get('target', '?')}"),
+                             root_extra={
+                                 "conformsTo": [{"@id": PROFILE_ID}],
+                                 "license": {"@id": "https://spdx.org/licenses/MIT"},
+                                 "datePublished": record["created_utc"],
+                             }),
+        ],
     }, indent=2) + "\n")
 
+    zip_crate(crate)
     return crate
 
 
 # ----------------------------------------------------------------------
-# reader + verifier (crate-only: the self-sufficiency rule)
+# crate verification (re-execution from the crate alone)
 # ----------------------------------------------------------------------
 
+def _encoding_format(path: Path) -> str:
+    """Minimal MIME guess (no mimetypes dependency state)."""
+    return {
+        ".json": "application/json",
+        ".yaml": "application/yaml",
+        ".yml": "application/yaml",
+        ".md": "text/markdown",
+    }.get(path.suffix.lower(), "application/octet-stream")
+
+
+def _crate_entities(crate: Path, *, root_name: str, root_description: str,
+                    root_extra: dict | None = None) -> list[dict]:
+    """RO-Crate 1.1 entity graph for the crate tree (flat list).
+
+    Directories → ``Dataset`` entities, files → ``File`` entities, each
+    linked to its parent via ``hasPart`` — every ``hasPart`` target exists
+    in the graph, which is what external viewers traverse to show content.
+    The metadata file itself is excluded (it is the descriptor).
+    """
+    entities: list[dict] = []
+
+    def entity_id(path: Path) -> str:
+        return (str(path.relative_to(crate)) + ("/" if path.is_dir() else ""))
+
+    def walk(path: Path) -> dict:
+        if path.is_dir():
+            entity: dict = {
+                "@id": entity_id(path),
+                "@type": "Dataset",
+                "name": path.relative_to(crate).as_posix(),
+                "hasPart": [],
+            }
+            for child in sorted(path.iterdir()):
+                if child.name == "ro-crate-metadata.json":
+                    continue
+                entity["hasPart"].append({"@id": entity_id(child)})
+                entities.append(walk(child))
+        else:
+            entity = {
+                "@id": entity_id(path),
+                "@type": "File",
+                "name": path.name,
+                "encodingFormat": _encoding_format(path),
+                "contentSize": str(path.stat().st_size),
+            }
+        return entity
+
+    root = walk(crate)
+    root.update({
+        "name": root_name,
+        "description": root_description,
+    })
+    if root_extra:
+        root.update(root_extra)
+    return [root, *entities]
+
+
+#
 @dataclass
 class CrateData:
     """A validated crate: recipe, seed rows and spec file paths inside it."""
@@ -296,7 +468,7 @@ def read_crate(crate: Path) -> CrateData:
     if not recipe_path.is_file():
         raise CrateError(f"not a round-trip crate (no provenance/recipe.json): {crate}")
     recipe = json.loads(recipe_path.read_text())
-    if recipe.get("profile") != PROFILE_ID:
+    if recipe.get("profile") not in ({PROFILE_ID} | _LEGACY_PROFILE_IDS):
         raise CrateError(
             f"unsupported crate profile {recipe.get('profile')!r} "
             f"(expected {PROFILE_ID!r}) in {crate}")

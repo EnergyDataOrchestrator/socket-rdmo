@@ -56,7 +56,7 @@ from .doi_plan import DEFAULT_DOI
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
 from .seed import DEFAULT_TITLE, DEFAULT_XML, seed_project, seed_payload
 from .transform_registry import default_roots, discover
-from .roundtrip_crate import execute_roundtrip, verify_crate, write_crate
+from .roundtrip_crate import execute_roundtrip, verify_crate, write_crate, zip_crate
 from .transformation_eval import EvalSource, default_cases, evaluate, render_report
 from .transformation_run import (
     EngineParams,
@@ -382,6 +382,7 @@ def cmd_roundtrip_crate(args: argparse.Namespace) -> int:
         print(f"ERROR: {exc}")
         return EXIT_ERROR
     print(f"crate: {crate}")
+    print(f"zip:    {zip_crate(crate)}")
     parity = record["evidence"]["parity"]
     print(f"parity: {parity['verdict']} "
           f"({parity['deviation_count']} deviation(s))")

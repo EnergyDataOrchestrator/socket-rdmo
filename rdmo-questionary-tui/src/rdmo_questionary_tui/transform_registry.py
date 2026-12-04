@@ -100,6 +100,16 @@ class DiscoveryResult:
         return "\n".join(lines)
 
 
+def _monorepo_root() -> Path | None:
+    """The monorepo root (the dir containing schema/transformations), found
+    by walking up from this file — makes discovery CWD-independent for the
+    TUI, which may be launched from any directory of the repo."""
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "schema" / "transformations").is_dir():
+            return parent
+    return None
+
+
 def default_roots() -> list[Path]:
     """The roots scanned when none are given explicitly.
 
@@ -107,6 +117,8 @@ def default_roots() -> list[Path]:
     directory); ``EDO_TRANSFORMATIONS_ROOTS`` (``os.pathsep``-separated)
     extends it, and a legacy ``transformations/`` folder is scanned only if
     it actually exists — a nonexistent default root must not be declared.
+    If the CWD-relative root does not exist, discovery is anchored at the
+    monorepo root instead (TUI launched from a subdirectory).
     """
     roots = [Path("schema/transformations")]
     extra = os.environ.get(ROOTS_ENV_VAR, "")
@@ -116,6 +128,11 @@ def default_roots() -> list[Path]:
         candidate = Path(part.strip())
         if candidate not in roots:
             roots.append(candidate)
+    if not roots[0].is_dir():
+        anchor = _monorepo_root()
+        if anchor is not None:
+            roots[0] = anchor / "schema" / "transformations"
+    return roots
     legacy = Path("transformations")
     if legacy.is_dir() and legacy not in roots:
         roots.append(legacy)

@@ -115,7 +115,10 @@ def test_render_lists_specs_and_errors(tmp_path: Path) -> None:
 def test_default_roots_env_extension(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("EDO_TRANSFORMATIONS_ROOTS", raising=False)
     roots = default_roots()
-    assert roots == [Path("schema/transformations")]
+    # CWD-relative default, anchored at the monorepo root when the CWD
+    # has no schema/transformations (e.g. the TUI launched from a subdir)
+    assert roots[-1].name == "transformations"
+    assert len(roots) == 1
 
     monkeypatch.setenv("EDO_TRANSFORMATIONS_ROOTS",
                        f"/tmp/a{':' if True else ''}/tmp/b")

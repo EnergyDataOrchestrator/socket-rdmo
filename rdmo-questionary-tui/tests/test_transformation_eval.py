@@ -44,8 +44,8 @@ COST_DIR = COST_MAP.parent
 BESPOKE_MAP = (REPO_ROOT / "components" / "socket-rdmo" / "madmp-exporter"
                / "src" / "rdmo_madmp_exporter" / "data"
                / "madmp-export.mapping.yaml")
-LINKML_SCHEMA = (REPO_ROOT / "infrastructure" / "fuseki-proto" / "inputs"
-                 / "linkml" / "05_P05_S05_madmp-schema.yaml")
+LINKML_SCHEMA = (REPO_ROOT / "schema" / "ontology" / "Models"
+                 / "madmp-edo.yaml")
 
 
 @pytest.fixture(scope="module")

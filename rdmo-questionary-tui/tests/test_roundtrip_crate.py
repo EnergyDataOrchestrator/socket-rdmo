@@ -50,7 +50,7 @@ def test_write_crate_layout_matches_profile(record: dict, tmp_path: Path) -> Non
     crate = write_crate(record, tmp_path, stamp="20261203-120000")
     assert crate.name == "20261203-120000-answers__to__madmp"
     for relative in (
-        "ro-crate-metadata.jsonld",
+        "ro-crate-metadata.json",
         "provenance/recipe.json",
         "data/inputs/ground-truth-answers.json",
         "data/spec/map.linkml-map.yaml",
@@ -64,8 +64,27 @@ def test_write_crate_layout_matches_profile(record: dict, tmp_path: Path) -> Non
     assert recipe["profile"] == PROFILE_ID
     assert {entry["name"] for entry in recipe["manifest"]} == {
         entry["name"] for entry in record["inputs"]}
-    assert "conformsTo" in json.loads(
-        (crate / "ro-crate-metadata.jsonld").read_text())
+    metadata = json.loads(
+        (crate / "ro-crate-metadata.json").read_text())
+    graph = {node["@id"]: node for node in metadata["@graph"]}
+    assert "conformsTo" in graph["ro-crate-metadata.json"]
+    # RO-Crate 1.1: the root Data Entity must be a Dataset at "./"
+    assert graph["./"]["@type"] == "Dataset"
+    # required + recommended root properties (ro-crate-java validates these)
+    assert graph["./"]["name"]
+    assert graph["./"]["description"]
+    assert graph["./"]["license"]["@id"] == "https://spdx.org/licenses/MIT"
+    assert graph["./"]["datePublished"]
+    assert graph["./"]["conformsTo"] == [{"@id": PROFILE_ID}]
+    # every hasPart target must resolve to an entity in the graph, and the
+    # crate tree must be represented (dirs as Dataset, files as File)
+    for node in metadata["@graph"]:
+        for part in node.get("hasPart", []):
+            assert part["@id"] in graph, \
+                f"dangling hasPart {part['@id']!r} in {node['@id']!r}"
+    assert graph["data/"]["@type"] == "Dataset"
+    assert graph["provenance/recipe.json"]["@type"] == "File"
+    assert graph["data/outputs/linkml-map.json"]["@type"] == "File"
 
 
 def test_read_crate_rejects_missing_recipe_and_tampered_input(

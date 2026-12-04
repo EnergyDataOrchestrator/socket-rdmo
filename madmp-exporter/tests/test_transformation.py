@@ -41,8 +41,8 @@ COST_MAP = (REPO_ROOT / "schema" / "transformations" / "answers__to__madmp"
             / "map.linkml-map.yaml")
 
 #: A LinkML *schema* (not a transformation spec) — must be rejected loudly.
-LINKML_SCHEMA = (REPO_ROOT / "infrastructure" / "fuseki-proto" / "inputs"
-                 / "linkml" / "05_P05_S05_madmp-schema.yaml")
+LINKML_SCHEMA = (REPO_ROOT / "schema" / "ontology" / "Models"
+                 / "madmp-edo.yaml")
 
 
 @pytest.fixture(scope="module")
