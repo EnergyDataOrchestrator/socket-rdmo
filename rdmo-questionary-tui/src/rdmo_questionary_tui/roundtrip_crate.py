@@ -228,10 +228,13 @@ def execute_roundtrip(spec: str | Path, seed: Path,
 
     key = spec_path.parent.name  # registry convention: <source>__to__<target>
     source, _, target = key.partition("__to__")
+    from .socket_wiring import roundtrip_declaration  # local: avoid import cycle
+
     return {
         "profile": PROFILE_ID,
         "created_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "transformation": {"key": key, "source": source or key, "target": target},
+        "socket": roundtrip_declaration(),
         "spec": {"key": key, "path": str(spec_path)},
         "engines": {
             "linkml-map": {"spec_file": spec_path.name,
@@ -341,6 +344,10 @@ def write_crate(record: dict, dest_root: Path,
         "tool_versions": record["tool_versions"],
         "command": record["command"],
     }
+    if record.get("socket"):
+        # socket provenance (WP2): which socket performed the round trip and
+        # where its result is emitted (absent in crates written before WP2).
+        recipe["socket"] = record["socket"]
     (crate / "provenance" / "recipe.json").write_text(
         json.dumps(recipe, indent=2) + "\n")
 

@@ -15,7 +15,11 @@ dependencies = [
     "textual>=0.80",
     "PyYAML>=6.0",  # doi_mapping.yaml per catalog (CF1-015-T05)
     "rdmo-madmp-exporter",  # Transformation ABC (CF2-012-T03-S02) — the linkml-map interpreter subclasses it
+    "regimo-core>=0.3.0",  # Socket framework + pub/sub registry (Phase 2, WP2)
 ]
+
+[tool.uv.sources]
+regimo-core = { workspace = true }
 
 [project.optional-dependencies]
 test = ["pytest>=7.0"]
