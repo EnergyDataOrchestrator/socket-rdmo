@@ -32,7 +32,7 @@ from .transform_registry import MAP_FILENAME, SpecError, required_key_errors
 #: directories scanned for LinkML schemas by default (relative to cwd —
 #: the TUI runs from the repo root)
 DEFAULT_SCHEMA_DIRS = [Path("schema"),
-                       Path("infrastructure/fuseki-proto/inputs/linkml")]
+                      ]
 
 #: environment variable extending the schema dirs (os.pathsep-separated)
 SCHEMA_DIRS_ENV_VAR = "EDO_SCHEMA_DIRS"

@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:dc="http://purl.org/dc/elements/1.1/" created="2026-12-03T16:52:20.878682+01:00" required="2.1.0" version="2.5.2">
+	<title>Effective use of PIDINST in the automation of data sets publication: Verifiable Research Objects using RO-Crate and PROV-O</title>
+	<description>This presentation details a technical framework for transforming static research data into Executable Research Objects (ERO). By leveraging the W3C Provenance Ontology (PROV-O) and the RO-Crate packaging standard, the framework enables the structural and logical verification of complex scientific simulations and experiments.
+
+Key Concepts Addressed:
+
+
+
+
+
+PIDINST Integration: The use of Persistent Identifiers for Instruments to anchor physical hardware metadata (calibration, manufacturer, and model) within the digital provenance chain.
+
+
+
+
+Mathematical Graph Theory in RDM: An analysis of Graph Density, Semantic Entropy, and Mathematical Modularity (Q) to quantify the &quot;Compactness vs. Richness&quot; of institutional Knowledge Graphs.
+
+
+
+
+Automated Auditing: How high modularity within a metadata graph facilitates automated consistency checks between control logic (e.g., MRAC) and specific execution environments (e.g., Darwin ARM64).
+
+
+
+
+The 5-Star Data Path: Transitioning from structured RDF (4-star) to Linked Open Data (5-star) by connecting local research entities to global PID ecosystems (ORCID, ROR, DOI, and PIDINST).
+
+
+
+The framework specifically addresses the &quot;Semantic Gap&quot; between raw data generation and scientific intent, providing a roadmap for independent auditors and automated orchestrators to verify the &quot;Efficiency of Truth&quot; in reproducible research.</description>
+	<catalog dc:uri="https://kit.edu/terms/questions/catalog/pigeon_kit"/>
+	<values>
+		<value>
+			<attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/controlled_rights"/>
+			<set_prefix/>
+			<set_index>0</set_index>
+			<set_collection>False</set_collection>
+			<collection_index>0</collection_index>
+			<text>Creative Commons Zero v1.0 Universal</text>
+			<option/>
+			<file/>
+			<value_type>text</value_type>
+			<unit/>
+			<external_id/>
+			<created>2026-12-02T09:43:16.123450+01:00</created>
+			<updated>2026-12-02T09:43:16.123450+01:00</updated>
+		</value>
+		<value>
+			<attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/creator/name"/>
+			<set_prefix>0</set_prefix>
+			<set_index>0</set_index>
+			<set_collection>True</set_collection>
+			<collection_index>0</collection_index>
+			<text>Mohamed Anis Koubaa</text>
+			<option/>
+			<file/>
+			<value_type>text</value_type>
+			<unit/>
+			<external_id/>
+			<created>2026-12-02T09:43:16.122117+01:00</created>
+			<updated>2026-12-02T09:43:16.122119+01:00</updated>
+		</value>
+		<value>
+			<attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/identifier"/>
+			<set_prefix/>
+			<set_index>0</set_index>
+			<set_collection>False</set_collection>
+			<collection_index>0</collection_index>
+			<text>https://doi.org/10.5281/zenodo.20053864</text>
+			<option/>
+			<file/>
+			<value_type>text</value_type>
+			<unit/>
+			<external_id/>
+			<created>2026-12-02T09:43:16.123602+01:00</created>
+			<updated>2026-12-02T09:43:16.123602+01:00</updated>
+		</value>
+		<value>
+			<attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/publication_year"/>
+			<set_prefix/>
+			<set_index>0</set_index>
+			<set_collection>False</set_collection>
+			<collection_index>0</collection_index>
+			<text>2026</text>
+			<option/>
+			<file/>
+			<value_type>text</value_type>
+			<unit/>
+			<external_id/>
+			<created>2026-12-02T09:43:16.123231+01:00</created>
+			<updated>2026-12-02T09:43:16.123232+01:00</updated>
+		</value>
+		<value>
+			<attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/publisher"/>
+			<set_prefix/>
+			<set_index>0</set_index>
+			<set_collection>False</set_collection>
+			<collection_index>0</collection_index>
+			<text>Institute for Automation and Applied Informatics</text>
+			<option/>
+			<file/>
+			<value_type>text</value_type>
+			<unit/>
+			<external_id/>
+			<created>2026-12-02T09:43:16.123304+01:00</created>
+			<updated>2026-12-02T09:43:16.123304+01:00</updated>
+		</value>
+		<value>
+			<attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/resource_type"/>
+			<set_prefix/>
+			<set_index>0</set_index>
+			<set_collection>False</set_collection>
+			<collection_index>0</collection_index>
+			<text>Text</text>
+			<option/>
+			<file/>
+			<value_type>text</value_type>
+			<unit/>
+			<external_id/>
+			<created>2026-12-02T09:43:16.123374+01:00</created>
+			<updated>2026-12-02T09:43:16.123375+01:00</updated>
+		</value>
+		<value>
+			<attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/subject_area"/>
+			<set_prefix/>
+			<set_index>0</set_index>
+			<set_collection>False</set_collection>
+			<collection_index>0</collection_index>
+			<text>Persistent Identifiers</text>
+			<option/>
+			<file/>
+			<value_type>text</value_type>
+			<unit/>
+			<external_id/>
+			<created>2026-12-02T09:43:16.122589+01:00</created>
+			<updated>2026-12-02T09:43:16.122590+01:00</updated>
+		</value>
+		<value>
+			<attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/subject_area"/>
+			<set_prefix/>
+			<set_index>0</set_index>
+			<set_collection>False</set_collection>
+			<collection_index>0</collection_index>
+			<text>PIDINST</text>
+			<option/>
+			<file/>
+			<value_type>text</value_type>
+			<unit/>
+			<external_id/>
+			<created>2026-12-02T09:43:16.122692+01:00</created>
+			<updated>2026-12-02T09:43:16.122692+01:00</updated>
+		</value>
+		<value>
+			<attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/subject_area"/>
+			<set_prefix/>
+			<set_index>0</set_index>
+			<set_collection>False</set_collection>
+			<collection_index>0</collection_index>
+			<text>PROV-O</text>
+			<option/>
+			<file/>
+			<value_type>text</value_type>
+			<unit/>
+			<external_id/>
+			<created>2026-12-02T09:43:16.122778+01:00</created>
+			<updated>2026-12-02T09:43:16.122778+01:00</updated>
+		</value>
+		<value>
+			<attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/subject_area"/>
+			<set_prefix/>
+			<set_index>0</set_index>
+			<set_collection>False</set_collection>
+			<collection_index>0</collection_index>
+			<text>RO-Crate</text>
+			<option/>
+			<file/>
+			<value_type>text</value_type>
+			<unit/>
+			<external_id/>
+			<created>2026-12-02T09:43:16.122857+01:00</created>
+			<updated>2026-12-02T09:43:16.122858+01:00</updated>
+		</value>
+		<value>
+			<attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/subject_area"/>
+			<set_prefix/>
+			<set_index>0</set_index>
+			<set_collection>False</set_collection>
+			<collection_index>0</collection_index>
+			<text>Research Data Management (RDM)</text>
+			<option/>
+			<file/>
+			<value_type>text</value_type>
+			<unit/>
+			<external_id/>
+			<created>2026-12-02T09:43:16.122934+01:00</created>
+			<updated>2026-12-02T09:43:16.122935+01:00</updated>
+		</value>
+		<value>
+			<attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/subject_area"/>
+			<set_prefix/>
+			<set_index>0</set_index>
+			<set_collection>False</set_collection>
+			<collection_index>0</collection_index>
+			<text>Knowledge Graphs</text>
+			<option/>
+			<file/>
+			<value_type>text</value_type>
+			<unit/>
+			<external_id/>
+			<created>2026-12-02T09:43:16.123008+01:00</created>
+			<updated>2026-12-02T09:43:16.123008+01:00</updated>
+		</value>
+		<value>
+			<attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/subject_area"/>
+			<set_prefix/>
+			<set_index>0</set_index>
+			<set_collection>False</set_collection>
+			<collection_index>0</collection_index>
+			<text>Reproducibility</text>
+			<option/>
+			<file/>
+			<value_type>text</value_type>
+			<unit/>
+			<external_id/>
+			<created>2026-12-02T09:43:16.123085+01:00</created>
+			<updated>2026-12-02T09:43:16.123085+01:00</updated>
+		</value>
+		<value>
+			<attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/subject_area"/>
+			<set_prefix/>
+			<set_index>0</set_index>
+			<set_collection>False</set_collection>
+			<collection_index>0</collection_index>
+			<text>Linked Open Data</text>
+			<option/>
+			<file/>
+			<value_type>text</value_type>
+			<unit/>
+			<external_id/>
+			<created>2026-12-02T09:43:16.123159+01:00</created>
+			<updated>2026-12-02T09:43:16.123159+01:00</updated>
+		</value>
+		<value>
+			<attribute dc:uri="https://kit.edu/terms/domain/project/dataset/publication/radar/title"/>
+			<set_prefix/>
+			<set_index>0</set_index>
+			<set_collection>False</set_collection>
+			<collection_index>0</collection_index>
+			<text>This presentation details a technical framework for transforming static research data into Executable Research Objects (ERO). By leveraging the W3C Provenance Ontology (PROV-O) and the RO-Crate packaging standard, the framework enables the structural and logical verification of complex scientific simulations and experiments.
+
+Key Concepts Addressed:
+
+
+
+
+
+PIDINST Integration: The use of Persistent Identifiers for Instruments to anchor physical hardware metadata (calibration, manufacturer, and model) within the digital provenance chain.
+
+
+
+
+Mathematical Graph Theory in RDM: An analysis of Graph Density, Semantic Entropy, and Mathematical Modularity (Q) to quantify the &quot;Compactness vs. Richness&quot; of institutional Knowledge Graphs.
+
+
+
+
+Automated Auditing: How high modularity within a metadata graph facilitates automated consistency checks between control logic (e.g., MRAC) and specific execution environments (e.g., Darwin ARM64).
+
+
+
+
+The 5-Star Data Path: Transitioning from structured RDF (4-star) to Linked Open Data (5-star) by connecting local research entities to global PID ecosystems (ORCID, ROR, DOI, and PIDINST).
+
+
+
+The framework specifically addresses the &quot;Semantic Gap&quot; between raw data generation and scientific intent, providing a roadmap for independent auditors and automated orchestrators to verify the &quot;Efficiency of Truth&quot; in reproducible research. (Text, published via Institute for Automation and Applied Informatics, 2026).</text>
+			<option/>
+			<file/>
+			<value_type>text</value_type>
+			<unit/>
+			<external_id/>
+			<created>2026-12-02T09:43:16.123514+01:00</created>
+			<updated>2026-12-02T09:43:16.123515+01:00</updated>
+		</value>
+	</values>
+	<created>2026-12-02T09:43:16.120885+01:00</created>
+	<updated>2026-12-02T09:43:53.712678+01:00</updated>
+</project>

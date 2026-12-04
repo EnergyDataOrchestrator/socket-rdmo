@@ -1,6 +1,6 @@
 # maDMP catalog gap register
 
-*Created:* 2026-11-18 · *Scope:* EDO maDMP export (mapping spec `src/rdmo_madmp_exporter/data/madmp-export.mapping.yaml`, live validation `tests/test_live_trace.py`) · *Reference report:* `infrastructure/fuseki-proto/inputs/dmp/measurement_02/validation-report.md`
+*Created:* 2026-11-18 · *Scope:* EDO maDMP export (mapping spec `src/rdmo_madmp_exporter/data/madmp-export.mapping.yaml`, live validation `tests/test_live_trace.py`) · *Reference report:* `schema/transformations/dmp__to__regimo/fixtures/measurement_02/validation-report.md`
 
 > Promoted 2026-12-03 from the vault staging area
 > (`projecting_spaces/EDO/Artefacts/07_Fragments/scripts/dmp/05_P05_S05_madmp-catalog-gaps.md`)

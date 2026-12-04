@@ -1,0 +1,42 @@
+[
+  {
+    "question": "What is the name of this creator? (family name, given name)",
+    "set": "Creator #1",
+    "values": "Mohamed Anis Koubaa"
+  },
+  {
+    "question": "What is the identifier of the publication (e.g. the DOI or Handle)?",
+    "set": "",
+    "values": "https://doi.org/10.5281/zenodo.20053864"
+  },
+  {
+    "question": "What is the title of the publication?",
+    "set": "",
+    "values": "This presentation details a technical framework for transforming static research data into Executable Research Objects (ERO). By leveraging the W3C Provenance Ontology (PROV-O) and the RO-Crate packaging standard, the framework enables the structural and logical verification of complex scientific simulations and experiments. Key Concepts Addressed: PIDINST Integration: The use of Persistent Identifiers for Instruments to anchor physical hardware metadata (calibration, manufacturer, and model) within the digital provenance chain. Mathematical Graph Theory in RDM: An analysis of Graph Density, Semantic Entropy, and Mathematical Modularity (Q) to quantify the \"Compactness vs. Richness\" of institutional Knowledge Graphs. Automated Auditing: How high modularity within a metadata graph facilitates automated consistency checks between control logic (e.g., MRAC) and specific execution environments (e.g., Darwin ARM64). The 5-Star Data Path: Transitioning from structured RDF (4-star) to Linked Open Data (5-star) by connecting local research entities to global PID ecosystems (ORCID, ROR, DOI, and PIDINST). The framework specifically addresses the \"Semantic Gap\" between raw data generation and scientific intent, providing a roadmap for independent auditors and automated orchestrators to verify the \"Efficiency of Truth\" in reproducible research. (Text, published via Institute for Automation and Applied Informatics, 2026)."
+  },
+  {
+    "question": "Who is the publisher of the publication?",
+    "set": "",
+    "values": "Institute for Automation and Applied Informatics"
+  },
+  {
+    "question": "In which year was the publication published? (YYYY)",
+    "set": "",
+    "values": "2026"
+  },
+  {
+    "question": "Which subject area does the data resource belong to?",
+    "set": "",
+    "values": "Persistent Identifiers; PIDINST; PROV-O; RO-Crate; Research Data Management (RDM); Knowledge Graphs; Reproducibility; Linked Open Data"
+  },
+  {
+    "question": "What is the type of the data resource (e.g. dataset)?",
+    "set": "",
+    "values": "Text"
+  },
+  {
+    "question": "Under which rights (licence) is the data resource published?",
+    "set": "",
+    "values": "Creative Commons Zero v1.0 Universal"
+  }
+]
