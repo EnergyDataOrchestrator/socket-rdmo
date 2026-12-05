@@ -27,7 +27,7 @@ from rdmo_questionary.variants import OEP, all_variants, get_variant
 
 try:
     import textual  # noqa: F401
-    from textual.widgets import Button
+    from textual.widgets import Button, DataTable
 except ImportError:  # pragma: no cover - safety net for unusual runner setups
     pytest.skip("textual not importable; TUI tests skipped", allow_module_level=True)
 
@@ -119,7 +119,9 @@ def test_installed_requires_own_catalog_not_shared_sections() -> None:
 
 
 # --------------------------------------------------------------------------- #
-# DOI drop-in screen (FEAT-013 / CF1-015-T03-S02)
+# DOI drop-in creation (FEAT-013 / CF1-015-T04)
+# --------------------------------------------------------------------------- #
+# CF2-001 revisit — preview and exporter removal off the UI thread
 # --------------------------------------------------------------------------- #
 EDO_PREFIX = "https://kit.edu/terms/domain/"
 
@@ -226,12 +228,119 @@ def test_dropin_screen_worker_produces_report_and_verdict(monkeypatch) -> None:
             assert screen.result.variant is OEP
             assert "verdict: FEASIBLE" in screen.report_text
 
+# --------------------------------------------------------------------------- #
+# CF2-001 revisit — preview and exporter removal off the UI thread
+# --------------------------------------------------------------------------- #
+from textual.css.query import NoMatches  # noqa: E402
+from rdmo_questionary import exporters  # noqa: E402
+from rdmo_questionary.exporters import ExporterSpec  # noqa: E402
+from rdmo_questionary.tui import ExportersScreen  # noqa: E402
+
+
+def test_preview_screen_worker_replaces_loading_placeholder() -> None:
+    """The preview builds in a worker: placeholder first, markdown after."""
+    app = _make_app()
+
+    async def scenario() -> None:
+        async with app.run_test() as pilot:
+            await pilot.press("p")
+            assert isinstance(app.screen, PreviewScreen)
+            screen = app.screen
+            try:
+                screen.query_one("#preview-loading")
+            except NoMatches:
+                pass  # worker already finished — placeholder was replaced
+            for _ in range(100):
+                await pilot.pause()
+                try:
+                    screen.query_one("#preview-loading")
+                except NoMatches:
+                    break
+            else:
+                pytest.fail("preview loading placeholder never replaced")
+            # the rendered markdown replaced the placeholder in the scroll
+            assert screen.query_one("#preview-scroll").children
+            await pilot.press("escape")
+            assert not isinstance(app.screen, PreviewScreen)
+
     asyncio.run(scenario())
 
 
-# --------------------------------------------------------------------------- #
-# DOI drop-in creation (FEAT-013 / CF1-015-T04)
-# --------------------------------------------------------------------------- #
+def _fake_spec(tmp_path: Path) -> ExporterSpec:
+    return ExporterSpec(
+        key="fake-exporter", package="rdmo_fake_exporter",
+        path=tmp_path / "fake-exporter", plugin_key="fake",
+        label="Fake", plugin_class="rdmo_fake_exporter.rdmo.Export",
+        url_prefix="fake")
+
+
+def test_exporters_screen_remove_runs_in_thread_and_notifies(
+        monkeypatch, tmp_path) -> None:
+    """Confirmed removal runs via asyncio.to_thread, then refreshes."""
+    spec = _fake_spec(tmp_path)
+    removed: list[str] = []
+    monkeypatch.setattr(exporters, "discover_exporters", lambda root=None: [spec])
+    monkeypatch.setattr(exporters, "is_installed", lambda s, app: False)
+    monkeypatch.setattr(
+        exporters, "remove_exporter",
+        lambda s, app: (removed.append(s.key), f"Removed {s.key}")[1])
+
+    app = _make_app()
+
+    async def scenario() -> None:
+        async with app.run_test() as pilot:
+            screen = ExportersScreen(rdmo_app=tmp_path / "rdmo-app",
+                                     dry_run=False)
+            await app.push_screen(screen)
+            await pilot.pause()
+            await pilot.press("r")
+            assert isinstance(app.screen, ConfirmScreen)
+            await pilot.press("y")
+            for _ in range(100):
+                await pilot.pause()
+                if removed:
+                    break
+            assert removed == ["fake-exporter"], "remove never ran"
+            assert screen._busy is False
+            table = screen.query_one("#exporters-table", DataTable)
+            assert table.row_count == 1
+
+    asyncio.run(scenario())
+
+
+def test_exporters_screen_remove_failure_notifies_error(
+        monkeypatch, tmp_path) -> None:
+    """A failing removal surfaces a loud error notification, no crash."""
+    spec = _fake_spec(tmp_path)
+
+    def boom(s, app):
+        raise RuntimeError("uv exploded")
+
+    monkeypatch.setattr(exporters, "discover_exporters", lambda root=None: [spec])
+    monkeypatch.setattr(exporters, "is_installed", lambda s, app: False)
+    monkeypatch.setattr(exporters, "remove_exporter", boom)
+
+    app = _make_app()
+    seen: list[str] = []
+    app.notify = lambda message, **kw: seen.append(
+        f"{kw.get('severity', 'information')}: {message}")
+
+    async def scenario() -> None:
+        async with app.run_test() as pilot:
+            screen = ExportersScreen(rdmo_app=tmp_path / "rdmo-app",
+                                     dry_run=False)
+            await app.push_screen(screen)
+            await pilot.pause()
+            await pilot.press("r")
+            await pilot.press("y")
+            for _ in range(100):
+                await pilot.pause()
+                if any(s.startswith("error") for s in seen):
+                    break
+            assert any("Remove failed: uv exploded" in s for s in seen)
+            assert screen._busy is False
+
+    asyncio.run(scenario())
 class CreationFakeConn(FakeRdmoConnection):
     """FakeRdmoConnection that serves a creation ``RESULT`` for the write
     payload (sentinel ``payload_json``) and the canned stdout otherwise."""

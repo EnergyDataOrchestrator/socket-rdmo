@@ -135,20 +135,40 @@ class PreviewScreen(Screen):
         yield Footer()
 
     def on_mount(self) -> None:
+        # preview_variant walks every catalog/page/question of the XML — done
+        # off the UI thread so big variants cannot freeze the app.
         scroll = self.query_one("#preview-scroll", VerticalScroll)
-        lines = [f"# {self.variant.label}\n"]
-        lines.append(f"_{self.variant.description}_\n")
-        for cat in preview.preview_variant(self.variant.xml_dir, self.variant.catalog_uris):
-            lines.append(f"## Catalog: {cat['title']}\n")
-            for s in cat["sections"]:
-                lines.append(f"### Section: {s['title']}\n")
-                for p in s["pages"]:
-                    lines.append(f"**Page: {p['title']}**  \n\n")
-                    for q in p.get("questions", []):
-                        lines.append(_question_md(q))
-                    for qs in p.get("questionsets", []):
-                        _questionset_md(lines, qs, level=1)
-        scroll.mount(Markdown("".join(lines)))
+        scroll.mount(Static("Building preview …", id="preview-loading"))
+        self.run_worker(self._load_preview(), exclusive=True)
+
+    async def _load_preview(self) -> None:
+        catalogs = await asyncio.to_thread(
+            preview.preview_variant, self.variant.xml_dir,
+            self.variant.catalog_uris)
+        scroll = self.query_one("#preview-scroll", VerticalScroll)
+        try:
+            scroll.query_one("#preview-loading", Static).remove()
+        except NoMatches:
+            pass  # already replaced (e.g. rapid remount)
+        scroll.mount(Markdown("".join(_preview_markdown(self.variant, catalogs))))
+
+
+def _preview_markdown(variant: QuestionaryVariant,
+                      catalogs: list[dict]) -> list[str]:
+    """Pure markdown rendering of ``preview.preview_variant``'s output."""
+    lines = [f"# {variant.label}\n"]
+    lines.append(f"_{variant.description}_\n")
+    for cat in catalogs:
+        lines.append(f"## Catalog: {cat['title']}\n")
+        for s in cat["sections"]:
+            lines.append(f"### Section: {s['title']}\n")
+            for p in s["pages"]:
+                lines.append(f"**Page: {p['title']}**  \n\n")
+                for q in p.get("questions", []):
+                    lines.append(_question_md(q))
+                for qs in p.get("questionsets", []):
+                    _questionset_md(lines, qs, level=1)
+    return lines
 
 
 def _questionset_md(lines: list[str], qs: dict, level: int) -> None:
@@ -213,9 +233,9 @@ class ExportersScreen(Screen):
     """List the detected ``*-exporter`` packages and (de)register them.
 
     Install state is read from the instance's config files — the screen never
-    relies on the running instance's database state.  Install runs the uv
-    editable install + settings/urls wiring in a thread (blocking subprocess);
-    remove asks for confirmation first.
+    relies on the running instance's database state.  Install and remove both
+    run their blocking subprocesses in a thread; remove asks for confirmation
+    first.
     """
 
     BINDINGS = [
@@ -252,7 +272,9 @@ class ExportersScreen(Screen):
         if not table.is_valid_coordinate(coord):
             return None
         row_key = table.coordinate_to_cell_key(coord).row_key
-        return table.get_row(row_key)[1] if row_key is not None else None
+        # column 0 holds the exporter *key* (folder name) — get_exporter looks
+        # specs up by key, not by package import name
+        return table.get_row(row_key)[0] if row_key is not None else None
 
     def refresh_rows(self) -> None:
         table = self.query_one("#exporters-table", DataTable)
@@ -315,15 +337,26 @@ class ExportersScreen(Screen):
         )
 
     def _on_confirm_remove(self, spec, confirmed: bool) -> None:
-        if not confirmed:
+        if not confirmed or self._busy:
             return
+        # remove_exporter shells out (uv uninstall + unwiring) — same off-load
+        # as install so a slow subprocess cannot freeze the UI.
+        self._busy = True
+        self.query_one("#exporters-status", Static).update(
+            f"Removing {spec.key} …")
+        self.run_worker(self._remove_worker(spec), exclusive=True)
+
+    async def _remove_worker(self, spec) -> None:
         try:
-            summary = exporters.remove_exporter(spec, self.rdmo_app)
-        except (RuntimeError, OSError) as exc:
+            summary = await asyncio.to_thread(
+                exporters.remove_exporter, spec, self.rdmo_app)
+        except Exception as exc:  # noqa: BLE001 — surface any failure in the UI
             self.notify(f"Remove failed: {exc}", severity="error")
-            return
-        self.notify(summary, title=f"Removed {spec.key}", severity="warning")
-        self.refresh_rows()
+        else:
+            self.notify(summary, title=f"Removed {spec.key}", severity="warning")
+        finally:
+            self._busy = False
+            self.refresh_rows()
 
 
 # --------------------------------------------------------------------------- #
