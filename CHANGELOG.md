@@ -3,6 +3,15 @@
 All notable changes to `socket-rdmo` are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/); versioning: SemVer.
 
+## [Unreleased]
+
+### Added
+- `announce_verification` in `rdmo_questionary.roundtrip_crate`: folds a verified crate's `parity.json` into a `TransformationVerified` event and publishes it on the bus (best-effort, never raises) — the DDD-audit gap where the event was declared but never published.
+- `crate-verify` publishes the announcement after writing `verification.json`; opt-in via the `KAFKA_BOOTSTRAP_SERVERS` environment variable.
+
+### Tests
+- Transformation-board coverage for the verification announcements (event folding, opt-in gating, failure tolerance).
+
 ## [0.4.3] - 2026-12-04
 
 DDD refactoring merge (`refactor/ddd` → `main`, Phases 0–3) + Phase 1 language alignment.
