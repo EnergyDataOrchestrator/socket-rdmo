@@ -52,12 +52,19 @@ from textual.widgets import (
     Static,
     TextArea,
 )
+from rich.text import Text
 
 from . import exporters, orm_ops, preview
 from .creation import create_project
 from .doi_plan import DEFAULT_DOI
 from .dropin import DropinResult, run_feasibility
+from .mapping_inspector import (
+    MappingInspectorError,
+    MappingStep,
+    inspect_spec,
+)
 from .pattern_catalogue import (
+    CATEGORIES,
     PatternCatalogueError,
     PatternSpec,
     by_category,
@@ -376,6 +383,7 @@ class TransformsScreen(Screen):
         Binding("g", "generate", "Generate draft"),
         Binding("e", "edit", "Edit spec"),
         Binding("p", "patterns", "Pattern catalogue"),
+        Binding("i", "inspect", "Inspect patterns"),
     ]
 
     def __init__(self, result: DiscoveryResult, roots: list[Path],
@@ -441,6 +449,23 @@ class TransformsScreen(Screen):
                         severity="warning")
             return
         self.app.push_screen(TransformEditScreen(path))
+
+    def action_inspect(self) -> None:
+        """Open the mapping inspector for the highlighted spec
+        (CF3-001-T03-S01): its steps, pattern provenance and — loudly — the
+        untagged ones."""
+        path = self._selected_spec_path()
+        if path is None:
+            self.notify("Nothing highlighted — move the cursor over a spec.",
+                        severity="warning")
+            return
+        try:
+            steps = inspect_spec(path.read_text(encoding="utf-8"))
+            patterns = load_catalogue()
+        except (OSError, MappingInspectorError, PatternCatalogueError) as exc:
+            self.notify(f"Spec cannot be inspected: {exc}", severity="error")
+            return
+        self.app.push_screen(InspectorScreen(path, steps, patterns))
 
     def action_patterns(self) -> None:
         """Open the Pattern Catalogue picker (CF3-001-T01-S02); the chosen
@@ -1386,6 +1411,124 @@ class PatternInterviewScreen(Screen):
             return
         status.update(f"[b green]{result.render()}[/b green]")
         self.dismiss(result)
+
+    def action_dismiss_screen(self) -> None:
+        self.dismiss(None)
+
+
+class InspectorScreen(Screen):
+    """Review-by-pattern view of one spec's mapping steps (CF3-001-T03-S01).
+
+    Lists every class/slot derivation with its pattern provenance; filters by
+    catalogue category (1–4), untagged-only (u) or all (a). Untagged steps
+    are surfaced loudly — no silent legacy drift (CF2-012 rule).
+    """
+
+    BINDINGS = [
+        Binding("escape", "dismiss_screen", "Back"),
+        Binding("1", "category_one", "Entity/Class"),
+        Binding("2", "category_two", "Property"),
+        Binding("3", "category_three", "Guard"),
+        Binding("4", "category_four", "Structural"),
+        Binding("u", "untagged", "Untagged only"),
+        Binding("a", "all", "All steps"),
+    ]
+
+    def __init__(self, spec_path: Path, steps: list[MappingStep],
+                 patterns: list[PatternSpec], **kwargs):
+        super().__init__(**kwargs)
+        self.spec_path = spec_path
+        self.steps = steps
+        self._patterns = {p.identifier: p for p in patterns}
+        self._category: str | None = None
+        self._untagged_only = False
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        yield Container(
+            Label(id="inspector-status"),
+            DataTable(id="inspector-table", zebra_stripes=True),
+            id="inspector-body",
+        )
+        yield Footer()
+
+    def on_mount(self) -> None:
+        table = self.query_one("#inspector-table", DataTable)
+        table.add_columns("Kind", "Step", "Pattern", "Category", "Source")
+        self._refresh()
+
+    def _visible(self) -> list[MappingStep]:
+        return [
+            s for s in self.steps
+            if (self._category is None
+                or self._pattern_category(s) == self._category)
+            and (not self._untagged_only or s.pattern is None)
+        ]
+
+    def _pattern_category(self, step: MappingStep) -> str | None:
+        pattern = self._patterns.get(step.pattern) if step.pattern else None
+        return pattern.category if pattern else None
+
+    def _refresh(self) -> None:
+        table = self.query_one("#inspector-table", DataTable)
+        table.clear()
+        visible = self._visible()
+        for step in visible:
+            if step.pattern:
+                pattern_cell = Text(step.pattern)
+            else:
+                pattern_cell = Text("UNTAGGED", style="bold red")
+            table.add_row(
+                step.kind,
+                step.path,
+                pattern_cell,
+                self._pattern_category(step) or "—",
+                step.source or "—",
+                key=step.path,
+            )
+        self._update_status(visible)
+
+    def _update_status(self, visible: list[MappingStep]) -> None:
+        untagged = [s for s in self.steps if s.pattern is None]
+        status = self.query_one("#inspector-status", Label)
+        filter_note = f"filter: {self._category}" if self._category \
+            else "filter: all categories"
+        if self._untagged_only:
+            filter_note += " · untagged only"
+        loud = (f"[b red]{len(untagged)} UNTAGGED step(s) — legacy drift: "
+                f"walk and tag them[/b red]" if untagged
+                else "[green]all steps carry a pattern tag[/green]")
+        status.update(
+            f"[b]{self.spec_path.name}[/b] — {len(visible)}/{len(self.steps)} "
+            f"steps shown · {loud}\n{filter_note} · 1–4 category · u untagged "
+            "· a all · escape back")
+
+    # -- filters ----------------------------------------------------------
+    def action_category_one(self) -> None:
+        self._set_category(CATEGORIES[0])
+
+    def action_category_two(self) -> None:
+        self._set_category(CATEGORIES[1])
+
+    def action_category_three(self) -> None:
+        self._set_category(CATEGORIES[2])
+
+    def action_category_four(self) -> None:
+        self._set_category(CATEGORIES[3])
+
+    def _set_category(self, category: str) -> None:
+        self._category = None if self._category == category else category
+        self._untagged_only = False
+        self._refresh()
+
+    def action_untagged(self) -> None:
+        self._untagged_only = not self._untagged_only
+        self._refresh()
+
+    def action_all(self) -> None:
+        self._category = None
+        self._untagged_only = False
+        self._refresh()
 
     def action_dismiss_screen(self) -> None:
         self.dismiss(None)
