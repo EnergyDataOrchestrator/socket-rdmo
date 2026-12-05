@@ -64,11 +64,16 @@ from .pattern_catalogue import (
     load_catalogue,
 )
 from .pattern_interview import (
+    CLASS_FIELD_SIDE,
     PatternInterviewError,
+    SchemaIndex,
     SpecFragment,
     apply_pattern,
+    class_options,
     derive_defaults,
+    derived_classes,
     emit_fragment,
+    index_schema,
     interview_for,
     validate_answers,
 )
@@ -1096,6 +1101,27 @@ class PatternInterviewScreen(Screen):
         self.interview = interview_for(pattern.identifier)
         self.source_schema, self.target_schema = self._spec_schemas()
         self.fragment: SpecFragment | None = None
+        try:
+            self.derived: dict[str, str | None] = derived_classes(
+                self.spec_path.read_text(encoding="utf-8"))
+        except (OSError, PatternInterviewError, ValueError):
+            self.derived = {}
+        self._indexes: dict[str, "SchemaIndex | None"] = {}
+
+    def _index(self, side: str) -> "SchemaIndex | None":
+        """The schema index for one side (cached; unreadable -> None —
+        the class lists degrade to a loud placeholder)."""
+        if side not in self._indexes:
+            path = self.source_schema if side == "source" \
+                else self.target_schema
+            index: SchemaIndex | None = None
+            if path is not None:
+                try:
+                    index = index_schema(path)
+                except (OSError, ValueError):
+                    index = None
+            self._indexes[side] = index
+        return self._indexes[side]
 
     def _spec_schemas(self) -> tuple["Path | None", "Path | None"]:
         """Resolve the spec's source/target schema files (for in-place
@@ -1132,7 +1158,11 @@ class PatternInterviewScreen(Screen):
                             + (" [red]*[/red]" if field_.required else "")
                             + (f" — [dim]{field_.hint}[/dim]"
                                if field_.hint else ""))
-                if field_.kind == "text":
+                if field_.key in CLASS_FIELD_SIDE:
+                    # class names are SELECTED from the schema, not typed
+                    yield OptionList(*self._class_options(field_.key),
+                                     id=f"field-{field_.key}")
+                elif field_.kind == "text":
                     yield Input(placeholder=field_.hint or field_.label,
                                 id=f"field-{field_.key}")
                 else:
@@ -1154,6 +1184,30 @@ class PatternInterviewScreen(Screen):
     def on_mount(self) -> None:
         self.query_one("#preview-panel", Vertical).display = False
         self._prefill_defaults()
+        self._initial_preselect()
+
+    def _class_options(self, key: str) -> list[Option]:
+        """Selectable options for a class-name field (with the available
+        information in the labels; loud placeholders when nothing can be
+        resolved)."""
+        side = CLASS_FIELD_SIDE[key]
+        class_level = self.interview.class_level
+        if side == "target" and not class_level:
+            # a slot fragment lands INSIDE an existing derivation: only
+            # the spec's derived classes are legitimate targets
+            if self.derived:
+                return [Option(f"{name}  (populated_from: {populated or '?'})",
+                               id=name)
+                        for name, populated in sorted(self.derived.items())]
+            return [Option("(no class_derivations in the spec — apply a "
+                           "class-level pattern first)", disabled=True)]
+        index = self._index(side)
+        if index is None or not index.classes:
+            which = "source" if side == "source" else "target"
+            return [Option(f"(no {which} schema resolvable — check the "
+                           "spec's schema paths)", disabled=True)]
+        return [Option(label, id=name) for name, label in class_options(
+            index, side=side, derived=self.derived, class_level=class_level)]
 
     def _prefill_defaults(self) -> None:
         """default-injection: prefill the defaults table from the TARGET
@@ -1167,7 +1221,7 @@ class PatternInterviewScreen(Screen):
             return
         try:
             defaults = derive_defaults(self.target_schema,
-                                       self._answer("target_class"))
+                                       self._class_answer("target_class"))
         except (ValueError, OSError):
             return
         if defaults:
@@ -1180,14 +1234,71 @@ class PatternInterviewScreen(Screen):
     def _table_answer(self, key: str) -> str:
         return self.query_one(f"#field-{key}", TextArea).text
 
+    def _class_answer(self, key: str) -> str:
+        """The highlighted class of a selection list (empty = nothing)."""
+        widget = self.query_one(f"#field-{key}", OptionList)
+        if widget.highlighted is None:
+            return ""
+        option = widget.get_option_at_index(widget.highlighted)
+        return str(option.id) if option.id else ""
+
     def _collect(self) -> dict[str, str]:
         answers: dict[str, str] = {}
         for field_ in self.interview.fields:
-            if field_.kind == "text":
+            if field_.key in CLASS_FIELD_SIDE:
+                answers[field_.key] = self._class_answer(field_.key)
+            elif field_.kind == "text":
                 answers[field_.key] = self._answer(field_.key)
             else:
                 answers[field_.key] = self._table_answer(field_.key)
         return answers
+
+    # --- class preselection -------------------------------------------
+
+    def _initial_preselect(self) -> None:
+        """Preselect on mount: when the spec derives exactly ONE source
+        class, highlight it in the source list and preselect its derived
+        target — the steward sees the existing transformation at a glance."""
+        source_field = "source_class"
+        if source_field not in CLASS_FIELD_SIDE \
+                or not any(f.key == source_field
+                           for f in self.interview.fields):
+            return
+        populated = {p for p in self.derived.values() if p}
+        if len(populated) != 1:
+            return
+        try:
+            source_list = self.query_one("#field-source_class", OptionList)
+        except NoMatches:
+            return
+        source = next(iter(populated))
+        for i in range(source_list.option_count):
+            if str(source_list.get_option_at_index(i).id or "") == source:
+                source_list.highlighted = i
+                break
+        self._preselect_target()
+
+    def _preselect_target(self) -> None:
+        """If the spec already derives the chosen source class, preselect
+        its target (marked 'already derived') in the target list."""
+        try:
+            widget = self.query_one("#field-target_class", OptionList)
+        except NoMatches:
+            return
+        source = self._class_answer("source_class")
+        if not source:
+            return
+        for i in range(widget.option_count):
+            option_id = str(widget.get_option_at_index(i).id or "")
+            if option_id and self.derived.get(option_id) == source:
+                widget.highlighted = i
+                return
+        widget.highlighted = None  # no match — no stale preselect
+
+    def on_option_list_option_highlighted(
+            self, event: OptionList.OptionHighlighted) -> None:
+        if event.option_list.id == "field-source_class":
+            self._preselect_target()
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "apply-btn":

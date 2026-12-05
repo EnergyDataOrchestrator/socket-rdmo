@@ -23,6 +23,7 @@ Loud, never silent (CF2-012 rule):
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -367,6 +368,8 @@ class SchemaIndex:
     slots: set[str] = field(default_factory=set)
     #: class -> its MANDATORY slots (``required: true`` / minCount ≥ 1)
     mandatory: dict[str, set[str]] = field(default_factory=dict)
+    #: class -> number of declared slots/attributes (selection-list info)
+    slot_counts: dict[str, int] = field(default_factory=dict)
 
 
 def index_schema(schema_path: Path) -> SchemaIndex:
@@ -400,6 +403,9 @@ def index_schema(schema_path: Path) -> SchemaIndex:
             index.slots.add(str(usage_name))
             if isinstance(usage_spec, dict) and usage_spec.get("required"):
                 mandatory.add(str(usage_name))
+        index.slot_counts[str(class_name)] = (
+            len(attributes) + len(spec.get("slots") or [])
+            + len(spec.get("slot_usage") or {}))
         if mandatory:
             index.mandatory[str(class_name)] = mandatory
     return index
@@ -420,6 +426,69 @@ def derive_defaults(schema_path: Path, class_name: str) -> dict[str, str]:
     """
     return {slot: "TODO: schema-mandated default"
             for slot in mandatory_slots(schema_path, class_name)}
+
+
+# ----------------------------------------------------------------------
+# class selection (selectable lists instead of typing names)
+# ----------------------------------------------------------------------
+
+#: which schema side a class-name field selects from
+CLASS_FIELD_SIDE: dict[str, str] = {
+    "source_class": "source",
+    "target_class": "target",
+    "node_class": "target",
+    "association_class": "target",
+}
+
+
+def derived_classes(spec_text: str) -> dict[str, str | None]:
+    """The spec's class_derivations: class name -> ``populated_from``
+    (None when unset). Loud on a non-mapping spec; an empty/absent
+    class_derivations block is simply no derivations."""
+    import yaml
+
+    data = yaml.safe_load(spec_text)
+    if not isinstance(data, dict):
+        raise PatternInterviewError("spec must be a YAML mapping")
+    derivations = data.get("class_derivations")
+    if not isinstance(derivations, dict):
+        return {}
+    derived: dict[str, str | None] = {}
+    for name, spec in derivations.items():
+        populated = spec.get("populated_from") \
+            if isinstance(spec, dict) else None
+        derived[str(name)] = str(populated) if populated else None
+    return derived
+
+
+def class_options(index: SchemaIndex, *, side: str,
+                  derived: Mapping[str, str | None],
+                  class_level: bool) -> list[tuple[str, str]]:
+    """The selectable class options ``(id, label)`` for one schema side,
+    with the available information in the label:
+
+    * class-level targets: every class of the TARGET schema (slot/mandatory
+      counts), already-derived ones marked — selecting them is loud at
+      apply time ("edit the existing derivation instead");
+    * slot-level targets: the spec's DERIVED classes only (a slot fragment
+      lands inside an existing derivation), labelled with their
+      ``populated_from``;
+    * source side: every class of the SOURCE schema.
+    """
+    if side == "target" and not class_level:
+        return [(name, f"{name}  (populated_from: {populated or '?'})")
+                for name, populated in sorted(derived.items())]
+    options: list[tuple[str, str]] = []
+    for name in sorted(index.classes):
+        count = index.slot_counts.get(name, 0)
+        mandatory = len(index.mandatory.get(name, set()))
+        label = f"{name} — {count} slot{'s' if count != 1 else ''}"
+        if mandatory:
+            label += f", {mandatory} mandatory"
+        if side == "target" and name in derived:
+            label += " — already derived"
+        options.append((name, label))
+    return options
 
 
 # ----------------------------------------------------------------------

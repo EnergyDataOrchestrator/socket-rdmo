@@ -10,11 +10,14 @@ import pytest
 
 from rdmo_questionary.pattern_catalogue import load_catalogue
 from rdmo_questionary.pattern_interview import (
+    CLASS_FIELD_SIDE,
     DEFAULTS_PATTERN,
     LOOKUP_PATTERN,
     PatternInterviewError,
     apply_pattern,
+    class_options,
     derive_defaults,
+    derived_classes,
     emit_fragment,
     index_schema,
     insert_fragment,
@@ -157,6 +160,55 @@ def test_derive_defaults_from_mandatory_slots(schema_tree) -> None:
     assert derive_defaults(target, "Project") == {}
     index = index_schema(target)
     assert "Dmp" in index.classes and "dmp_id" in index.slots
+
+
+# ----------------------------------------------------------------------
+# class selection helpers (selectable lists, preselection)
+# ----------------------------------------------------------------------
+
+def test_derived_classes_parses_spec() -> None:
+    assert derived_classes(SPEC) == {"Dmp": "Answer"}
+    assert derived_classes("id: x\nclass_derivations: {}\n") == {}
+    with pytest.raises(PatternInterviewError, match="YAML mapping"):
+        derived_classes("- just\n- a list\n")
+
+
+def test_class_options_carry_information_and_already_derived_marker(
+        schema_tree) -> None:
+    _, target = schema_tree
+    index = index_schema(target)
+    derived = {"Dmp": "Answer"}
+
+    # class-level targets: both schema classes, Dmp marked, info in labels
+    options = dict(class_options(index, side="target", derived=derived,
+                                 class_level=True))
+    assert set(options) == {"Dmp", "Project"}
+    assert "already derived" in options["Dmp"]
+    assert "2 slots, 1 mandatory" in options["Dmp"]
+    assert "already derived" not in options["Project"]
+
+    # slot-level targets: ONLY the derived classes, with populated_from
+    options = dict(class_options(index, side="target", derived=derived,
+                                 class_level=False))
+    assert options == {"Dmp": "Dmp  (populated_from: Answer)"}
+
+    # source side: every source-schema class
+    source, _ = schema_tree
+    source_index = index_schema(source)
+    source_options = class_options(source_index, side="source",
+                                   derived=derived, class_level=True)
+    assert {name for name, _ in source_options} == {"Answer", "Response"}
+
+
+def test_class_field_sides_cover_all_class_name_fields() -> None:
+    for identifier in (interview_for(i).identifier
+                       for i in [p.identifier for p in load_catalogue()]):
+        interview = interview_for(identifier)
+        for field_ in interview.fields:
+            if field_.key.endswith("_class") and field_.key != \
+                    "source_classes":
+                assert field_.key in CLASS_FIELD_SIDE, \
+                    f"{identifier}: {field_.key} missing from CLASS_FIELD_SIDE"
 
 
 # ----------------------------------------------------------------------
