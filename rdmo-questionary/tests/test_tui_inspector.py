@@ -145,3 +145,108 @@ def test_transforms_inspect_binding_opens_inspector() -> None:
             assert not isinstance(app.screen, InspectorScreen)
 
     asyncio.run(scenario())
+
+
+# --------------------------------------------------------------------------- #
+# CF3-001-T03-S02 — re-edit via pre-filled interview; legacy tagging
+# --------------------------------------------------------------------------- #
+def _spec_file(tmp_path):
+    """A spec file with one tagged class (with a tagged slot) and one
+    untagged legacy class — the inspector's working material."""
+    spec = (
+        "id: t\nsource_schema: s.yaml\ntarget_schema: t.yaml\n"
+        "class_derivations:\n"
+        "  # pattern:literal-to-node-promotion\n"
+        "  Node:\n"
+        "    populated_from: Source\n"
+        "    slot_derivations:\n"
+        "      # pattern:default-injection\n"
+        "      label:\n"
+        "        expr: name\n"
+        "  Other:\n"
+        "    populated_from: Source2\n"
+        "    slot_derivations:\n"
+        "      title:\n"
+        "        expr: name\n")
+    (tmp_path / "s.yaml").write_text(
+        "id: s\nname: s\nprefixes: {}\nclasses:\n  Source: {}\n"
+        "  Source2: {}\nslots:\n  name: {}\n", encoding="utf-8")
+    (tmp_path / "t.yaml").write_text(
+        "id: t\nname: t\nprefixes: {}\nclasses:\n  Node: {}\n"
+        "  Other: {}\nslots:\n  label: {}\n  title: {}\n", encoding="utf-8")
+    path = tmp_path / "map.linkml-map.yaml"
+    path.write_text(spec, encoding="utf-8")
+    return path
+
+
+def _inspector_for(spec_path: Path) -> InspectorScreen:
+    steps = inspect_spec(spec_path.read_text(encoding="utf-8"))
+    return InspectorScreen(spec_path, steps, load_catalogue())
+
+
+def test_reedit_opens_interview_prefilled_from_step(tmp_path) -> None:
+    """Enter on an untagged slot step: picker first, then the interview
+    pre-filled with the recorded inputs (target/slot/source)."""
+    spec_path = _spec_file(tmp_path)
+    screen = _inspector_for(spec_path)
+
+    async def scenario() -> None:
+        async with screen_app(screen) as (app, pilot):
+            steps = [s.path for s in screen.steps]
+            assert steps == ["Node", "Node.label", "Other", "Other.title"]
+            # move to row 3 (Other.title, untagged) and re-edit
+            table = screen.query_one("#inspector-table", DataTable)
+            table.action_cursor_down()
+            table.action_cursor_down()
+            table.action_cursor_down()
+            await pilot.press("r")
+            from rdmo_questionary.tui import PatternPickerScreen
+            await pilot.pause()
+            picker = app.screen
+            assert isinstance(picker, PatternPickerScreen)
+            # navigate to direct-property-mapping (slot-level): the disabled
+            # category headers are skipped by the highlight movement
+            for _ in range(4):
+                await pilot.press("down")
+            await pilot.press("enter")
+            await pilot.pause()
+            from rdmo_questionary.tui import PatternInterviewScreen
+            interview = app.screen
+            assert isinstance(interview, PatternInterviewScreen)
+            assert interview.existing_step is not None
+            assert interview.existing_step.path == "Other.title"
+            # pre-filled from the recorded inputs
+            assert interview._class_answer("target_class") == "Other"
+            assert interview._answer("target_slot") == "title"
+            assert interview._answer("source_slot") == "name"
+
+    asyncio.run(scenario())
+
+
+def test_tag_only_assigns_pattern_to_legacy_step(tmp_path) -> None:
+    spec_path = _spec_file(tmp_path)
+    screen = _inspector_for(spec_path)
+
+    async def scenario() -> None:
+        async with screen_app(screen) as (app, pilot):
+            # highlight the untagged legacy class (row 2: Other), press t
+            table = screen.query_one("#inspector-table", DataTable)
+            table.action_cursor_down()
+            table.action_cursor_down()
+            await pilot.press("t")
+            await pilot.pause()
+            from rdmo_questionary.tui import PatternPickerScreen
+            picker = app.screen
+            assert isinstance(picker, PatternPickerScreen)
+            # choose direct-class-mapping (first option)
+            await pilot.press("enter")
+            for _ in range(50):
+                await pilot.pause()
+            # the write landed and the inspector re-parsed
+            steps = inspect_spec(spec_path.read_text(encoding="utf-8"))
+            other = next(s for s in steps if s.path == "Other")
+            assert other.pattern == "direct-class-mapping"
+            # only the legacy slot remains untagged
+            assert "1 UNTAGGED" in _status(screen)
+
+    asyncio.run(scenario())

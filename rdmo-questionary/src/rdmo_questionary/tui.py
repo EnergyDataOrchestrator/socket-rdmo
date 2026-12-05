@@ -62,6 +62,7 @@ from .mapping_inspector import (
     MappingInspectorError,
     MappingStep,
     inspect_spec,
+    prefill_answers,
 )
 from .pattern_catalogue import (
     CATEGORIES,
@@ -76,12 +77,14 @@ from .pattern_interview import (
     SchemaIndex,
     SpecFragment,
     apply_pattern,
+    apply_pattern_replace,
     class_options,
     derive_defaults,
     derived_classes,
     emit_fragment,
     index_schema,
     interview_for,
+    tag_step_validated,
     validate_answers,
 )
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
@@ -1152,10 +1155,15 @@ class PatternInterviewScreen(Screen):
 
     BINDINGS = [Binding("escape", "dismiss_screen", "Cancel")]
 
-    def __init__(self, pattern: "PatternSpec", spec_path: Path, **kwargs):
+    def __init__(self, pattern: "PatternSpec", spec_path: Path,
+                 prefill: "dict[str, str] | None" = None,
+                 existing_step: "MappingStep | None" = None, **kwargs):
         super().__init__(**kwargs)
         self.pattern = pattern
         self.spec_path = Path(spec_path)
+        #: review-by-pattern (CF3-001-T03-S02): re-editing an existing step
+        self.prefill: dict[str, str] = prefill or {}
+        self.existing_step = existing_step
         self.interview = interview_for(pattern.identifier)
         self.source_schema, self.target_schema = self._spec_schemas()
         self.fragment: SpecFragment | None = None
@@ -1207,8 +1215,9 @@ class PatternInterviewScreen(Screen):
         yield Header(show_clock=True)
         with Vertical(id="interview-body"):
             yield Label(
-                f"[b]Apply pattern[/b] — {self.pattern.identifier} "
-                f"({self.pattern.category})\n"
+                f"[b]{'Re-edit step ' + self.existing_step.path + ' — '
+                  if self.existing_step else 'Apply pattern — '}"
+                f"{self.pattern.identifier} ({self.pattern.category})\n"
                 f"    [dim]{self.interview.prompt}[/dim]\n"
                 f"    [dim]into {self.spec_path}[/dim]")
             for field_ in self.interview.fields:
@@ -1241,8 +1250,38 @@ class PatternInterviewScreen(Screen):
 
     def on_mount(self) -> None:
         self.query_one("#preview-panel", Vertical).display = False
+        self._apply_prefill()
         self._prefill_defaults()
-        self._initial_preselect()
+        if not self.prefill:
+            # first authoring: preselect from the spec (re-edit mode keeps
+            # the step's own recorded values — no auto-preselect on top)
+            self._initial_preselect()
+
+    def _apply_prefill(self) -> None:
+        """Pre-fill the interview from the re-edited step's recorded inputs
+        (CF3-001-T03-S02): the steward confirms instead of re-typing."""
+        if not self.prefill:
+            return
+        for field_ in self.interview.fields:
+            value = self.prefill.get(field_.key)
+            if not value:
+                continue
+            if field_.key in CLASS_FIELD_SIDE:
+                self._highlight_class(field_.key, value)
+            elif field_.kind == "text":
+                self.query_one(f"#field-{field_.key}", Input).value = value
+            else:
+                self.query_one(f"#field-{field_.key}", TextArea).text = value
+
+    def _highlight_class(self, key: str, name: str) -> None:
+        try:
+            widget = self.query_one(f"#field-{key}", OptionList)
+        except NoMatches:
+            return
+        for i in range(widget.option_count):
+            if str(widget.get_option_at_index(i).id or "") == name:
+                widget.highlighted = i
+                return
 
     def _class_options(self, key: str) -> list[Option]:
         """Selectable options for a class-name field (with the available
@@ -1402,10 +1441,17 @@ class PatternInterviewScreen(Screen):
             return
         answers = self._collect()
         try:
-            result = apply_pattern(
-                self.spec_path, self.pattern.identifier, answers,
-                source_schema=self.source_schema,
-                target_schema=self.target_schema)
+            if self.existing_step is not None:
+                result = apply_pattern_replace(
+                    self.spec_path, self.existing_step,
+                    self.pattern.identifier, answers,
+                    source_schema=self.source_schema,
+                    target_schema=self.target_schema)
+            else:
+                result = apply_pattern(
+                    self.spec_path, self.pattern.identifier, answers,
+                    source_schema=self.source_schema,
+                    target_schema=self.target_schema)
         except PatternInterviewError as exc:
             status.update(f"[b red]{exc}[/b red]")
             return
@@ -1432,6 +1478,8 @@ class InspectorScreen(Screen):
         Binding("4", "category_four", "Structural"),
         Binding("u", "untagged", "Untagged only"),
         Binding("a", "all", "All steps"),
+        Binding("r", "reedit", "Re-edit step"),
+        Binding("t", "tag", "Tag pattern"),
     ]
 
     def __init__(self, spec_path: Path, steps: list[MappingStep],
@@ -1532,6 +1580,135 @@ class InspectorScreen(Screen):
 
     def action_dismiss_screen(self) -> None:
         self.dismiss(None)
+
+    # -- review-by-pattern (CF3-001-T03-S02) ------------------------------
+    def _highlighted_step(self) -> MappingStep | None:
+        table = self.query_one("#inspector-table", DataTable)
+        coord = table.cursor_coordinate
+        if not table.is_valid_coordinate(coord):
+            return None
+        row_key = table.coordinate_to_cell_key(coord).row_key
+        if row_key is None or row_key.value is None:
+            return None
+        path = str(row_key.value)
+        return next((s for s in self.steps if s.path == path), None)
+
+    def _reload(self) -> None:
+        """Re-parse the spec after a write (round-trip honesty: the inspector
+        shows what is IN the file, not what was intended)."""
+        try:
+            self.steps = inspect_spec(
+                self.spec_path.read_text(encoding="utf-8"))
+        except (OSError, MappingInspectorError) as exc:
+            self.notify(f"Spec not readable after write: {exc}",
+                        severity="error")
+            return
+        self._refresh()
+
+    def action_reedit(self) -> None:
+        """r: re-open the highlighted step's pattern interview (pre-filled);
+        an untagged step first asks for the pattern. (DataTable owns enter.)"""
+        step = self._highlighted_step()
+        if step is None:
+            self.notify("Nothing highlighted — move the cursor over a step.",
+                        severity="warning")
+            return
+        if step.pattern is None:
+            self._pick_pattern_for(step)
+            return
+        pattern = self._patterns.get(step.pattern)
+        if pattern is None:
+            self.notify(
+                f"step {step.path} is tagged with unknown pattern "
+                f"{step.pattern!r} — not in the catalogue; re-tag it "
+                "(t) with a known identifier", severity="error")
+            return
+        self._open_interview(step, pattern)
+
+    def _pick_pattern_for(self, step: MappingStep) -> None:
+        try:
+            patterns = load_catalogue()
+        except PatternCatalogueError as exc:
+            self.notify(f"Pattern catalogue unusable: {exc}", severity="error")
+            return
+        self.app.push_screen(
+            PatternPickerScreen(patterns),
+            lambda chosen: self._on_pattern_chosen(step, chosen))
+
+    def _on_pattern_chosen(self, step: MappingStep,
+                           chosen: "PatternSpec | None") -> None:
+        if chosen is None:
+            return
+        self._open_interview(step, chosen)
+
+    def _open_interview(self, step: MappingStep,
+                        pattern: "PatternSpec") -> None:
+        interview = interview_for(pattern.identifier)
+        if interview.class_level and step.kind != "class":
+            self.notify(
+                f"{pattern.identifier} is class-level but {step.path} is a "
+                "slot derivation — pick a slot-level pattern",
+                severity="error")
+            return
+        if not interview.class_level and step.kind != "slot":
+            self.notify(
+                f"{pattern.identifier} is slot-level but {step.path} is a "
+                "class derivation — re-edit its slots individually",
+                severity="error")
+            return
+        if step.kind == "class" and step.has_slots:
+            self.notify(
+                f"{step.path} carries slot derivations — re-editing the "
+                "class block here would DROP them; re-edit its slot "
+                "steps individually (or tag it with t)", severity="error")
+            return
+        self.app.push_screen(
+            PatternInterviewScreen(
+                pattern, self.spec_path, prefill=prefill_answers(step),
+                existing_step=step),
+            lambda result: self._on_reedit_done(result))
+
+    def _on_reedit_done(self, result) -> None:
+        if result is None:
+            return
+        self.notify(result.render(), severity="information")
+        self._reload()
+
+    def action_tag(self) -> None:
+        """t: assign a pattern identifier to an UNTAGGED step without touching
+        its semantics — the legacy-spec initial-tagging run."""
+        step = self._highlighted_step()
+        if step is None:
+            self.notify("Nothing highlighted — move the cursor over a step.",
+                        severity="warning")
+            return
+        if step.pattern is not None:
+            self.notify(
+                f"{step.path} is already tagged {step.pattern!r} — re-edit "
+                "it via its pattern interview (enter)", severity="warning")
+            return
+        try:
+            patterns = load_catalogue()
+        except PatternCatalogueError as exc:
+            self.notify(f"Pattern catalogue unusable: {exc}", severity="error")
+            return
+        self.app.push_screen(
+            PatternPickerScreen(patterns),
+            lambda chosen: self._on_tag_chosen(step, chosen))
+
+    def _on_tag_chosen(self, step: MappingStep,
+                       chosen: "PatternSpec | None") -> None:
+        if chosen is None:
+            return
+        try:
+            tag_step_validated(self.spec_path, step, chosen.identifier)
+        except PatternInterviewError as exc:
+            self.notify(f"Tagging failed: {exc}", severity="error")
+            return
+        self.notify(
+            f"{step.path} tagged pattern:{chosen.identifier} "
+            f"({chosen.category})", severity="information")
+        self._reload()
 
 
 class DropinScreen(Screen):

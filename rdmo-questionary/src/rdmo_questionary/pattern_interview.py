@@ -27,6 +27,12 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .mapping_inspector import (
+    MappingInspectorError,
+    MappingStep,
+    replace_step,
+    tag_step,
+)
 from .transform_scaffold import SpecValidation, validate_spec
 
 
@@ -766,3 +772,97 @@ def apply_pattern(spec_path: Path, identifier: str, answers: dict[str, str],
             f"{spec_path}: {validation.render()}")
     return ApplyResult(spec_path=spec_path, fragment=fragment,
                        validation=validation)
+
+
+# ----------------------------------------------------------------------
+# review-by-pattern: replace / tag-only application (CF3-001-T03-S02)
+# ----------------------------------------------------------------------
+
+def apply_pattern_replace(spec_path: Path, step: MappingStep,
+                          identifier: str, answers: dict[str, str],
+                          *, source_schema: Path | None = None,
+                          target_schema: Path | None = None) -> ApplyResult:
+    """Re-apply a catalogue pattern to an EXISTING step (CF3-001-T03-S02).
+
+    Same pipeline as :func:`apply_pattern` — interview answers validated,
+    fragment emitted, written, re-validated loudly, previous content
+    restored on any failure — but the new fragment REPLACES the step's
+    derivation block instead of being appended (the steward is re-editing,
+    not authoring a duplicate).
+    """
+    spec_path = Path(spec_path)
+    interview = interview_for(identifier)
+    if interview.class_level and step.kind != "class":
+        raise PatternInterviewError(
+            f"pattern {identifier} is class-level but {step.path} is a slot "
+            "derivation — re-edit slot steps with a slot-level pattern")
+    if not interview.class_level and step.kind != "slot":
+        raise PatternInterviewError(
+            f"pattern {identifier} is slot-level but {step.path} is a class "
+            "derivation — re-edit class steps with a class-level pattern")
+    errors = validate_answers(interview, answers,
+                              source_schema=source_schema,
+                              target_schema=target_schema)
+    if errors:
+        raise PatternInterviewError(
+            f"interview answers rejected for {identifier}:\n  "
+            + "\n  ".join(errors))
+
+    try:
+        previous = spec_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise PatternInterviewError(
+            f"spec not readable at {spec_path}: {exc}") from exc
+
+    fragment = emit_fragment(interview, answers)
+    try:
+        new_text = replace_step(previous, step, fragment.yaml_block)
+    except MappingInspectorError as exc:
+        raise PatternInterviewError(str(exc)) from exc
+    try:
+        spec_path.write_text(new_text, encoding="utf-8")
+    except OSError as exc:
+        raise PatternInterviewError(
+            f"write failed at {spec_path}: {exc}") from exc
+
+    validation = validate_spec(spec_path)
+    if not validation.ok:
+        spec_path.write_text(previous, encoding="utf-8")
+        raise PatternInterviewError(
+            f"RE-EDIT REJECTED, previous content restored — "
+            f"{spec_path}: {validation.render()}")
+    return ApplyResult(spec_path=spec_path, fragment=fragment,
+                       validation=validation)
+
+
+def tag_step_validated(spec_path: Path, step: MappingStep,
+                       identifier: str) -> SpecValidation:
+    """Assign a pattern identifier to an untagged step in the spec FILE
+    (the legacy-spec initial-tagging run, CF3-001-T03-S02).
+
+    Comment-only change (no semantics), but the write is still validated
+    loudly and the previous content restored on failure — the same rule as
+    every other write path (CF2-012).
+    """
+    spec_path = Path(spec_path)
+    try:
+        previous = spec_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise PatternInterviewError(
+            f"spec not readable at {spec_path}: {exc}") from exc
+    try:
+        new_text = tag_step(previous, step, identifier)
+    except MappingInspectorError as exc:
+        raise PatternInterviewError(str(exc)) from exc
+    try:
+        spec_path.write_text(new_text, encoding="utf-8")
+    except OSError as exc:
+        raise PatternInterviewError(
+            f"write failed at {spec_path}: {exc}") from exc
+    validation = validate_spec(spec_path)
+    if not validation.ok:
+        spec_path.write_text(previous, encoding="utf-8")
+        raise PatternInterviewError(
+            f"TAGGING REJECTED, previous content restored — "
+            f"{spec_path}: {validation.render()}")
+    return validation

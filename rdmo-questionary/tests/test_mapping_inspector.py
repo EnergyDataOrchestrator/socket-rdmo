@@ -102,7 +102,8 @@ def test_inspect_tagged_spec_step_details():
     assert label.kind == "slot"
     assert label.target_class == "Node"
     assert label.slot_name == "label"
-    assert label.source == 'fixed'
+    # quotes are preserved — a quoted literal is not a bare identifier
+    assert label.source == '"fixed"'
 
 
 def test_inspect_spec_without_class_derivations_is_loud():
@@ -112,3 +113,105 @@ def test_inspect_spec_without_class_derivations_is_loud():
 
 def test_inspect_empty_class_derivations_yields_no_steps():
     assert inspect_spec("id: x\nclass_derivations: {}\n") == []
+
+
+# --------------------------------------------------------------------------- #
+# CF3-001-T03-S02 — spans, replace, tag-only, prefill
+# --------------------------------------------------------------------------- #
+from rdmo_questionary.mapping_inspector import (
+    prefill_answers,
+    replace_step,
+    step_span,
+    tag_step,
+)
+
+
+def test_step_span_covers_tag_comment_and_block():
+    spec = TAGGED_SPEC
+    start, end = step_span(spec, "Node.label")
+    block = spec.splitlines()[start:end]
+    assert block[0].strip() == "# pattern:default-injection"
+    assert block[1].strip() == "label:"
+    # the block ends before the next class key
+    assert all(not line.startswith("  Other") for line in block)
+
+
+def test_step_span_unknown_path_is_loud():
+    with pytest.raises(MappingInspectorError, match="Nope"):
+        step_span(TAGGED_SPEC, "Nope")
+
+
+def test_replace_step_swaps_slot_block_and_keeps_rest():
+    steps = inspect_spec(TAGGED_SPEC)
+    label = next(s for s in steps if s.path == "Node.label")
+    new_block = (
+        "      # pattern:default-injection\n"
+        "      label:\n"
+        "        expr: other\n"
+        "        description: >-\n"
+        "          applied via pattern:default-injection (injected)\n")
+    new_spec = replace_step(TAGGED_SPEC, label, new_block)
+    steps2 = inspect_spec(new_spec)
+    label2 = next(s for s in steps2 if s.path == "Node.label")
+    assert label2.source == "other"
+    assert label2.pattern == "default-injection"
+    # the untouched class survives the replacement verbatim
+    other = next(s for s in steps2 if s.path == "Other")
+    assert other.source == "Source2"
+
+
+def test_replace_step_class_block_includes_slots():
+    steps = inspect_spec(TAGGED_SPEC)
+    node = next(s for s in steps if s.path == "Node")
+    assert node.has_slots
+    start, end = step_span(TAGGED_SPEC, "Node")
+    block = TAGGED_SPEC.splitlines()[start:end]
+    assert block[0].strip() == "# pattern:literal-to-node-promotion"
+    assert any("slot_derivations:" in line for line in block)
+
+
+def test_tag_step_assigns_identifier_to_untagged_step():
+    spec = TAGGED_SPEC
+    other = next(s for s in inspect_spec(spec) if s.path == "Other")
+    tagged = tag_step(spec, other, "direct-class-mapping")
+    steps = inspect_spec(tagged)
+    other2 = next(s for s in steps if s.path == "Other")
+    assert other2.pattern == "direct-class-mapping"
+    # semantics untouched: source/description identical
+    assert other2.source == other.source
+    assert other2.description == other.description
+    # slot under the newly tagged class is unchanged and still untagged
+    title = next(s for s in steps if s.path == "Other.title")
+    assert title.pattern is None
+    # the previously tagged class is untouched
+    node = next(s for s in steps if s.path == "Node")
+    assert node.pattern == "literal-to-node-promotion"
+
+
+def test_tag_step_refuses_already_tagged_step():
+    node = next(s for s in inspect_spec(TAGGED_SPEC) if s.path == "Node")
+    with pytest.raises(MappingInspectorError, match="already tagged"):
+        tag_step(TAGGED_SPEC, node, "direct-class-mapping")
+
+
+def test_prefill_answers_from_class_step():
+    steps = inspect_spec(TAGGED_SPEC)
+    node = next(s for s in steps if s.path == "Node")
+    prefill = prefill_answers(node)
+    assert prefill == {"target_class": "Node", "source_class": "Source"}
+
+
+def test_prefill_answers_from_slot_step_with_bare_expr():
+    steps = inspect_spec(TAGGED_SPEC)
+    title = next(s for s in steps if s.path == "Other.title")
+    prefill = prefill_answers(title)
+    assert prefill == {"target_class": "Other", "target_slot": "title",
+                       "source_slot": "name"}
+
+
+def test_prefill_answers_leaves_expressions_to_the_steward():
+    steps = inspect_spec(TAGGED_SPEC)
+    label = next(s for s in steps if s.path == "Node.label")
+    prefill = prefill_answers(label)
+    assert "source_slot" not in prefill  # '"fixed"' is not a bare identifier
+    assert prefill["target_slot"] == "label"
