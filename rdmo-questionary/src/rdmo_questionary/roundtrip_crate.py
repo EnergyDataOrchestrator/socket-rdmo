@@ -667,7 +667,8 @@ def transformation_board(crate_home: Path) -> list[dict]:
     Crates that fail to read (corrupted, modified) are skipped silently here
     — the board is a status overview; :func:`read_crate` is the loud path.
     """
-    from regimo_core.domain import Transformation
+    from regimo_core.domain import (RoundTripRecord, Transformation,
+                                    TransformationInvariantError, VerifyStatus)
 
     board: dict[str, Transformation] = {}
     for crate in discover_crates(crate_home):
@@ -690,9 +691,9 @@ def transformation_board(crate_home: Path) -> list[dict]:
                       or {}).get("spec_file", ""),
         ))
         try:
-            record = dict(recipe)
-            record.setdefault("evidence", {})["parity"] = parity
-            agg.record_roundtrip(record, crate=crate.name)
+            recipe.setdefault("evidence", {})["parity"] = parity
+            record = RoundTripRecord.from_recipe(recipe, crate=crate.name)
+            agg.record_roundtrip(record)
             verified = (crate / "provenance" / "verification.json").is_file()
             if verified:
                 verdict = json.loads(

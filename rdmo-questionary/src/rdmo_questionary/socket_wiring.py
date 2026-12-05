@@ -14,11 +14,13 @@ step once the TUI gains an emit screen.
 
 from __future__ import annotations
 
+from regimo_core.notifications import notification_registry
 from regimo_core.registry import SocketSpec
 from regimo_core.socket import Socket
 
-#: topic carrying the maDMP first payload (CF1-001; declared in the registry)
-DMP_TOPIC = "edo.dmp.v1"
+#: topic carrying the maDMP first payload (CF1-001) — resolved from the
+#: notification registry (the SSOT for *what* is being moved), not hardcoded.
+DMP_TOPIC = notification_registry().kind("dmp").topic
 
 
 def roundtrip_socket() -> Socket:

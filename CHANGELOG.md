@@ -9,6 +9,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/); versioning: SemVer.
 - `announce_verification` in `rdmo_questionary.roundtrip_crate`: folds a verified crate's `parity.json` into a `TransformationVerified` event and publishes it on the bus (best-effort, never raises) — the DDD-audit gap where the event was declared but never published.
 - `crate-verify` publishes the announcement after writing `verification.json`; opt-in via the `KAFKA_BOOTSTRAP_SERVERS` environment variable.
 
+### Changed
+- The transformation board folds crate recipes through the `RoundTripRecord` value object (regimo-core), so the key convention is enforced before a record reaches the `Transformation` aggregate.
+- `socket_wiring.DMP_TOPIC` is resolved from the notification registry (the SSOT for *what* is being moved) instead of being hardcoded.
+
 ### Tests
 - Transformation-board coverage for the verification announcements (event folding, opt-in gating, failure tolerance).
 
