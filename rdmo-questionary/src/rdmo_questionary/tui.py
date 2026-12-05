@@ -57,6 +57,12 @@ from . import exporters, orm_ops, preview
 from .creation import create_project
 from .doi_plan import DEFAULT_DOI
 from .dropin import DropinResult, run_feasibility
+from .pattern_catalogue import (
+    PatternCatalogueError,
+    PatternSpec,
+    by_category,
+    load_catalogue,
+)
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
 from .roundtrip_crate import (
     SEED_DIRS_ENV_VAR,
@@ -322,6 +328,7 @@ class TransformsScreen(Screen):
         Binding("escape", "dismiss_screen", "Back"),
         Binding("g", "generate", "Generate draft"),
         Binding("e", "edit", "Edit spec"),
+        Binding("p", "patterns", "Pattern catalogue"),
     ]
 
     def __init__(self, result: DiscoveryResult, roots: list[Path],
@@ -387,6 +394,27 @@ class TransformsScreen(Screen):
                         severity="warning")
             return
         self.app.push_screen(TransformEditScreen(path))
+
+    def action_patterns(self) -> None:
+        """Open the Pattern Catalogue picker (CF3-001-T01-S02); the chosen
+        pattern is the decision the steward tagged — its identifier is the
+        vocabulary the pattern-driven edit screens (CF3-001-T02) consume."""
+        try:
+            patterns = load_catalogue()
+        except PatternCatalogueError as exc:
+            self.notify(f"Pattern catalogue unusable: {exc}",
+                        severity="error")
+            return
+        self.app.push_screen(
+            PatternPickerScreen(patterns),
+            self._on_pattern_chosen,
+        )
+
+    def _on_pattern_chosen(self, chosen: "PatternSpec | None") -> None:
+        if chosen is None:
+            return
+        self.notify(f"tagged: {chosen.identifier} ({chosen.category})\n"
+                    f"{chosen.name}")
 
 
 # --------------------------------------------------------------------------- #
@@ -976,6 +1004,58 @@ class TransformEditScreen(Screen):
 
     def action_dismiss_screen(self) -> None:
         self.dismiss()
+
+
+# --------------------------------------------------------------------------- #
+# pattern catalogue picker (CF3-001-T01-S02)
+# --------------------------------------------------------------------------- #
+class PatternPickerScreen(Screen):
+    """Pick a mapping pattern from the Pattern Catalogue (CF3-001-T01-S02).
+
+    The fourteen identifiers of ``schema/transformations/patterns.md``
+    (§ Pattern Catalogue) grouped by category, each with its per-pattern
+    guidance — the catalogue is the decision vocabulary the data steward
+    edits mappings with ([[CF3-001-mapping-procedure]]). Selecting a
+    pattern dismisses with its :class:`PatternSpec`; escape cancels.
+    """
+
+    BINDINGS = [Binding("escape", "dismiss_screen", "Cancel")]
+
+    def __init__(self, patterns: list["PatternSpec"], **kwargs):
+        super().__init__(**kwargs)
+        self.patterns = patterns
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        with Vertical(id="patterns-body"):
+            yield Label("[b]Pattern Catalogue[/b] — pick the pattern to apply "
+                        "(enter = choose, escape = cancel)")
+            options: list[Option] = []
+            for category, group in by_category(self.patterns).items():
+                options.append(Option(
+                    f"[b]{category}[/b] ({len(group)})", disabled=True))
+                for pattern in group:
+                    note = f" — {pattern.note}" if pattern.note else ""
+                    options.append(Option(
+                        f"{pattern.identifier}  {pattern.name}\n"
+                        f"    [dim]{note}[/dim]",
+                        id=pattern.identifier))
+            if not options:
+                options = [Option("(pattern catalogue is empty)",
+                                  disabled=True)]
+            yield OptionList(*options, id="pattern-list")
+        yield Footer()
+
+    def on_option_list_option_selected(
+            self, event: OptionList.OptionSelected) -> None:
+        identifier = str(event.option.id) if event.option.id else ""
+        chosen = next((p for p in self.patterns
+                       if p.identifier == identifier), None)
+        if chosen is not None:
+            self.dismiss(chosen)
+
+    def action_dismiss_screen(self) -> None:
+        self.dismiss(None)
 
 
 class DropinScreen(Screen):

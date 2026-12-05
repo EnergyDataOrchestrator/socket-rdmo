@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from rdmo_questionary.pattern_catalogue import load_catalogue
 from rdmo_questionary.transform_registry import DiscoveryResult, discover
 from rdmo_questionary.transform_scaffold import (
     SchemaDiscovery,
@@ -17,6 +18,7 @@ from rdmo_questionary.transform_scaffold import (
     discover_schemas,
 )
 from rdmo_questionary.tui import (
+    PatternPickerScreen,
     TransformEditScreen,
     TransformGenerateScreen,
     TransformsScreen,
@@ -24,7 +26,7 @@ from rdmo_questionary.tui import (
 
 try:
     import textual  # noqa: F401
-    from textual.widgets import Label, OptionList
+    from textual.widgets import Label, OptionList, TextArea
 except ImportError:  # pragma: no cover - safety net for unusual runner setups
     pytest.skip("textual not importable; TUI tests skipped", allow_module_level=True)
 
@@ -68,6 +70,51 @@ def _schemas(source: Path, target: Path) -> SchemaDiscovery:
 
 
 # ----------------------------------------------------------------------
+# pattern catalogue picker (CF3-001-T01-S02)
+# ----------------------------------------------------------------------
+
+def test_pattern_picker_renders_catalogue_and_selects() -> None:
+    """All 14 identifiers + 4 category headers render; selecting a pattern
+    dismisses with its PatternSpec (note included)."""
+    screen = PatternPickerScreen(load_catalogue())
+    results: list[object] = []
+
+    def _host():
+        from textual.app import App
+
+        class _Host(App):
+            def on_mount(self) -> None:
+                self.push_screen(screen, results.append)
+
+        return _Host()
+
+    app = _host()
+
+    async def scenario() -> None:
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause()
+            option_list = screen.query_one("#pattern-list", OptionList)
+            assert option_list.option_count == 18  # 14 patterns + 4 headers
+            # category headers are non-selectable guidance
+            disabled = [option_list.get_option_at_index(i).disabled
+                        for i in range(option_list.option_count)]
+            assert disabled.count(True) == 4
+            # select literal-to-node-promotion and confirm the choice
+            for i in range(option_list.option_count):
+                if option_list.get_option_at_index(i).id == "literal-to-node-promotion":
+                    option_list.highlighted = i
+                    await pilot.pause()
+                    break
+            else:
+                pytest.fail("literal-to-node-promotion not rendered")
+            await pilot.press("enter")
+            await pilot.pause()
+            assert results == [load_catalogue()[6]]  # document order: index 6
+
+    asyncio.run(scenario())
+
+
+# ----------------------------------------------------------------------
 # generate screen (T02-S01)
 # ----------------------------------------------------------------------
 
@@ -90,7 +137,7 @@ def test_generate_screen_scaffolds_draft(schema_tree) -> None:
             await pilot.pause()
             await pilot.click("#generate-btn")
             await pilot.pause()
-            status = app_screen.query_one("#generate-status", Label).content
+            status = str(app_screen.query_one("#generate-status", Label).content)
             assert "scaffolded" in status
             folder = root / "answers-source-schema__to__madmp-schema"
             assert (folder / "map.linkml-map.yaml").is_file()
@@ -111,7 +158,7 @@ def test_generate_screen_guards_default_picks(schema_tree) -> None:
         async with app.run_test(size=(120, 60)) as pilot:
             await pilot.click("#generate-btn")
             await pilot.pause()
-            status = app_screen.query_one("#generate-status", Label).content
+            status = str(app_screen.query_one("#generate-status", Label).content)
             assert "scaffold failed" in status and "same file" in status
             assert not any(root.iterdir())  # nothing written
 
@@ -129,7 +176,7 @@ def test_generate_screen_requires_picks_when_empty(tmp_path) -> None:
         async with app.run_test(size=(120, 60)) as pilot:
             await pilot.click("#generate-btn")
             await pilot.pause()
-            status = app_screen.query_one("#generate-status", Label).content
+            status = str(app_screen.query_one("#generate-status", Label).content)
             assert "pick BOTH" in status
             assert not any(root.iterdir())  # nothing written
 
@@ -171,15 +218,16 @@ def test_edit_screen_rejects_invalid_save(schema_tree) -> None:
 
     async def scenario() -> None:
         async with app.run_test(size=(120, 60)) as pilot:
-            editor = screen.query_one("#spec-editor", object)
+            editor = screen.query_one("#spec-editor", TextArea)
             # break the spec: drop target_schema
             editor.text = "id: x\nsource_schema: s.yaml\n"
             await pilot.press("ctrl+s")
             await pilot.pause()
-            status = screen.query_one("#edit-status", Label).content
+            status = str(screen.query_one("#edit-status", Label).content)
             assert "SAVE REJECTED" in status
             # the PREVIOUS content was restored (invalid spec never survives)
             data = yaml.safe_load(map_file.read_text())
+            assert isinstance(data, dict)
             assert "target_schema" in data
 
     asyncio.run(scenario())
@@ -201,7 +249,7 @@ def test_edit_screen_saves_valid_spec(schema_tree) -> None:
 
     async def scenario() -> None:
         async with app.run_test(size=(120, 60)) as pilot:
-            editor = screen.query_one("#spec-editor", object)
+            editor = screen.query_one("#spec-editor", TextArea)
             new_text = (
                 "id: x\nsource_schema: s.yaml\ntarget_schema: t.yaml\n"
                 "class_derivations:\n  Dmp:\n    populated_from: Answer\n"
@@ -209,7 +257,7 @@ def test_edit_screen_saves_valid_spec(schema_tree) -> None:
             editor.text = new_text
             await pilot.press("ctrl+s")
             await pilot.pause()
-            status = screen.query_one("#edit-status", Label).content
+            status = str(screen.query_one("#edit-status", Label).content)
             assert "saved + validated" in status
             # round-trip: saved spec is discoverable, engine-loadable
             discovery = discover([folder])
@@ -228,7 +276,7 @@ def test_edit_screen_upfront_validation_of_broken_file(tmp_path: Path) -> None:
 
     async def scenario() -> None:
         async with app.run_test(size=(120, 60)) as pilot:
-            status = screen.query_one("#edit-status", Label).content
+            status = str(screen.query_one("#edit-status", Label).content)
             assert "INVALID" in status or "not a recognised" in status
 
     asyncio.run(scenario())
