@@ -32,7 +32,7 @@ from pathlib import Path
 from textual import work
 from textual.app import App, ComposeResult
 from textual.binding import Binding
-from textual.containers import VerticalScroll, Container, Vertical
+from textual.containers import Horizontal, VerticalScroll, Container, Vertical
 from textual.screen import ModalScreen, Screen
 from textual.css.query import NoMatches
 from textual.widgets.option_list import Option
@@ -62,6 +62,15 @@ from .pattern_catalogue import (
     PatternSpec,
     by_category,
     load_catalogue,
+)
+from .pattern_interview import (
+    PatternInterviewError,
+    SpecFragment,
+    apply_pattern,
+    derive_defaults,
+    emit_fragment,
+    interview_for,
+    validate_answers,
 )
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
 from .roundtrip_crate import (
@@ -413,8 +422,13 @@ class TransformsScreen(Screen):
     def _on_pattern_chosen(self, chosen: "PatternSpec | None") -> None:
         if chosen is None:
             return
-        self.notify(f"tagged: {chosen.identifier} ({chosen.category})\n"
-                    f"{chosen.name}")
+        path = self._selected_spec_path()
+        if path is None:
+            self.notify("Nothing highlighted — highlight a spec (or error) "
+                        "in the registry first, then pick a pattern.",
+                        severity="warning")
+            return
+        self.app.push_screen(PatternInterviewScreen(chosen, path))
 
 
 # --------------------------------------------------------------------------- #
@@ -1053,6 +1067,181 @@ class PatternPickerScreen(Screen):
                        if p.identifier == identifier), None)
         if chosen is not None:
             self.dismiss(chosen)
+
+    def action_dismiss_screen(self) -> None:
+        self.dismiss(None)
+
+
+# --------------------------------------------------------------------------- #
+# pattern-driven edit screen: interview -> fragment -> validated write
+# (CF3-001-T02: S01 interview forms, S02 emission + loud re-validation)
+# --------------------------------------------------------------------------- #
+class PatternInterviewScreen(Screen):
+    """Be interviewed per pattern, preview the fragment, save or reject.
+
+    The interview collects EXACTLY the inputs the chosen catalogue pattern
+    needs (S01); applying it emits the matching linkml-map fragment tagged
+    with the pattern identifier (S02). The steward can REJECT the produced
+    fragment before anything is saved (undoable in the session); saving
+    re-validates the spec loudly through the registry's grammar-aware
+    validation — an invalid spec never lands.
+    """
+
+    BINDINGS = [Binding("escape", "dismiss_screen", "Cancel")]
+
+    def __init__(self, pattern: "PatternSpec", spec_path: Path, **kwargs):
+        super().__init__(**kwargs)
+        self.pattern = pattern
+        self.spec_path = Path(spec_path)
+        self.interview = interview_for(pattern.identifier)
+        self.source_schema, self.target_schema = self._spec_schemas()
+        self.fragment: SpecFragment | None = None
+
+    def _spec_schemas(self) -> tuple["Path | None", "Path | None"]:
+        """Resolve the spec's source/target schema files (for in-place
+        validation of the answers); missing/absent -> None (checks skipped)."""
+        import yaml
+
+        try:
+            data = yaml.safe_load(
+                self.spec_path.read_text(encoding="utf-8"))
+        except (OSError, yaml.YAMLError):
+            return None, None
+        if not isinstance(data, dict):
+            return None, None
+        resolved: list[Path | None] = []
+        for key in ("source_schema", "target_schema"):
+            rel = data.get(key)
+            if not rel:
+                resolved.append(None)
+                continue
+            path = (self.spec_path.parent / str(rel)).resolve()
+            resolved.append(path if path.is_file() else None)
+        return resolved[0], resolved[1]
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        with Vertical(id="interview-body"):
+            yield Label(
+                f"[b]Apply pattern[/b] — {self.pattern.identifier} "
+                f"({self.pattern.category})\n"
+                f"    [dim]{self.interview.prompt}[/dim]\n"
+                f"    [dim]into {self.spec_path}[/dim]")
+            for field_ in self.interview.fields:
+                yield Label(f"[b]{field_.label}[/b]"
+                            + (" [red]*[/red]" if field_.required else "")
+                            + (f" — [dim]{field_.hint}[/dim]"
+                               if field_.hint else ""))
+                if field_.kind == "text":
+                    yield Input(placeholder=field_.hint or field_.label,
+                                id=f"field-{field_.key}")
+                else:
+                    yield TextArea.code_editor(id=f"field-{field_.key}")
+            yield Button("Apply pattern", id="apply-btn", variant="primary")
+            with Vertical(id="preview-panel"):
+                yield Label("[b]Fragment preview[/b] — Save writes + "
+                            "re-validates loudly, Reject keeps the spec "
+                            "unchanged")
+                yield TextArea.code_editor(id="fragment-preview",
+                                           read_only=True)
+                with Horizontal(id="preview-actions"):
+                    yield Button("Save (validated)", id="save-btn",
+                                 variant="success")
+                    yield Button("Reject", id="reject-btn", variant="error")
+            yield Label(id="interview-status")
+        yield Footer()
+
+    def on_mount(self) -> None:
+        self.query_one("#preview-panel", Vertical).display = False
+        self._prefill_defaults()
+
+    def _prefill_defaults(self) -> None:
+        """default-injection: prefill the defaults table from the TARGET
+        schema's mandatory attributes (the schema decides, not memory)."""
+        if self.pattern.identifier != "default-injection":
+            return
+        if self.target_schema is None:
+            return
+        editor = self.query_one("#field-defaults", TextArea)
+        if editor.text.strip():
+            return
+        try:
+            defaults = derive_defaults(self.target_schema,
+                                       self._answer("target_class"))
+        except (ValueError, OSError):
+            return
+        if defaults:
+            editor.text = "\n".join(f"{slot} -> {value}"
+                                    for slot, value in defaults.items())
+
+    def _answer(self, key: str) -> str:
+        return self.query_one(f"#field-{key}", Input).value.strip()
+
+    def _table_answer(self, key: str) -> str:
+        return self.query_one(f"#field-{key}", TextArea).text
+
+    def _collect(self) -> dict[str, str]:
+        answers: dict[str, str] = {}
+        for field_ in self.interview.fields:
+            if field_.kind == "text":
+                answers[field_.key] = self._answer(field_.key)
+            else:
+                answers[field_.key] = self._table_answer(field_.key)
+        return answers
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "apply-btn":
+            self._apply()
+        elif event.button.id == "save-btn":
+            self._save()
+        elif event.button.id == "reject-btn":
+            self._reject()
+
+    def _apply(self) -> None:
+        """Validate the answers in place, emit the fragment, show the
+        preview — nothing is written yet (undoable: Reject)."""
+        status = self.query_one("#interview-status", Label)
+        answers = self._collect()
+        errors = validate_answers(
+            self.interview, answers,
+            source_schema=self.source_schema,
+            target_schema=self.target_schema)
+        if errors:
+            status.update("[b red]interview rejected:[/b red]\n  "
+                          + "\n  ".join(errors))
+            return
+        self.fragment = emit_fragment(self.interview, answers)
+        preview = self.query_one("#fragment-preview", TextArea)
+        preview.text = self.fragment.yaml_block
+        self.query_one("#preview-panel", Vertical).display = True
+        status.update("[green]fragment emitted — review it, then Save "
+                      "(validated) or Reject.[/green]")
+
+    def _reject(self) -> None:
+        """Undo: back to the interview, answers kept, spec untouched."""
+        self.query_one("#preview-panel", Vertical).display = False
+        self.fragment = None
+        self.query_one("#interview-status", Label).update(
+            "[yellow]fragment rejected — nothing written; the interview "
+            "keeps your answers.[/yellow]")
+
+    def _save(self) -> None:
+        status = self.query_one("#interview-status", Label)
+        if self.fragment is None:
+            status.update("[b red]no fragment to save — apply the pattern "
+                          "first.[/b red]")
+            return
+        answers = self._collect()
+        try:
+            result = apply_pattern(
+                self.spec_path, self.pattern.identifier, answers,
+                source_schema=self.source_schema,
+                target_schema=self.target_schema)
+        except PatternInterviewError as exc:
+            status.update(f"[b red]{exc}[/b red]")
+            return
+        status.update(f"[b green]{result.render()}[/b green]")
+        self.dismiss(result)
 
     def action_dismiss_screen(self) -> None:
         self.dismiss(None)

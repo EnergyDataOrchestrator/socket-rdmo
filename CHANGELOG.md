@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/); versioning: SemVer.
 ## [Unreleased]
 
 ### Added
+- **Pattern-driven edit screens (CF3-001-T02):** every Pattern Catalogue identifier has a defined interview (`pattern_interview.py`: required + optional inputs, per-pattern prompts) and the answers are emitted as a linkml-map spec fragment tagged with the pattern identifier (YAML comment + derivation description, provenance for the review-by-pattern view). The `PatternInterviewScreen` (from the picker, on the highlighted registry spec) previews the fragment — Reject keeps the spec untouched (undoable in the session), Save writes and re-validates loudly (file + reason; previous content restored on failure).
+- Value-driven pattern inputs: `literal-to-node-promotion` collects the value→target lookup table; `default-injection` prefills schema-derived defaults from the target schema's mandatory attributes (`required: true`), and its defaults are validated against those slots.
+- In-place answer validation against the spec's source/target schemas (referenced classes/slots must exist) — loud, never silent.
+
+### Tests
+- 19 pure-logic tests (interviews for all 14 identifiers, table/lines parsing, schema-index + mandatory-slot derivation, fragment emission/insertion, apply round-trip with restore) + 6 headless TUI tests (field rendering, apply/reject/save flow, loud empty-apply, picker→interview wiring).
+
+### Added
 - `announce_verification` in `rdmo_questionary.roundtrip_crate`: folds a verified crate's `parity.json` into a `TransformationVerified` event and publishes it on the bus (best-effort, never raises) — the DDD-audit gap where the event was declared but never published.
 - `crate-verify` publishes the announcement after writing `verification.json`; opt-in via the `KAFKA_BOOTSTRAP_SERVERS` environment variable.
 
