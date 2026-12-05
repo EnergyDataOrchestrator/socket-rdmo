@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -56,7 +57,13 @@ from .doi_plan import DEFAULT_DOI
 from .rdmo_bridge import HostRdmoConnection, RdmoConnection, run_in_host
 from .seed import DEFAULT_TITLE, DEFAULT_XML, seed_project, seed_payload
 from .transform_registry import default_roots, discover
-from .roundtrip_crate import execute_roundtrip, verify_crate, write_crate, zip_crate
+from .roundtrip_crate import (
+    announce_verification,
+    execute_roundtrip,
+    verify_crate,
+    write_crate,
+    zip_crate,
+)
 from .transformation_eval import EvalSource, default_cases, evaluate, render_report
 from .transformation_run import (
     EngineParams,
@@ -409,6 +416,19 @@ def cmd_crate_verify(args: argparse.Namespace) -> int:
         "reasons": result.reasons,
         "deviation_count": len(result.deviations),
     }, indent=2) + "\n")
+    # Announce the verification on the bus (Phase 3 wiring): sockets can now
+    # follow the transformation's verify status without polling the crate
+    # tree. Best-effort and opt-in — without KAFKA_BOOTSTRAP_SERVERS the
+    # CLI stays a pure offline verifier.
+    bootstrap = os.environ.get("KAFKA_BOOTSTRAP_SERVERS")
+    if bootstrap:
+        try:
+            from regimo_core.lib.bus import BusClient
+            bus = BusClient(bootstrap_servers=bootstrap)
+        except Exception as exc:  # no bus — stay a pure verifier
+            print(f"bus unavailable, verification not announced: {exc}")
+            bus = None
+        announce_verification(Path(args.crate), client=bus)
     return EXIT_OK if result.ok else EXIT_ERROR
 
 

@@ -25,11 +25,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import shutil
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from rdmo_madmp_exporter.transformation import (
     TransformationError,
@@ -700,3 +702,53 @@ def transformation_board(crate_home: Path) -> list[dict]:
         except Exception:  # a bad crate must not break the board
             continue
     return [agg.to_dict() for agg in board.values()]
+
+
+def announce_verification(crate: Path, client: Any = None,
+                          ontology_uri: str = "") -> bool:
+    """Announce a crate verification on the bus (Phase 3 wiring).
+
+    Reads the crate's own parity evidence and folds it into a
+    :class:`regimo_core.domain_events.TransformationVerified` event — the
+    event the transformation board's consumers have been waiting for instead
+    of polling the crate tree. Best-effort, never raises: a missing bus or a
+    corrupted crate logs a warning and returns ``False``.
+
+    ``client`` is any ``publish(topic, payload, header)``-style object (e.g.
+    :class:`regimo_core.lib.bus.BusClient`); ``None`` short-circuits.
+    """
+    from regimo_core.domain import TransformationInvariantError, VerifyStatus
+    from regimo_core.domain_events import (TransformationVerified,
+                                           publish_transformation_verified)
+
+    if client is None:
+        return False
+    crate = Path(crate)
+    try:
+        recipe = json.loads(
+            (crate / "provenance" / "recipe.json").read_text())
+        parity = json.loads(
+            (crate / "data" / "evidence" / "parity.json").read_text())
+    except (OSError, json.JSONDecodeError) as exc:
+        logging.getLogger(__name__).warning(
+            "cannot announce verification of %s: %s", crate, exc)
+        return False
+    key = (recipe.get("transformation") or {}).get("key", "")
+    if not key:
+        return False
+    verdict = parity.get("verdict", "")
+    try:
+        status = VerifyStatus.from_parity_verdict(verdict)
+    except TransformationInvariantError:
+        logging.getLogger(__name__).warning(
+            "cannot announce verification of %s: unknown parity verdict "
+            "%r", crate, verdict)
+        return False
+    event = TransformationVerified(
+        key=key,
+        status=status.value,
+        deviation_count=int(parity.get("deviation_count", 0)),
+        crate=crate.name,
+        verified_utc=datetime.now(timezone.utc).isoformat(),
+    )
+    return publish_transformation_verified(client, event, ontology_uri)
