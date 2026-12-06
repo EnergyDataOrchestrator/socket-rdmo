@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 import pytest
 
 from rdmo_steward.model_tui import RdmoModelApp
+from conftest import TESTING
 
 try:
     import textual  # noqa: F401
@@ -17,7 +18,7 @@ except ImportError:  # pragma: no cover
     pytest.skip("textual not importable; TUI tests skipped",
                 allow_module_level=True)
 
-FIXTURE = Path(__file__).parent / "fixtures" / "attributes.xml"
+FIXTURE = TESTING / "rdmo" / "attributes.xml"
 
 
 @asynccontextmanager

@@ -206,8 +206,7 @@ def test_dropin_screen_render_gates_create_button() -> None:
 def test_dropin_screen_worker_produces_report_and_verdict(monkeypatch) -> None:
     """Pressing 'c' runs the feasibility worker and renders the report."""
     payload = json.loads(
-        (Path(__file__).parent / "fixtures"
-         / "datacite-10.5445-ir-1000162908.json").read_text())
+        (TESTING / "doi" / "datacite-10.5445-ir-1000162908.json").read_text())
     monkeypatch.setattr(dropin, "fetch_doi_metadata",
                         lambda doi, doi_json=None: payload)
 
@@ -235,6 +234,7 @@ from textual.css.query import NoMatches  # noqa: E402
 from rdmo_steward import exporters  # noqa: E402
 from rdmo_steward.exporters import ExporterSpec  # noqa: E402
 from rdmo_steward.tui import ExportersScreen  # noqa: E402
+from conftest import TESTING  # noqa: E402
 
 
 def test_preview_screen_worker_replaces_loading_placeholder() -> None:

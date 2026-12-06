@@ -26,8 +26,9 @@ from rdmo_steward.dropin import (
 from rdmo_steward.doi_plan import EDO_DOMAIN_PREFIX
 from rdmo_steward.rdmo_bridge import FakeRdmoConnection
 from rdmo_steward.variants import OEP, ZENODO, all_variants
+from conftest import TESTING
 
-FIXTURE = Path(__file__).parent / "fixtures" / "datacite-10.5445-ir-1000162908.json"
+FIXTURE = TESTING / "doi" / "datacite-10.5445-ir-1000162908.json"
 
 CATALOG = "https://kit.edu/terms/questions/catalog/pigeon"
 

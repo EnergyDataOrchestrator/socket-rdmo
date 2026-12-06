@@ -29,8 +29,9 @@ from rdmo_steward.doi_plan import (
     map_plan,
 )
 from rdmo_steward.variants import DUBLIN_CORE, KIT, OEP, ZENODO, all_variants
+from conftest import TESTING
 
-FIXTURE = Path(__file__).parent / "fixtures" / "datacite-10.5445-ir-1000162908.json"
+FIXTURE = TESTING / "doi" / "datacite-10.5445-ir-1000162908.json"
 
 
 # ---------------------------------------------------------------------------

@@ -9,6 +9,7 @@ from typing import cast
 import pytest
 import yaml
 
+from conftest import TESTING
 from rdmo_steward.rdmo_attributes_to_linkml import (
     AttributeNode,
     RdmoAttributesError,
@@ -19,7 +20,7 @@ from rdmo_steward.rdmo_attributes_to_linkml import (
     parse_attributes_xml,
 )
 
-FIXTURE = Path(__file__).parent / "fixtures" / "attributes.xml"
+FIXTURE = TESTING / "rdmo" / "attributes.xml"
 
 
 @pytest.fixture

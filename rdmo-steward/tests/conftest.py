@@ -17,6 +17,11 @@ SRC = PKG_ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+#: ``.../edo-fresh`` — the edo checkout root (this package is a submodule of it)
+EDO_ROOT = Path(__file__).resolve().parents[4]
+#: shared test fixtures, centralised at the edo root (see testing/README.md)
+TESTING = EDO_ROOT / "testing"
+
 #: Where a live RDMO instance lives (override via the environment variable).
-RDMO_APP = (Path(__file__).resolve().parents[4] / "infrastructure" / "Servers"
+RDMO_APP = (EDO_ROOT / "infrastructure" / "Servers"
             / "rdmo-app").resolve()

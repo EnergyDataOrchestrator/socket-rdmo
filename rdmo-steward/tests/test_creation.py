@@ -28,6 +28,7 @@ from rdmo_steward.doi_plan import EDO_DOMAIN_PREFIX, MappedEntry, PlanEntry
 from rdmo_steward.dropin import DropinResult, EXIT_ERROR, EXIT_OK
 from rdmo_steward.rdmo_bridge import FakeRdmoConnection
 from rdmo_steward.variants import OEP
+from conftest import TESTING
 
 CATALOG = "https://kit.edu/terms/questions/catalog/pigeon"
 
@@ -171,7 +172,7 @@ def test_creation_payload_title_falls_back_to_doi():
     assert creation_payload(result)["title"] == "10.5445/IR/1000162908"
 
 
-def test_default_xml_out_lands_in_repo_fixtures():
+def test_default_xml_out_lands_in_testing_fixtures():
     out = default_xml_out("10.1/x", "zenodo")
     assert out.name == "doi-10.1-x.zenodo.project.xml"
     assert out.parent.name == "rdmo"
@@ -284,8 +285,7 @@ def fake_conn(monkeypatch):
 
 @pytest.fixture
 def fetch_patched(monkeypatch):
-    fixture = (Path(__file__).parent / "fixtures"
-               / "datacite-10.5445-ir-1000162908.json")
+    fixture = (TESTING / "doi" / "datacite-10.5445-ir-1000162908.json")
     payload = json.loads(fixture.read_text(encoding="utf-8"))
     monkeypatch.setattr(dropin, "fetch_doi_metadata",
                         lambda doi, doi_json=None: payload)

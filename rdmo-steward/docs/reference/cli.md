@@ -47,7 +47,7 @@ on a green light, project creation. Exit codes: 0 = created/feasible,
 | `--doi-json <path>` | cached DataCite JSON (offline mode) |
 | `--owner <name>` | project owner (default: `admin`) |
 | `--force` | create the project even when its title already exists |
-| `--xml-out <path>` | where to write the project XML export (default: `infrastructure/fixtures/rdmo/doi-<doi>.<variant>.project.xml`) |
+| `--xml-out <path>` | where to write the project XML export (default: `testing/rdmo/doi-<doi>.<variant>.project.xml`) |
 
 With `--dry-run` **only** the feasibility is evaluated, never a project
 created.

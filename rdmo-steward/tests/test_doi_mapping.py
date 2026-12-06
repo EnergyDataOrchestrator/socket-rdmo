@@ -17,8 +17,9 @@ from rdmo_steward.doi_plan import (
 from rdmo_steward.variants import all_variants, get_variant
 
 from rdmo_steward.variants import QuestionaryVariant
+from conftest import TESTING
 
-FIXTURE = Path(__file__).parent / "fixtures" / "datacite-10.5445-ir-1000162908.json"
+FIXTURE = TESTING / "doi" / "datacite-10.5445-ir-1000162908.json"
 
 
 @pytest.fixture()

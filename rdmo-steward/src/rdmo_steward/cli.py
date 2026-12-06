@@ -408,7 +408,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_drop_in.add_argument(
         "--xml-out", type=Path, default=None,
         help="where to write the project XML export (default: "
-        "infrastructure/fixtures/rdmo/doi-<doi>.<variant>.project.xml)")
+        "testing/rdmo/doi-<doi>.<variant>.project.xml)")
     p_drop_in.set_defaults(func=cmd_drop_in)
 
     p_transforms = sub.add_parser(

@@ -56,14 +56,15 @@ class CreationResult:
 
 
 def default_xml_out(doi: str, variant_key: str) -> Path:
-    """Default XML export path: ``infrastructure/fixtures/rdmo/…``.
+    """Default XML export path: ``testing/rdmo/…`` in the edo checkout.
 
-    ``doi-<doi with / replaced>.<variant>.project.xml`` next to the proven
-    standard-questionary export.  Falls back to the current directory when
-    the repo layout is not present (e.g. the package is used stand-alone).
+    ``doi-<doi with / replaced>.<variant>.project.xml`` next to the other
+    centralised fixtures (see ``testing/README.md``).  Falls back to the
+    current directory when the repo layout is not present (e.g. the package
+    is used stand-alone).
     """
     repo_root = Path(__file__).resolve().parents[5]
-    base = repo_root / "infrastructure" / "fixtures" / "rdmo"
+    base = repo_root / "testing" / "rdmo"
     if not base.is_dir():
         base = Path.cwd()
     slug = doi.replace("/", "-")

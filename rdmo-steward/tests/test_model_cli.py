@@ -8,8 +8,9 @@ import yaml
 from typing import cast
 
 from rdmo_steward.cli import main
+from conftest import TESTING
 
-FIXTURE = Path(__file__).parent / "fixtures" / "attributes.xml"
+FIXTURE = TESTING / "rdmo" / "attributes.xml"
 
 
 def test_convert_writes_default_output(tmp_path: Path) -> None:

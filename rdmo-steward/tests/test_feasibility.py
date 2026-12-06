@@ -32,8 +32,9 @@ from rdmo_steward.variants import KIT, OEP, ZENODO
 from rdmo_steward.rdmo_bridge import FakeRdmoConnection
 
 from pathlib import Path
+from conftest import TESTING
 
-FIXTURE = Path(__file__).parent / "fixtures" / "datacite-10.5445-ir-1000162908.json"
+FIXTURE = TESTING / "doi" / "datacite-10.5445-ir-1000162908.json"
 
 
 # ---------------------------------------------------------------------------
