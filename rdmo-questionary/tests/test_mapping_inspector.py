@@ -1,6 +1,6 @@
 """Unit tests for the mapping inspector (CF3-001-T03-S01).
 
-The parser is exercised against the real ``dmp__to__regimo`` spec (legacy,
+The parser is exercised against the real ``madmp__to__regimo`` spec (legacy,
 hand-written, untagged — the exact case the cards call out) and against a
 synthetic spec in the shape ``pattern_interview.emit_fragment`` produces.
 """
@@ -17,7 +17,7 @@ from rdmo_questionary.mapping_inspector import (
 )
 
 REPO = Path(__file__).resolve().parents[4]
-DMP_SPEC = REPO / "schema" / "transformations" / "dmp__to__regimo" \
+DMP_SPEC = REPO / "schema" / "transformations" / "madmp__to__regimo" \
     / "map.linkml-map.yaml"
 
 TAGGED_SPEC = """\
