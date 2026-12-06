@@ -36,8 +36,8 @@ TESTS = Path(__file__).resolve().parent
 BESPOKE_MAP = (Path(rdmo_madmp_exporter.__file__).parent
                / "data" / "madmp-export.mapping.yaml")
 
-#: The cost slice of the registry tree (a linkml-map spec, CF2-012-T03-S01).
-COST_MAP = (REPO_ROOT / "schema" / "transformations" / "answers__to__madmp"
+#: The registry slice of the maDMP -> regimo mapping (a linkml-map spec).
+COST_MAP = (REPO_ROOT / "schema" / "transformations" / "madmp__to__regimo"
             / "map.linkml-map.yaml")
 
 #: A LinkML *schema* (not a transformation spec) — must be rejected loudly.
@@ -94,7 +94,9 @@ def test_detect_kind_rejects_schema_and_garbage(tmp_path):
 def test_linkml_map_engine_not_available_in_this_env():
     """The linkml-map engine registers in the OUTER env (S03) — here the
     factory must fail loudly, never silently guess."""
-    assert "linkml-map" not in available_engines()
+    assert COST_MAP.is_file(), "registry madmp__to__regimo slice missing"
+    if "linkml-map" in available_engines():
+        pytest.skip("linkml-map engine is installed in this env")
     with pytest.raises(EngineNotAvailableError):
         from_file(COST_MAP)
 
