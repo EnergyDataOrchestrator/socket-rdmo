@@ -52,6 +52,7 @@ from textual.widgets import (
     Static,
     TextArea,
 )
+from textual.widget import Widget
 from rich.text import Text
 
 from . import exporters, orm_ops, preview
@@ -110,6 +111,7 @@ from .transform_scaffold import (
     scaffold_transformation,
     validate_spec,
 )
+from .transformation_preview import TransformationPreviewError, build_preview
 from .variants import all_variants, QuestionaryVariant, get_variant
 
 
@@ -387,6 +389,7 @@ class TransformsScreen(Screen):
         Binding("e", "edit", "Edit spec"),
         Binding("p", "patterns", "Pattern catalogue"),
         Binding("i", "inspect", "Inspect patterns"),
+        Binding("v", "preview", "Preview schemas"),
     ]
 
     def __init__(self, result: DiscoveryResult, roots: list[Path],
@@ -415,7 +418,7 @@ class TransformsScreen(Screen):
         with Vertical(id="transforms-body"):
             yield Label("[b]Transformation registry[/b] — linkml-map specs "
                         "(g = generate draft, e = edit highlighted, "
-                        "escape to go back)")
+                        "v = preview schemas, escape to go back)")
             for root in self.roots:
                 yield Label(f"root: {root}")
             if not items:
@@ -469,6 +472,17 @@ class TransformsScreen(Screen):
             self.notify(f"Spec cannot be inspected: {exc}", severity="error")
             return
         self.app.push_screen(InspectorScreen(path, steps, patterns))
+
+    def action_preview(self) -> None:
+        """Side-by-side preview of the highlighted transformation (read-only):
+        source schema outline left, target schema outline right, the spec's
+        derivation steps below. Broken specs fail loudly inside the screen."""
+        path = self._selected_spec_path()
+        if path is None:
+            self.notify("Nothing highlighted — move the cursor over a spec.",
+                        severity="warning")
+            return
+        self.app.push_screen(PreviewTransformationScreen(path))
 
     def action_patterns(self) -> None:
         """Open the Pattern Catalogue picker (CF3-001-T01-S02); the chosen
@@ -1709,6 +1723,75 @@ class InspectorScreen(Screen):
             f"{step.path} tagged pattern:{chosen.identifier} "
             f"({chosen.category})", severity="information")
         self._reload()
+
+
+# --------------------------------------------------------------------------- #
+# transformation preview: source schema | target schema | the map's steps
+# --------------------------------------------------------------------------- #
+class PreviewTransformationScreen(Screen):
+    """Read-only side-by-side preview of one linkml-map transformation.
+
+    The source schema outline is on the left, the target schema outline on
+    the right, and the spec's class/slot derivation steps (with their pattern
+    provenance) below. All three documents are built off the UI thread in a
+    worker; a broken spec fails loudly in the steps pane instead of half-
+    rendering the schemas.
+    """
+
+    BINDINGS = [Binding("escape", "dismiss_screen", "Back")]
+
+    #: pane ids in composition order (source, target, steps)
+    _PANE_IDS = ("preview-source-pane", "preview-target-pane",
+                 "preview-steps-pane")
+
+    def __init__(self, spec_path: Path, **kwargs):
+        super().__init__(**kwargs)
+        self.spec_path = spec_path
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        with Vertical(id="preview-transformation-body"):
+            yield Label(
+                f"[b]Transformation preview[/b] — [dim]{self.spec_path}[/dim]"
+                "\nsource schema (left) · target schema (right) · "
+                "mapping steps (below)")
+            with Horizontal(id="preview-panes"):
+                yield VerticalScroll(id="preview-source-pane")
+                yield VerticalScroll(id="preview-target-pane")
+            yield VerticalScroll(id="preview-steps-pane")
+        yield Footer()
+
+    def on_mount(self) -> None:
+        for pane_id in self._PANE_IDS:
+            self.query_one(f"#{pane_id}", VerticalScroll).mount(
+                Static("Building preview …", id=f"{pane_id}-loading"))
+        self.run_worker(self._load_preview(), exclusive=True)
+
+    async def _load_preview(self) -> None:
+        try:
+            source_md, target_md, steps_md = await asyncio.to_thread(
+                build_preview, self.spec_path)
+        except TransformationPreviewError as exc:
+            self._mount("preview-steps-pane",
+                        Static(f"[b red]Preview failed:[/b red] {exc}"))
+            self.notify(f"Spec cannot be previewed: {exc}", severity="error")
+            return
+        self._mount("preview-source-pane", Markdown(source_md))
+        self._mount("preview-target-pane", Markdown(target_md))
+        self._mount("preview-steps-pane", Markdown(steps_md))
+
+    def _mount(self, pane_id: str, widget: Widget) -> None:
+        """Mount ``widget`` into a pane, dropping its loading placeholder
+        first (it may already be gone — e.g. after a rapid remount)."""
+        pane = self.query_one(f"#{pane_id}", VerticalScroll)
+        try:
+            pane.query_one(f"#{pane_id}-loading", Static).remove()
+        except NoMatches:
+            pass
+        pane.mount(widget)
+
+    def action_dismiss_screen(self) -> None:
+        self.dismiss()
 
 
 class DropinScreen(Screen):
