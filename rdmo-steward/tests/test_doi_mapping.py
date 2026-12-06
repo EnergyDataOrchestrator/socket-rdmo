@@ -61,7 +61,13 @@ def test_kit_mapping_spots():
     table = load_doi_mapping(get_variant("kit"))
     assert table["dataset_pid"].attribute_path == \
         "project/dataset/publication/radar/identifier"
-    assert table["abstract"].attribute_path == ""  # RADAR has no abstract
+    assert table["abstract"].attribute_path == \
+        "project/dataset/publication/radar/description/text"
+    assert table["funder_name"].attribute_path == \
+        "project/dataset/publication/radar/funding_reference/funder_name"
+    assert table["rights"].attribute_path == \
+        "project/dataset/publication/radar/additional_rights"
+    assert "RADAR" in table["rights"].note  # controlled rights twin documented
 
 
 def test_zenodo_mapping_spots():

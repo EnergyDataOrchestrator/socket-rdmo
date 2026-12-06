@@ -4,14 +4,15 @@ Task T03-S01 (variant list + add/remove), T03-S02 (preview-before-add) and
 CF1-015-T04 (DOI drop-in with feasibility + project creation).
 
 The app is a thin layer over :mod:`rdmo_bridge` + :mod:`orm_ops`: it shows the
-three variants with their current installed state, lets the datasteward **add**
-or **remove** one, and shows a scrollable **preview** of a variant (parsed from
-the source XML in the outer env, so no RDMO is needed for that view).
+variants with their current installed state and an **inline preview** of the
+selected variant (parsed from the source XML in the outer env, so no RDMO is
+needed for that view), lets the datasteward **add** or **remove** one, and
+opens a full-screen, scrollable preview via ``p``.
 
 Key bindings:
 ``Enter``   add the selected variant
 ``r``       remove the selected variant (with a confirmation dialog)
-``p``       preview the selected variant
+``p``       full-screen preview of the selected variant
 ``d``       DOI drop-in screen — add a project from a DOI (FEAT-013)
 ``t``       transformation registry — discovered linkml-map specs (FEAT-015)
 ``s``       seed the shared test project (idempotent, by title)
@@ -1488,7 +1489,12 @@ class QuestionaryApp(App):
     CSS = """
     #app-body { padding: 1; }
     #status  { height: 3; }
-    #table   { height: 1fr; }
+    #main    { height: 1fr; }
+    #table   { width: 2fr; height: 1fr; }
+    #preview-pane {
+        width: 3fr; height: 1fr;
+        border: round $primary; padding: 0 1;
+    }
     DataTable { border: round $primary; }
     #confirm-dialog {
         padding: 2 4; width: 60; height: auto; border: thick $error;
@@ -1533,6 +1539,7 @@ class QuestionaryApp(App):
         self.dry_run = dry_run
         self.transform_roots = transform_roots
         self._installed_state: dict[str, bool] = {}
+        self._preview_key: str | None = None
         self.conn: RdmoConnection
         if dry_run:
             # Never touch a live instance.
@@ -1544,9 +1551,11 @@ class QuestionaryApp(App):
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
+        with Horizontal(id="main"):
+            yield DataTable(id="table", zebra_stripes=True)
+            yield VerticalScroll(id="preview-pane")
         yield Container(
             Static(id="status"),
-            DataTable(id="table", zebra_stripes=True),
             id="app-body",
         )
         yield Footer()
@@ -1554,10 +1563,18 @@ class QuestionaryApp(App):
     def on_mount(self) -> None:
         table = self.query_one("#table", DataTable)
         table.add_columns("Variant", "Key", "Installed")
+        # The table is row-oriented ("add the selected variant"): with the
+        # default cursor_type="cell" Textual posts CellSelected on Enter and
+        # the app's row-selected handler (and thus the Enter=add binding,
+        # shadowed by the focused table) never fires.
+        table.cursor_type = "row"
         self._refresh_labels()
 
     def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
         self.action_add_selected()
+
+    def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
+        self._show_preview(event.row_key.value if event.row_key else None)
 
     def action_scan(self) -> None:
         self._refresh_labels()
@@ -1593,10 +1610,13 @@ class QuestionaryApp(App):
                 key=variant.key,
             )
         self.query_one("#status", Static).update(
-            "Enter: add · r: remove · p: preview · d: drop-in DOI · "
+            "Enter: add · r: remove · p: full preview · d: drop-in DOI · "
             "t: transformations · s: seed · x: exporters · F5: refresh · q: quit "
             "(instance: " + str(getattr(self.conn, "rdmo_app", "dry-run")) + ")"
         )
+        # rebuild rows → cursor/highlight resets → re-show the selected preview
+        self._preview_key = None
+        self._show_preview(self._selected_key())
 
     def _do_add(self, variant: QuestionaryVariant) -> None:
         if self.dry_run:
@@ -1620,6 +1640,33 @@ class QuestionaryApp(App):
         key = self._selected_key()
         if key:
             self._do_add(get_variant(key))
+
+    def _show_preview(self, key: str | None) -> None:
+        """Show the selected variant's structure in the inline preview pane.
+
+        Parsing the XML runs in a worker (off the UI thread, like
+        :class:`PreviewScreen`); an exclusive worker plus the ``_preview_key``
+        guard make rapid cursor moves cheap and race-free.
+        """
+        if not key or key == self._preview_key:
+            return
+        self._preview_key = key
+        pane = self.query_one("#preview-pane", VerticalScroll)
+        # No widget ids here: removal is asynchronous in Textual, so re-mounting
+        # an id'd "loading" placeholder can raise DuplicateIds on rapid moves.
+        pane.remove_children()
+        pane.mount(Static("Building preview …"))
+        self.run_worker(self._build_preview(get_variant(key), key), exclusive=True)
+
+    async def _build_preview(self, variant: QuestionaryVariant,
+                             key: str) -> None:
+        catalogs = await asyncio.to_thread(
+            preview.preview_variant, variant.xml_dir, variant.catalog_uris)
+        if self._preview_key != key:
+            return  # the cursor already moved on — drop the stale build
+        pane = self.query_one("#preview-pane", VerticalScroll)
+        pane.remove_children()
+        pane.mount(Markdown("".join(_preview_markdown(variant, catalogs))))
 
     def action_remove_selected(self) -> None:
         key = self._selected_key()

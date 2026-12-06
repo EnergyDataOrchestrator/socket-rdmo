@@ -180,8 +180,9 @@ def test_kit_maps_via_radar_record(meta):
         "project/dataset/publication/radar/creator/name")
     assert by_intent["dataset_pid"].attribute_uri.endswith(
         "project/dataset/publication/radar/identifier")
-    # RADAR has no project-level abstract attribute
-    assert not by_intent["abstract"].mapped
+    # the DataCite abstract lands in the RADAR description (type "Abstract")
+    assert by_intent["abstract"].attribute_uri.endswith(
+        "project/dataset/publication/radar/description/text")
 
 
 def test_oep_and_dublin_core_share_distribution_grounding(meta):

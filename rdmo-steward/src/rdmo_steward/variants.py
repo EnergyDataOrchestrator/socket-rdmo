@@ -94,16 +94,17 @@ class QuestionaryVariant:
 
 #: the OEP-suitable questionary — the full catalog incl. the Dataset
 #: Description section (wires OEP/maDMP ``distribution/*`` attributes) and the
-#: OEP Metadata section asking every OEMetadata field badged Iron or Bronze
-#: (grounded in ``oep/schema/schema.json``).
+#: OEP Metadata section asking every badged OEMetadata field — Iron, Bronze,
+#: Silver, Gold, Platinum and the energy-system Module tier (grounded in
+#: ``oep/schema/schema.json``).
 OEP = QuestionaryVariant(
     key="oep",
     label="OEP Catalog",
     description=(
         "OEP-suitable questionary: Publication Target, Instrument "
         "Identification, a repeatable Dataset Description (distribution) "
-        "section and the OEP Metadata (Iron & Bronze) section asking the "
-        "Iron/Bronze badged OEMetadata fields."
+        "section and the OEP Metadata section asking the full badged "
+        "OEMetadata field set (Iron/Bronze/Silver/Gold/Platinum/Module)."
     ),
     section_uris=(
         "https://kit.edu/terms/questions/sections/pigeon_publication_settings",
@@ -116,16 +117,17 @@ OEP = QuestionaryVariant(
 
 #: the KIT-suitable questionary — the KIT *publication* catalog (Publication
 #: Target + Instrument Identification + RADAR Publication Record).  Lives in
-#: its own self-contained folder; the RADAR section asks the mandatory fields
-#: of a RADAR data-publication record (per ``kit/schema/RadarElements.xsd``).
+#: its own self-contained folder; the RADAR section asks the full RADAR 9.3
+#: metadata record (per ``kit/schema/RadarElements.xsd`` + the controlled
+#: vocabularies of ``kit/schema/RadarTypes.xsd``).
 KIT = QuestionaryVariant(
     key="kit",
     label="KIT Publication Catalog",
     description=(
         "KIT-suitable questionary: Publication Target, Instrument "
         "Identification and the RADAR Publication Record section asking the "
-        "mandatory fields of a RADAR data publication (no Dataset "
-        "Description)."
+        "full RADAR 9.3 metadata record (controlled vocabularies included; "
+        "no Dataset Description)."
     ),
     section_uris=(
         "https://kit.edu/terms/questions/sections/pigeon_publication_settings",
@@ -156,17 +158,21 @@ DUBLIN_CORE = QuestionaryVariant(
 
 #: the Zenodo-suitable questionary — grounded in the Zenodo deposit metadata
 #: schema (fetched from developers.zenodo.org, see
-#: ``zenodo/schema/README.md``).  Its section asks the fields Zenodo requires
-#: for every deposit plus the most valuable optional ones (related
-#: identifiers, contributors, grants, communities).
+#: ``zenodo/schema/README.md``).  Its section asks the full documented
+#: deposit-metadata field set: the fields Zenodo requires for every deposit
+#: plus the optional ones (journal/conference/imprint book metadata, thesis
+#: info, subjects, locations, dates, method, references, notes, related
+#: identifiers, contributors, grants, communities, prereserved DOI).
 ZENODO = QuestionaryVariant(
     key="zenodo",
     label="Zenodo Deposit Catalog",
     description=(
         "Zenodo-suitable questionary: Publication Target, Instrument "
-        "Identification and the Zenodo Deposit Record section asking the "
-        "deposit metadata Zenodo requires (upload type, title, creators, "
-        "description, access right) plus related material and funding."
+        "Identification and the Zenodo Deposit Record section covering the "
+        "full documented deposit metadata — upload type, title, creators, "
+        "description, access right, dates, subjects, locations, journal/"
+        "conference/book/thesis metadata, method, references, related "
+        "material, funding and notes."
     ),
     section_uris=(
         "https://kit.edu/terms/questions/sections/pigeon_publication_settings",

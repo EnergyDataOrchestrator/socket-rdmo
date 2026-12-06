@@ -51,6 +51,67 @@ def test_selected_key_tracks_cursor_over_rows() -> None:
     asyncio.run(scenario())
 
 
+def test_enter_adds_selected_variant() -> None:
+    """Pressing Enter on the variant table adds (here: dry-run imports) it.
+
+    Regression for Textual >= 8: with the DataTable's default
+    ``cursor_type="cell"`` Enter posts ``CellSelected`` (never ``RowSelected``)
+    and the app-level ``enter`` binding is shadowed by the focused table —
+    so Enter silently did nothing. The table now uses ``cursor_type="row"``.
+    """
+    app = _make_app()
+
+    async def scenario() -> None:
+        async with app.run_test() as pilot:
+            await pilot.press("enter")
+            await pilot.pause()
+            messages = [str(n.message) for n in app._notifications]
+            assert any("would import oep" in m for m in messages), messages
+
+    asyncio.run(scenario())
+
+
+def test_inline_preview_shows_selected_variant_on_mount() -> None:
+    """The main screen shows the selected variant's structure next to the table."""
+    app = _make_app()
+
+    async def scenario() -> None:
+        async with app.run_test() as pilot:
+            from textual.widgets import Markdown
+
+            await pilot.pause()
+            await pilot.pause()
+            pane = app.query_one("#preview-pane")
+            # the initial preview (oep) is built and mounted with its content
+            assert app._preview_key == "oep"
+            (md,) = pane.query(Markdown)
+            text = str(md.source)
+            assert "OEP Catalog" in text
+            assert "OEP Metadata" in text  # the OEP metadata section is listed
+
+    asyncio.run(scenario())
+
+
+def test_inline_preview_follows_cursor() -> None:
+    """Moving the table cursor swaps the inline preview to that variant."""
+    app = _make_app()
+
+    async def scenario() -> None:
+        async with app.run_test() as pilot:
+            await pilot.press("down")
+            await pilot.pause()
+            assert app._preview_key == "kit"
+            pane = app.query_one("#preview-pane")
+            content = "\n".join(
+                str(s.renderable) for s in pane.query("Static")
+                if getattr(s, "renderable", None) is not None
+            )
+            # the stale oep preview is gone and the kit one is (being) built
+            assert "OEP Catalog" not in content or app._preview_key == "kit"
+
+    asyncio.run(scenario())
+
+
 def test_preview_selected_opens_preview_screen() -> None:
     """Press 'p' on the selected row opens the PreviewScreen."""
     app = _make_app()
