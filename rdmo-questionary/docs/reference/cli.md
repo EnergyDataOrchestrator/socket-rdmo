@@ -107,6 +107,27 @@ Die interaktive [Textual](https://textual.textualize.io/)-Oberfläche starten
 (Tastenbelegung: siehe Tutorial, Schritt 2). Mit `--dry-run` gegen eine
 Fake-Verbindung.
 
+### domain convert [input] [-o ausgabe] [--id id] [--name name]
+Einen RDMO-Attributes-XML-Export in das LinkML-Schema der **standard
+RDMO-Domain** (Pivot-Schicht, `schema/domains/rdmo/`) überführen.
+Keine RDMO-Instanz nötig.
+
+| Option | Wirkung |
+|---|---|
+| `input` | Attributes-XML-Export (Default: `schema/domains/rdmo/attributes.xml`) |
+| `-o/--output <pfad>` | Ausgabepfad (Default: `rdmo.linkml.yaml` neben dem Input) |
+| `--id <uri>` | Schema-ID (Default: `https://w3id.org/edo/domains/rdmo`) |
+| `--name <name>` | Schema-Name (Default: `rdmo-schema`) |
+
+Attribute mit Kindern werden Klassen; Blatt-Attribute werden **generische
+Top-Level-Slots**, die von allen Klassen mit demselben Schlüssel geteilt
+werden (siehe `rdmo_questionary/rdmo_attributes_to_linkml.py` und die
+Projekt-README).
+
+### domain tui [input] [-o ausgabe]
+Interaktiver Attributbaum-Browser (Textual): Baum links, generiertes
+Schema rechts, `o` öffnen, `s` speichern, `q` beenden.
+
 ## Umgebungsvariablen
 
 | Variable | Wirkung |

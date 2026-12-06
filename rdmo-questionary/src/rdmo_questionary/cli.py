@@ -32,6 +32,11 @@ Subcommands:
   + settings/urls wiring; remove = de-registration) via
   ``rdmo_questionary.exporters``.
 * ``tui``          — launch the interactive Textual terminal UI.
+* ``domain convert|tui`` — generate the standard RDMO domain (pivot layer):
+  an RDMO attributes XML export → LinkML schema (``domain convert``) or the
+  interactive tree/preview/save TUI (``domain tui``) via
+  ``rdmo_questionary.rdmo_attributes_to_linkml`` / ``.domain_tui``
+  (formerly the standalone ``rdmo-domain`` tool).
 """
 
 from __future__ import annotations
@@ -314,6 +319,54 @@ def cmd_tui(args: argparse.Namespace) -> int:
     from .tui import QuestionaryApp
 
     app = QuestionaryApp(rdmo_app=args.rdmo_app, dry_run=args.dry_run)
+    app.run()
+    return 0
+
+
+def cmd_domain_convert(args: argparse.Namespace) -> int:
+    """Attributes XML export → LinkML schema (the pivot layer)."""
+    from .rdmo_attributes_to_linkml import (
+        RdmoAttributesError,
+        build_schema,
+        count_nodes,
+        emit_linkml,
+        parse_attributes_xml,
+    )
+
+    input_path = Path(args.input)
+    try:
+        text = input_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        print(f"error: cannot read {input_path}: {exc}", file=sys.stderr)
+        return 2
+    try:
+        roots = parse_attributes_xml(text)
+        schema = build_schema(roots, args.id, args.name)
+        yaml_text = emit_linkml(schema)
+    except RdmoAttributesError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    output = (Path(args.output) if args.output
+              else input_path.parent / "rdmo.linkml.yaml")
+    try:
+        output.write_text(yaml_text, encoding="utf-8")
+    except OSError as exc:
+        print(f"error: cannot write {output}: {exc}", file=sys.stderr)
+        return 2
+    print(f"OK: {count_nodes(roots)} attributes -> {output} "
+          f"({len(schema['classes'])} classes)")
+    return 0
+
+
+def cmd_domain_tui(args: argparse.Namespace) -> int:
+    """Interactive attributes-export browser (tree + preview + save)."""
+    from .domain_tui import RdmoDomainApp
+
+    input_path = Path(args.input)
+    app = RdmoDomainApp(
+        xml_path=input_path,
+        output_path=(Path(args.output) if args.output
+                     else input_path.parent / "rdmo.linkml.yaml"))
     app.run()
     return 0
 
@@ -625,6 +678,43 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_tui = sub.add_parser("tui", help="Launch the interactive Textual UI.")
     p_tui.set_defaults(func=cmd_tui)
+
+    p_domain = sub.add_parser(
+        "domain",
+        help="Generate the standard RDMO domain (pivot layer) from an "
+        "RDMO attributes XML export: LinkML schema (convert) or interactive "
+        "tree/preview/save TUI (tui). No RDMO instance needed.")
+    domain_sub = p_domain.add_subparsers(dest="domain_command", required=True)
+
+    p_domain_convert = domain_sub.add_parser(
+        "convert",
+        help="convert an attributes XML export to LinkML YAML")
+    p_domain_convert.add_argument(
+        "input", nargs="?",
+        default="schema/domains/rdmo/attributes.xml",
+        help="attributes XML export (default: schema/domains/rdmo/"
+             "attributes.xml)")
+    p_domain_convert.add_argument(
+        "-o", "--output", default=None,
+        help="output path (default: rdmo.linkml.yaml next to the input)")
+    p_domain_convert.add_argument(
+        "--id", default="https://w3id.org/edo/domains/rdmo",
+        help="schema id (default: %(default)s)")
+    p_domain_convert.add_argument(
+        "--name", default="rdmo-schema",
+        help="schema name (default: %(default)s)")
+    p_domain_convert.set_defaults(func=cmd_domain_convert)
+
+    p_domain_tui = domain_sub.add_parser(
+        "tui", help="interactive terminal UI (tree, preview, save)")
+    p_domain_tui.add_argument(
+        "input", nargs="?", default="schema/domains/rdmo/attributes.xml",
+        help="attributes XML export (default: schema/domains/rdmo/"
+             "attributes.xml)")
+    p_domain_tui.add_argument(
+        "-o", "--output", default=None,
+        help="save target (default: rdmo.linkml.yaml next to the input)")
+    p_domain_tui.set_defaults(func=cmd_domain_tui)
 
     return parser
 

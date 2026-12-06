@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdmo>
+  <!-- flavour 1: nested <parent><attribute>… -->
+  <attribute>
+    <uri>https://example.com/terms/attributes/project</uri>
+    <uri_prefix>https://example.com/terms/</uri_prefix>
+    <path>project</path>
+    <key>project</key>
+  </attribute>
+  <attribute>
+    <uri>https://example.com/terms/attributes/project/title</uri>
+    <path>project/title</path>
+    <key>title</key>
+    <parent>
+      <attribute>
+        <uri>https://example.com/terms/attributes/project</uri>
+        <path>project</path>
+        <key>project</key>
+      </attribute>
+    </parent>
+  </attribute>
+  <attribute>
+    <uri>https://example.com/terms/attributes/project/contact</uri>
+    <path>project/contact</path>
+    <key>contact</key>
+    <parent>
+      <attribute>
+        <uri>https://example.com/terms/attributes/project</uri>
+        <path>project</path>
+        <key>project</key>
+      </attribute>
+    </parent>
+  </attribute>
+  <!-- flavour 3: parent/@uri attribute form -->
+  <attribute>
+    <uri>https://example.com/terms/attributes/project/contact/name</uri>
+    <path>project/contact/name</path>
+    <key>name</key>
+    <parent uri="https://example.com/terms/attributes/project/contact"/>
+  </attribute>
+  <!-- flavour 2: flat parent URI text -->
+  <attribute>
+    <uri>https://example.com/terms/attributes/dataset</uri>
+    <uri_prefix>https://example.com/terms/</uri_prefix>
+    <path>dataset</path>
+    <key>dataset</key>
+  </attribute>
+  <attribute>
+    <uri>https://example.com/terms/attributes/dataset/title</uri>
+    <path>dataset/title</path>
+    <key>title</key>
+    <parent>https://example.com/terms/attributes/dataset</parent>
+  </attribute>
+  <!-- flavour 4: no parent info at all — derived from the path -->
+  <attribute>
+    <uri>https://example.com/terms/attributes/dataset/identifier</uri>
+    <path>dataset/identifier</path>
+    <key>identifier</key>
+  </attribute>
+  <!-- root leaf: no parent, no children -->
+  <attribute>
+    <uri>https://example.com/terms/attributes/language</uri>
+    <uri_prefix>https://example.com/terms/</uri_prefix>
+    <path>language</path>
+    <key>language</key>
+  </attribute>
+</rdmo>

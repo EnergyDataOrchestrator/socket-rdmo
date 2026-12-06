@@ -14,7 +14,54 @@ It lets a datasteward:
   attributes/options) before it touches RDMO,
 - **add** a questionary to RDMO (imports its XML in hard dependency order),
 - **remove** a questionary from RDMO (scoped delete, never touches unrelated
-  data).
+  data),
+- **generate the standard RDMO domain** (the pivot layer,
+  `schema/domains/rdmo/rdmo.linkml.yaml`) from an RDMO attributes XML export
+  (`domain convert`, plus an interactive tree/preview/save TUI via
+  `domain tui`) — the merged former `rdmo-domain` tool.
+
+## The RDMO domain pivot (`domain convert` / `domain tui`)
+
+The `domain` subcommands realise the pivot layer of the EDO domain layering
+(`schema/ontology/README.md`):
+
+```
+questionary (RDMO questions/attributes)
+    → RDMO standard domain      ← these subcommands
+    → maDMP (RDA DMP standard)
+    → regimo (the EDO interlingua)
+```
+
+Mapping (RDMO attribute tree → LinkML, in
+`rdmo_questionary/rdmo_attributes_to_linkml.py`):
+
+* Every attribute **with children** becomes a LinkML **class**
+  (`research_field` → `ResearchField`).
+* Every **leaf** attribute becomes a **generic top-level slot** keyed by
+  the attribute key; every class containing that leaf references the same
+  slot via its `slots:` list — RDMO reuses keys such as `identifier`,
+  `title` or `name` across contexts and they share one property
+  definition (default range `string`); the slot description lists all
+  contexts sharing it.
+* A child attribute that itself has children becomes a **class-level
+  attribute** with `range:` pointing at the child's class — the tree
+  structure is preserved.
+* Class names never collide: two branch attributes with the same key are
+  disambiguated by parent-key qualification (`identifier` →
+  `OrganizationIdentifier`); same-key top-level branches fall back to a
+  name derived from the full RDMO path. Nothing fails that RDMO allows.
+
+```sh
+# regenerate the pivot schema from the repository's attributes export
+rdmo-questionary domain convert schema/domains/rdmo/attributes.xml \
+    -o schema/domains/rdmo/rdmo.linkml.yaml
+
+# interactive: browse the attribute tree, preview the generated schema,
+# save it (o = open, s = save, q = quit)
+rdmo-questionary domain tui schema/domains/rdmo/attributes.xml
+```
+
+Both run in the outer env only — no RDMO instance needed.
 
 ## Documentation
 
