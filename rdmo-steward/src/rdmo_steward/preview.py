@@ -151,14 +151,15 @@ def _render_questions(elem: ET.Element, index: dict[str, ET.Element], key: str) 
     for q_elem in elem.findall(f"{key}/question"):
         q_uri = _uri(q_elem)
         question = index.get(q_uri, q_elem)
+        attribute_elem = question.find("attribute")
         rendered.append(
             QuestionPreview(
                 order=int(q_elem.get("order", 0)),
                 uri=q_uri,
                 text=_text(question),
                 widget_type=question.findtext("widget_type") or "",
-                attribute=_uri(question.find("attribute"))
-                or question.findtext("attribute_target"),
+                attribute=(_uri(attribute_elem) if attribute_elem is not None else "")
+                or (question.findtext("attribute_target") or ""),
                 optionsets=tuple(_uri(os) for os in question.findall("optionsets/optionset")),
                 options=_question_options(question, index),
                 is_optional=_is_optional(question),
@@ -173,11 +174,12 @@ def _render_questionsets(elem: ET.Element, index: dict[str, ET.Element]) -> tupl
     for qs_elem in elem.findall("questionsets/questionset"):
         qs_uri = _uri(qs_elem)
         qset = index.get(qs_uri, qs_elem)
+        attribute_elem = qset.find("attribute")
         rendered.append(
             QuestionSetPreview(
                 uri=qs_uri,
                 title=_title(qset) or _uri(qset),
-                attribute=_uri(qset.find("attribute")),
+                attribute=_uri(attribute_elem) if attribute_elem is not None else "",
                 is_collection=(qset.findtext("is_collection") or "").strip().lower() == "true",
                 questions=_render_questions(qset, index, "questions"),
                 questionsets=_render_questionsets(qset, index),
