@@ -34,7 +34,7 @@ TESTS = Path(__file__).resolve().parent
 
 #: The bundled bespoke mapping grammar (engine #1 spec).
 BESPOKE_MAP = (Path(rdmo_madmp_exporter.__file__).parent
-               / "data" / "madmp-export.mapping.yaml")
+               / "transfo_spec" / "madmp-export.mapping.yaml")
 
 #: The registry slice of the maDMP -> regimo mapping (a linkml-map spec).
 COST_MAP = (REPO_ROOT / "schema" / "transformations" / "madmp__to__regimo"

@@ -35,7 +35,7 @@ url_prefix = "madmp"
 where = ["src"]
 
 [tool.setuptools.package-data]
-rdmo_madmp_exporter = ["data/*.yaml"]
+rdmo_madmp_exporter = ["transfo_spec/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

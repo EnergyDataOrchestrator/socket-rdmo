@@ -10,7 +10,7 @@ Resolution order for `load_mapping()`:
 
 1. explicit `path` argument
 2. environment variable `EDO_MADMP_MAPPING`
-3. the spec bundled with this package (`data/madmp-export.mapping.yaml`)
+3. the spec bundled with this package (`transfo_spec/madmp-export.mapping.yaml`)
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from pathlib import Path
 import yaml
 
 #: Bundled fallback spec (package data).
-DEFAULT_MAPPING_RESOURCE = "data/madmp-export.mapping.yaml"
+DEFAULT_MAPPING_RESOURCE = "transfo_spec/madmp-export.mapping.yaml"
 
 #: Environment variable pointing at an alternative spec.
 MAPPING_ENV_VAR = "EDO_MADMP_MAPPING"

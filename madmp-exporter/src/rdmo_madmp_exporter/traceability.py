@@ -411,7 +411,7 @@ def render_report(*, run_stamp, project_id, project_title, rows, gaps, checks,
         f"# maDMP export validation report — project {project_id} \"{project_title}\"",
         "",
         f"*Run:* {run_stamp} · *plugin:* deployed `rdmo_madmp.exports.MaDMPExport`"
-        " · *mapping:* `src/rdmo_madmp_exporter/data/madmp-export.mapping.yaml`",
+        " · *mapping:* `src/rdmo_madmp_exporter/transfo_spec/madmp-export.mapping.yaml`",
         "",
         "## Summary",
         "",

@@ -4,9 +4,12 @@ Mapping-driven **maDMP export plugin for RDMO** — the in-RDMO variant of the
 EDO/Regimo maDMP production. Renders an RDMO project (including snapshots) as
 a machine-actionable DMP (maDMP, RDA common standard shape) directly from the
 answers. The vault fragments that seeded it have been promoted: the mapping
-spec is bundled here (canonical copy), the validator lives in the test suite
-(`traceability.py` + `tests/test_live_trace.py`) and the schema transformations
-in `<repo>/schema/transformations/`.
+spec is bundled here (canonical copy) and the validator lives in the test suite
+(`traceability.py` + `tests/test_live_trace.py`). The exporter's spec is a
+bespoke YAML grammar, not a linkml-map `TransformationSpecification`; it is the
+parity partner of `schema/transformations/rdmo__to__madmp/` (scaffolded, map to
+be authored), and the downstream maDMP→regimo map lives in
+`schema/transformations/madmp__to__regimo/`.
 
 **Card:** CF1-004 (DMP Erstellung mit RDMO) · traceability: CF1-008-T02/T03
 
@@ -23,7 +26,7 @@ graph TD
     A[RDMO project answers<br/>RDMO Export helpers] --> B[rdmo.py<br/>thin adapter / mixin]
     B --> C[renderer.py<br/>generic MaDMPRenderer]
     D[mapping.py<br/>spec loader] --> C
-    E[data/madmp-export.mapping.yaml<br/>ALL paths / option maps / templates] --> D
+    E[transfo_spec/madmp-export.mapping.yaml<br/>ALL paths / option maps / templates] --> D
     C --> F[maDMP document<br/>dmp / contact / contributor / cost / dataset / project]
     F --> G[validation.py<br/>structural checks]
     F --> H[EDO Databus<br/>first payload]
@@ -62,7 +65,7 @@ madmp-exporter/
 │   ├── traceability.py        # trace_matrix() / export_gaps() / summarize_rows()
 │   ├── rdmo.py                # adapter: MaDMPExport (lazy RDMO binding)
 │   ├── api.py / urls.py       # GET /api/v1/madmp/projects/{pk}/
-│   └── data/
+│   └── transfo_spec/
 │       └── madmp-export.mapping.yaml   # bundled mapping spec (canonical copy)
 └── tests/
     ├── conftest.py            # src on sys.path; shared fixture + RDMO_APP location
@@ -183,7 +186,7 @@ The `madmp` row must appear with label `maDMP Export Plugin` and class
 
 1. explicit `MaDMPExport.mapping_file` (class attribute)
 2. environment variable `EDO_MADMP_MAPPING`
-3. the bundled `data/madmp-export.mapping.yaml`
+3. the bundled `transfo_spec/madmp-export.mapping.yaml`
 
 Point 2/1 at another spec to bind the plugin to a different RDMO catalog —
 no code changes required.
@@ -304,7 +307,7 @@ export = Export(answers)                      # answers = ground-truth dump
 | Artefact (seed) | Role here |
 |---|---|
 | *(deleted)* vault fragment `scripts/dmp/exports.py` | original mapping-driven plugin, promoted into `renderer.py` + `rdmo.py` |
-| *(deleted)* vault seed `03_P03_S03_madmp-export.mapping.yaml` | bundled as `data/madmp-export.mapping.yaml` (canonical copy lives here) |
+| *(deleted)* vault seed `03_P03_S03_madmp-export.mapping.yaml` | bundled as `transfo_spec/madmp-export.mapping.yaml` (canonical copy lives here) |
 | *(deleted)* standalone validator `04_P04_S04_validate-export.py` | ported into `traceability.py` + `tests/test_live_trace.py`; structural checks generalised in `validation.py` |
 | *(deleted)* vault walkthrough artefacts | canonical fixtures now shared: `testing/rdmo/project-measurement-02/` (project XML, ground truth, fresh-UI export); gap register promoted to `docs/catalog-gaps.md` |
 

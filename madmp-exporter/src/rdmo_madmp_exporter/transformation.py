@@ -188,7 +188,7 @@ class BespokeTransformation(Transformation):
 
     @classmethod
     def from_bundled(cls) -> "BespokeTransformation":
-        """Load the packaged ``data/madmp-export.mapping.yaml``.
+        """Load the packaged ``transfo_spec/madmp-export.mapping.yaml``.
 
         Single source of truth since the vault seed
         (``07_Fragments/scripts/dmp/03_P03_S03_madmp-export.mapping.yaml``)
@@ -196,7 +196,7 @@ class BespokeTransformation(Transformation):
         linkml-map interpreter (CF2-012-T03-S03).
         """
         path = (Path(rdmo_madmp_exporter.__file__).parent
-                / "data" / "madmp-export.mapping.yaml")
+                / "transfo_spec" / "madmp-export.mapping.yaml")
         return cls(load_mapping(path), path)
 
     @classmethod
