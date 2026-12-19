@@ -29,8 +29,14 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-#: the one file name that marks a transformation folder
+#: the one file name that marks a transformation folder (declarative)
 MAP_FILENAME = "map.linkml-map.yaml"
+
+#: the file name of a procedural (generated Java class) transformation
+JAVA_CLASS_FILENAME = "map.java-class.yaml"
+
+#: the two recognised implementation kinds
+VALID_KINDS = ("linkml-map", "java-class")
 
 #: legacy flat spec pattern (directly inside a root, no folder)
 FLAT_PATTERN = "*.linkml-map.yaml"
@@ -53,13 +59,17 @@ class TransformSpec:
     source_schema: str
     #: ``target_schema`` as declared in the spec (path or URI)
     target_schema: str
-    #: number of class derivations (the actual mapping logic units)
+    #: number of class derivations (the actual mapping logic units; 0 for java-class)
     class_count: int
+    #: implementation kind: ``linkml-map`` (default) or ``java-class``
+    kind: str = "linkml-map"
+    #: fully qualified Java class (only for ``kind == "java-class"``)
+    java_class: str = ""
 
     @property
     def key(self) -> str:
         """Short display key: the folder name, or the file stem for flat specs."""
-        if self.path.name == MAP_FILENAME:
+        if self.path.name in (MAP_FILENAME, JAVA_CLASS_FILENAME):
             return self.path.parent.name
         stem = self.path.stem
         return stem[:-len(".linkml-map")] if stem.endswith(".linkml-map") else stem
@@ -84,9 +94,14 @@ class DiscoveryResult:
         """Human-readable listing (CLI ``transformations`` output)."""
         lines = []
         for spec in sorted(self.specs, key=lambda s: s.key):
-            lines.append(
-                f"- {spec.key:<38} {spec.source_schema} -> {spec.target_schema}"
-                f"  ({spec.class_count} classes)")
+            if spec.kind == "java-class":
+                lines.append(
+                    f"- {spec.key:<38} {spec.source_schema} -> "
+                    f"{spec.target_schema}  [java-class] ({spec.java_class})")
+            else:
+                lines.append(
+                    f"- {spec.key:<38} {spec.source_schema} -> {spec.target_schema}"
+                    f"  ({spec.class_count} classes)")
             lines.append(f"    {spec.id}")
             lines.append(f"    {spec.title}")
             lines.append(f"    {spec.path}")
@@ -160,7 +175,9 @@ def discover(roots: list[Path] | None = None) -> DiscoveryResult:
             result.errors.append(SpecError(
                 path=root, reason="declared root does not exist (or is not a directory)"))
             continue
-        candidates = sorted(root.rglob(MAP_FILENAME)) + sorted(root.glob(FLAT_PATTERN))
+        candidates = (sorted(root.rglob(MAP_FILENAME))
+                      + sorted(root.rglob(JAVA_CLASS_FILENAME))
+                      + sorted(root.glob(FLAT_PATTERN)))
         for path in candidates:
             resolved = path.resolve()
             if resolved in seen:
@@ -171,10 +188,30 @@ def discover(roots: list[Path] | None = None) -> DiscoveryResult:
 
 
 def required_key_errors(data: object) -> list[str]:
-    """The linkml-map required-key contract, shared by discovery and the
-    edit screen's save validation (CF2-013-T02-S02) — empty list = valid."""
+    """The transformation spec required-key contract, shared by discovery and
+    the edit screen's save validation (CF2-013-T02-S02) — empty list = valid.
+
+    Branches on ``kind`` (default ``linkml-map``): a linkml-map spec needs
+    ``id``, ``source_schema``, ``target_schema`` and a non-empty
+    ``class_derivations``; a ``java-class`` spec needs ``id``,
+    ``source_schema``, ``target_schema``, ``java_class`` and ``java_source``.
+    An unknown kind is a loud error."""
     if not isinstance(data, dict):
         return ["spec must be a YAML mapping"]
+    kind = data.get("kind", "linkml-map")
+    if kind not in VALID_KINDS:
+        return [f"unknown transformation kind {kind!r} — expected one of "
+                + ", ".join(VALID_KINDS)]
+    if kind == "java-class":
+        missing = [key for key in ("id", "source_schema", "target_schema",
+                                   "java_class", "java_source")
+                   if key not in data]
+        if missing:
+            return (["missing required key(s): " + ", ".join(missing)
+                     + " — a java-class transformation declares id, "
+                       "source_schema, target_schema, java_class and "
+                       "java_source"])
+        return []
     missing = [key for key in ("id", "source_schema", "target_schema",
                                "class_derivations") if key not in data]
     if missing:
@@ -204,6 +241,19 @@ def _load_spec(path: Path, result: DiscoveryResult) -> None:
     if not isinstance(data, dict):  # narrows for the checker; required_key_errors guarantees it
         return
 
+    kind = str(data.get("kind", "linkml-map"))
+    if kind == "java-class":
+        result.specs.append(TransformSpec(
+            path=path,
+            id=str(data["id"]),
+            title=str(data.get("title") or path.parent.name),
+            source_schema=str(data["source_schema"]),
+            target_schema=str(data["target_schema"]),
+            class_count=0,
+            kind=kind,
+            java_class=str(data["java_class"]),
+        ))
+        return
     result.specs.append(TransformSpec(
         path=path,
         id=str(data["id"]),

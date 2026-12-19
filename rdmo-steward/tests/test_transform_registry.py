@@ -8,10 +8,21 @@ import pytest
 import yaml
 
 from rdmo_steward.transform_registry import (
+    JAVA_CLASS_FILENAME,
     MAP_FILENAME,
     discover,
     default_roots,
 )
+
+JAVA_CLASS_MAP = {
+    "id": "https://w3id.org/edo/trafos/test-to-target-java",
+    "title": "Test → Target (Java)",
+    "kind": "java-class",
+    "source_schema": "source.schema.yaml",
+    "target_schema": "target.schema.yaml",
+    "java_class": "org.example.TestToTarget",
+    "java_source": "java/src/main/java/org/example/TestToTarget.java",
+}
 
 VALID_MAP = {
     "id": "https://w3id.org/edo/trafos/test-to-target",
@@ -110,6 +121,51 @@ def test_render_lists_specs_and_errors(tmp_path: Path) -> None:
     assert "answers__to__madmp" in text
     assert "source.schema.yaml -> target.schema.yaml" in text
     assert "ERROR" in text
+
+
+def test_discovers_java_class_folder_spec(tmp_path: Path) -> None:
+    _write_map(tmp_path, "orcid__to__regimo", JAVA_CLASS_MAP,
+               name=JAVA_CLASS_FILENAME)
+    result = discover([tmp_path])
+
+    assert not result.errors
+    assert len(result.specs) == 1
+    spec = result.specs[0]
+    assert spec.key == "orcid__to__regimo"
+    assert spec.kind == "java-class"
+    assert spec.java_class == "org.example.TestToTarget"
+    assert spec.class_count == 0
+
+
+def test_java_class_missing_keys_is_a_loud_error(tmp_path: Path) -> None:
+    data = {k: v for k, v in JAVA_CLASS_MAP.items()
+            if k not in ("java_class", "java_source")}
+    _write_map(tmp_path, "broken__to__target", data, name=JAVA_CLASS_FILENAME)
+    result = discover([tmp_path])
+
+    assert not result.specs
+    assert len(result.errors) == 1
+    assert "java_class" in result.errors[0].reason
+    assert "java_source" in result.errors[0].reason
+
+
+def test_unknown_kind_is_a_loud_error(tmp_path: Path) -> None:
+    _write_map(tmp_path, "weird__to__target",
+               dict(VALID_MAP, kind="regex-magic"))
+    result = discover([tmp_path])
+
+    assert not result.specs
+    assert "unknown transformation kind" in result.errors[0].reason
+
+
+def test_render_shows_java_class_kind(tmp_path: Path) -> None:
+    _write_map(tmp_path, "orcid__to__regimo", JAVA_CLASS_MAP,
+               name=JAVA_CLASS_FILENAME)
+    text = discover([tmp_path]).render()
+
+    assert "orcid__to__regimo" in text
+    assert "[java-class]" in text
+    assert "org.example.TestToTarget" in text
 
 
 def test_default_roots_env_extension(monkeypatch: pytest.MonkeyPatch) -> None:
