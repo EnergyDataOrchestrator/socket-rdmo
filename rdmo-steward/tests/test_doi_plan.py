@@ -9,12 +9,10 @@ classification"), captured from api.datacite.org on 2026-11-30.
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 
 from rdmo_steward.doi_plan import (
-    DATASET_SET,
     KIND_BOOLEAN,
     KIND_OPTION,
     KIND_OPTION_TEXT,
@@ -87,7 +85,7 @@ def test_plan_has_no_attribute_paths(meta):
         assert entry.intent
         assert entry.kind in (KIND_TEXT, KIND_BOOLEAN, KIND_OPTION,
                               KIND_OPTION_TEXT, "skip")
-        assert not hasattr(entry, "path") or not entry.path
+        assert not getattr(entry, "path", None)
 
 
 def test_plan_covers_the_doi_metadata(meta):
